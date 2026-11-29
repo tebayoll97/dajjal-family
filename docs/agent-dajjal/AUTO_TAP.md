@@ -21,7 +21,7 @@ No account, API, Supabase, server, or game telemetry is needed. The app stores o
 
 Workflow: `.github/workflows/build-auto-tap-android.yml`.
 - `workflow_dispatch`: builds and uploads a 30-day GitHub Actions artifact.
-- Tag `auto-tap-vX.Y.Z`: builds and publishes a GitHub Release asset named `auto-tap.apk`.
+- Push to main affecting Android source or this workflow: builds and publishes/refreshes the rolling prerelease `auto-tap-preview` with asset `auto-tap.apk`. Manual dispatch also creates a build artifact; the rolling release is published only on main.
 - Current build type is debug-signed preview. Stable public distribution requires a protected signing keystore and secret management.
 - Website download URL points to the latest GitHub Release asset; it remains unavailable until a tagged release is published.
 
