@@ -1,6 +1,21 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  webpack(config, { isServer }) {
+    if (!isServer) {
+      // The browser build of @audio/neural-separate has Node-only fallback imports.
+      // Its runtime guards those branches with isNode; these modules must not enter the client bundle.
+      config.resolve.alias = {
+        ...config.resolve.alias,
+        "node:crypto": false,
+        "node:fs": false,
+        "node:os": false,
+        "node:path": false,
+        "node:url": false,
+      };
+    }
+    return config;
+  },
   async headers() {
     const privateNoStore = [
       { key: "Cache-Control", value: "private, no-store, max-age=0, must-revalidate" },
