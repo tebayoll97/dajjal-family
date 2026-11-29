@@ -21,13 +21,13 @@
 
 ## Resource and UX safeguards
 - Duration and file-size limits reduce the chance of oversized decode allocations on mobile devices.
-- Audio decoding is performed once in the page; decoded channel buffers are transferred (not cloned) to a dedicated module Web Worker for model inference.
+- Audio decoding is performed once in the page; decoded channel buffers are transferred (not cloned) to a dedicated module Web Worker for model inference. WAV encoding also runs in the worker so large PCM-to-WAV loops do not block the page thread.
 - SCNet inference runs in the worker so ONNX Runtime computation does not occupy the page's main JavaScript thread.
 - SCNet complex-spectrogram segmentation uses `step: 0.5` instead of the library's denser `0.25` default, reducing overlapping inference work with a small documented quality trade-off.
 - Model bytes are fetched through the runtime's Cache API integration in the worker; the page does not keep a second model-byte copy.
 - The page locks document scrolling and switches to a focused processing screen while the worker is active. Previous inline overflow/touch styles are restored when processing ends.
 - WebGPU remains preferred when available; a worker-side WebGPU failure retries with WASM.
-- Model download progress and worker-reported separation chunk progress are shown. A long-running individual chunk may keep the percentage unchanged until that chunk completes.
+- Model download, worker-reported separation chunk, and output-encoding stages are shown. A long-running individual chunk may keep the percentage unchanged until that chunk completes.
 - All UI strings are bilingual through the existing LanguageProvider (\`/id\` and \`/en\`).
 - Shared Card, Button, Badge, Alert, ProgressBar, SvgIcon, ConfirmDialog, AudioPlayer, EmptyState, Link, PageHeader, and SectionHeader components are used. Styling consumes existing semantic tokens from the four global foundation stylesheets.
 
