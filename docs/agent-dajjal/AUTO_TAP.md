@@ -8,10 +8,11 @@
 - Android app ID: `com.dajjalfamily.autotap`.
 - Deep link: `dajjalautotap://configure?count=<0..10000>&interval=<250..60000>`.
 - Count 0 means unlimited. Default count 100; default interval 1000 ms.
-- One manually selected screen coordinate; no automatic game-screen recognition.
-- Floating bubble/panel can be moved; panel contains START, STOP, hide, and exit controls.
+- Up to eight independent eye controllers, each with its own manually selected screen coordinate and draggable panel.
+- Each eye has independent START/STOP, sequence editor, tap counter, and status. The master panel can add/remove eyes and STOP ALL.
+- Each eye accepts 1–20 interval values in milliseconds (250–60,000), e.g. `1000,3000,5000`; the sequence repeats until STOP or the shared configured tap limit is reached.
 - The panel carries the `dajjalfamily.com` watermark.
-- Tap target is hidden for the duration of each gesture so the overlay does not intercept its own tap.
+- All floating overlays are temporarily removed during each gesture. Target coordinates are sampled using `View.getLocationOnScreen()` immediately before dispatch. Accessibility gestures are serialized so simultaneous eyes do not cancel one another.
 
 ## Privacy and permissions
 
@@ -27,7 +28,7 @@ Workflow: `.github/workflows/build-auto-tap-android.yml`.
 
 ## QA status and release gate
 
-Source implementation is committed to main. GitHub Actions run `46251688294` completed successfully on commit `237fcc304f1d18405df6b14cb3cd065de08bfd99`; the build, artifact upload, and rolling release publish steps all succeeded. The release contains `auto-tap.apk` (835,579 bytes) and its SHA-256 sidecar. The artifact ZIP was downloaded and inspected; its APK SHA-256 matches the included checksum: `d1b92eb53e2f2d82247713e5910980fef138dda6a196456ba03890fcce45b663`. The website download link is enabled and both localized routes returned HTTP 200 with the release URL in the rendered HTML. Installation and runtime behavior on a physical Android device remain unverified; do not describe this preview as device-tested or production-signed.
+Source implementation for the original single-eye preview is committed to main. GitHub Actions run `46251688294` completed successfully on commit `237fcc304f1d18405df6b14cb3cd065de08bfd99`; the build, artifact upload, and rolling release publish steps all succeeded. The release contains `auto-tap.apk` (835,579 bytes) and its SHA-256 sidecar. The artifact ZIP was downloaded and inspected; its APK SHA-256 matches the included checksum: `d1b92eb53e2f2d82247713e5910980fef138dda6a196456ba03890fcce45b663`. The website download link is enabled and both localized routes returned HTTP 200 with the release URL in the rendered HTML. Installation and runtime behavior on a physical Android device remain unverified; do not describe this preview as device-tested or production-signed.
 
 ## Follow-up
 
