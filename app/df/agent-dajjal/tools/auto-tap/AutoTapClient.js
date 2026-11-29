@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useLanguage } from "@/app/components/LanguageProvider";
-import { withLocalePrefix } from "@/lib/localePath";
 import { Alert, Badge, Button, Card, SectionHeader, SvgIcon, TextField } from "@/app/components/ui";
 import styles from "./auto-tap.module.css";
 
