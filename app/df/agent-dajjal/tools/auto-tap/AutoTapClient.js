@@ -95,7 +95,7 @@ export default function AutoTapClient() {
   return (
     <main className={styles.page}>
       <header className={styles.hero}>
-        <div className={styles.heroMark}><SvgIcon name="zap" size={25} /></div>
+        <div className={styles.heroMark}><SvgIcon name="layers" size={25} /></div>
         <div className={styles.heroCopy}>
           <p className="ui-eyebrow">{t.eyebrow}</p>
           <h1 className="ui-heading-h1">{t.title}</h1>
@@ -134,7 +134,7 @@ export default function AutoTapClient() {
             />
           </div>
           {error ? <Alert variant="danger">{error}</Alert> : null}
-          <Button wide onClick={sendConfig}><SvgIcon name="zap" size={17} />{t.open}</Button>
+          <Button wide onClick={sendConfig}><SvgIcon name="layers" size={17} />{t.open}</Button>
           <p className={styles.helper}>{t.openHelp}</p>
         </Card>
 
@@ -158,7 +158,7 @@ export default function AutoTapClient() {
 
       <div className={styles.infoGrid}>
         <Card className={styles.infoCard}>
-          <SvgIcon name="crosshair" size={21} />
+          <SvgIcon name="eye" size={21} />
           <h3>{t.target}</h3>
           <p>{t.targetDesc}</p>
         </Card>
