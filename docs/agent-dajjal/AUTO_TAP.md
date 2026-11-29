@@ -28,6 +28,8 @@ Workflow: `.github/workflows/build-auto-tap-android.yml`.
 
 ## QA status and release gate
 
+Latest Multi-Eye APK build: GitHub Actions run `46254012907` completed successfully (`success`) on main commit `b3892a20cc92aad1f8856e70d41aee93fdbbb166`. The build, distributable preparation, artifact upload, and rolling release publish steps all succeeded. The new APK is 846,907 bytes and its verified SHA-256 is `9877fdc2ca68c25fe634ac8af9f908f43dc3d7ac2ec40ab8f4d3e47c662364ae`; the downloaded workflow artifact checksum matches the release asset digest. Artifact ID `15307605920`, expires 2026-12-29. This APK contains the Multi-Eye implementation; the previously published APK does not.
+
 Source implementation for the original single-eye preview is committed to main. GitHub Actions run `46251688294` completed successfully on commit `237fcc304f1d18405df6b14cb3cd065de08bfd99`; the build, artifact upload, and rolling release publish steps all succeeded. The release contains `auto-tap.apk` (835,579 bytes) and its SHA-256 sidecar. The artifact ZIP was downloaded and inspected; its APK SHA-256 matches the included checksum: `d1b92eb53e2f2d82247713e5910980fef138dda6a196456ba03890fcce45b663`. The website download link is enabled and both localized routes returned HTTP 200 with the release URL in the rendered HTML. Installation and runtime behavior on a physical Android device remain unverified; do not describe this preview as device-tested or production-signed.
 
 ## Follow-up
