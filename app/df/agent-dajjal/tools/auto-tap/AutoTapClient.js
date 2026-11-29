@@ -6,7 +6,7 @@ import { Alert, Badge, Button, Card, SectionHeader, SvgIcon, TextField } from "@
 import styles from "./auto-tap.module.css";
 
 const APK_URL = "https://github.com/tebayoll97/dajjal-family/releases/download/auto-tap-preview/auto-tap.apk";
-const APK_RELEASE_PUBLISHED = false;
+const APK_RELEASE_PUBLISHED = true;
 const BUILD_URL = "https://github.com/tebayoll97/dajjal-family/actions/workflows/build-auto-tap-android.yml";
 
 const COPY = {
@@ -14,8 +14,8 @@ const COPY = {
     eyebrow: "AGENT DAJJAL · ANDROID COMPANION",
     title: "Auto Tap Macro",
     intro: "Kontrol tap mengambang untuk satu titik layar yang kamu pilih sendiri. Atur makro di sini, lalu jalankan dari floating panel di Android.",
-    beta: "APK BELUM DIRILIS",
-    betaText: "Kode aplikasi pendamping sudah masuk repository. Paket APK harus berhasil dibangun dan diterbitkan sebelum tombol unduh dapat digunakan.",
+    beta: "APK PREVIEW TERSEDIA",
+    betaText: "APK preview berhasil dibangun dan diterbitkan dari main. Ini versi debug-signed untuk uji sideload terbatas, belum rilis produksi bertanda tangan resmi.",
     download: "Unduh APK Android",
     buildLink: "Lihat proses build APK",
     unavailable: "APK belum tersedia untuk diunduh.",
@@ -47,8 +47,8 @@ const COPY = {
     eyebrow: "AGENT DAJJAL · ANDROID COMPANION",
     title: "Auto Tap Macro",
     intro: "A floating tap controller for one screen point you select. Configure the macro here, then run it from the Android floating panel.",
-    beta: "APK NOT RELEASED",
-    betaText: "The companion app source is in the repository. The APK must build and be published before the download can be used.",
+    beta: "APK PREVIEW AVAILABLE",
+    betaText: "The preview APK was successfully built and published from main. This is a debug-signed build for controlled sideload testing, not a production-signed release.",
     download: "Download Android APK",
     buildLink: "View APK build workflow",
     unavailable: "The APK is not available for download yet.",
