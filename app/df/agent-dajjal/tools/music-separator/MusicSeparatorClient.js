@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { useLanguage } from "@/app/components/LanguageProvider";
 import { withLocalePrefix } from "@/lib/localePath";
-import { Alert, Badge, Button, Card, ConfirmDialog, ProgressBar, SvgIcon, AudioPlayer, EmptyState } from "@/app/components/ui";
+import { Alert, Badge, Button, Card, ConfirmDialog, ProgressBar, SvgIcon, AudioPlayer, EmptyState, Link, PageHeader, SectionHeader } from "@/app/components/ui";
 import styles from "./music-separator.module.css";
 
 const MODEL_URL = "https://huggingface.co/audiojs/scnet/resolve/e71bcdb42bce1d62b7fae25ba90fcbcf90f73f46/scnet.int8.onnx";
@@ -335,27 +334,20 @@ export default function MusicSeparatorClient() {
   return (
     <main className={"ui-page ui-stack-lg " + styles.page}>
       <div className={styles.topbar}>
-        <Link className="ui-link" href={withLocalePrefix("/tools", language)}><SvgIcon name="arrow-left" size={16} />{t.back}</Link>
+        <Link href={withLocalePrefix("/tools", language)}><SvgIcon name="arrow-left" size={16} />{t.back}</Link>
         <Badge variant="success"><SvgIcon name="shield" size={14} />{t.local}</Badge>
       </div>
 
-      <header className="ui-page-heading">
-        <div className="ui-page-heading-copy">
-          <p className="ui-eyebrow">{t.eyebrow}</p>
-          <h1 className="ui-heading-h1">{t.title}</h1>
-          <p className="ui-subtitle">{t.intro}</p>
-        </div>
-      </header>
+      <PageHeader eyebrow={t.eyebrow} title={t.title} description={t.intro} />
 
       <Card className={"ui-stack " + styles.workspace}>
         {!activeProject && (
           <section className={styles.sourceSection}>
-            <div className={styles.sectionHeading}>
-              <div><h2>{t.source}</h2><p>{file ? file.name : t.noProject}</p></div>
-              {file && <Button variant="secondary" size="sm" disabled={busy} onClick={() => inputRef.current?.click()}>
-                <SvgIcon name="upload" size={16} />{t.change}
-              </Button>}
-            </div>
+            <SectionHeader
+              title={t.source}
+              description={file ? file.name : t.noProject}
+              actions={file ? <Button variant="secondary" size="sm" disabled={busy} onClick={() => inputRef.current?.click()}><SvgIcon name="upload" size={16} />{t.change}</Button> : null}
+            />
             {file ? (
               <div className={styles.sourcePlayer}>
                 <AudioPlayer src={fileUrl} label={t.original} />
@@ -384,18 +376,15 @@ export default function MusicSeparatorClient() {
 
         {hasResult && (
           <section className={styles.resultSection}>
-            <div className={styles.sectionHeading}>
-              <div><h2>{t.preview}</h2><p>{activeProject.name}</p></div>
-              <Badge variant="success">{t.complete}</Badge>
-            </div>
+            <SectionHeader title={t.preview} description={activeProject.name} actions={<Badge variant="success">{t.complete}</Badge>} />
             <div className={styles.stemGrid}>
               <Card className={styles.stemCard}>
-                <div className={styles.stemHeading}><SvgIcon name="music" size={18} /><h3>{t.vocals}</h3></div>
+                <SectionHeader level={3} title={t.vocals} />
                 <AudioPlayer src={resultUrls.vocals} label={t.vocals} />
                 <Button wide onClick={() => downloadBlob(activeProject.vocals, baseName + "-vocals.wav")}><SvgIcon name="download" size={16} />{t.download} · {t.vocals}</Button>
               </Card>
               <Card className={styles.stemCard}>
-                <div className={styles.stemHeading}><SvgIcon name="layers" size={18} /><h3>{t.instrumental}</h3></div>
+                <SectionHeader level={3} title={t.instrumental} />
                 <AudioPlayer src={resultUrls.instrumental} label={t.instrumental} />
                 <Button wide onClick={() => downloadBlob(activeProject.instrumental, baseName + "-instrumental.wav")}><SvgIcon name="download" size={16} />{t.download} · {t.instrumental}</Button>
               </Card>
@@ -410,10 +399,7 @@ export default function MusicSeparatorClient() {
       </Card>
 
       <section className={styles.historySection}>
-        <div className={styles.sectionHeading}>
-          <div><h2>{t.history}</h2><p>{t.historyHint}</p></div>
-          <Badge>{history.length}/5</Badge>
-        </div>
+        <SectionHeader title={t.history} description={t.historyHint} actions={<Badge>{history.length}/5</Badge>} />
         {!historyReady ? <p className={styles.muted}>{t.processing}</p> : history.length === 0 ? (
           <EmptyState className={styles.emptyHistory} icon={<SvgIcon name="calendar" size={22} />} title={t.emptyHistory} />
         ) : (
@@ -434,7 +420,7 @@ export default function MusicSeparatorClient() {
         )}
       </section>
 
-      <p className={styles.privacy}><SvgIcon name="shield" size={17} />{t.privacy}</p>
+      <Alert variant="info"><span className="ui-icon-label"><SvgIcon name="shield" size={17} />{t.privacy}</span></Alert>
       <ConfirmDialog open={Boolean(deleteTarget)} onClose={() => setDeleteTarget(null)} onConfirm={confirmDelete}
         title={t.deleteTitle} description={t.deleteDescription} confirmLabel={t.confirmDelete} cancelLabel={t.cancel} />
     </main>
