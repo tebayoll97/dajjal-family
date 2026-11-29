@@ -1,0 +1,55 @@
+name: Build DAJJAL FAMILY Auto Tap APK
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "auto-tap-v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Build debug APK
+        working-directory: android/auto-tap
+        run: gradle --no-daemon :app:assembleDebug
+
+      - name: Prepare distributable APK
+        run: |
+          mkdir -p release
+          cp android/auto-tap/app/build/outputs/apk/debug/app-debug.apk release/auto-tap.apk
+          sha256sum release/auto-tap.apk > release/auto-tap.apk.sha256
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dajjal-family-auto-tap-apk
+          path: release/*
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish tagged GitHub release
+        if: startsWith(github.ref, 'refs/tags/auto-tap-v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" release/auto-tap.apk release/auto-tap.apk.sha256 \
+            --title "DAJJAL FAMILY Auto Tap ${GITHUB_REF_NAME}" \
+            --notes "Android companion preview build. Install only if you trust this source. Review the Accessibility and overlay permissions before enabling the service."
