@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useLanguage } from "@/app/components/LanguageProvider";
 import { withLocalePrefix } from "@/lib/localePath";
-import { Alert, Badge, Button, Card, ConfirmDialog, ProgressBar, SvgIcon } from "@/app/components/ui";
+import { Alert, Badge, Button, Card, ConfirmDialog, ProgressBar, SvgIcon, AudioPlayer } from "@/app/components/ui";
 import styles from "./music-separator.module.css";
 
 const MODEL_URL = "https://huggingface.co/audiojs/scnet/resolve/e71bcdb42bce1d62b7fae25ba90fcbcf90f73f46/scnet.int8.onnx";
@@ -358,7 +358,7 @@ export default function MusicSeparatorClient() {
             </div>
             {file ? (
               <div className={styles.sourcePlayer}>
-                <audio controls preload="metadata" src={fileUrl} />
+                <AudioPlayer src={fileUrl} label={t.original} />
                 <p>{formatBytes(file.size)} · {t.outputFormat}</p>
               </div>
             ) : (
@@ -388,12 +388,12 @@ export default function MusicSeparatorClient() {
             <div className={styles.stemGrid}>
               <Card className={styles.stemCard}>
                 <div className={styles.stemHeading}><SvgIcon name="music" size={18} /><h3>{t.vocals}</h3></div>
-                <audio controls preload="metadata" src={resultUrls.vocals} />
+                <AudioPlayer src={resultUrls.vocals} label={t.vocals} />
                 <Button wide onClick={() => downloadBlob(activeProject.vocals, baseName + "-vocals.wav")}><SvgIcon name="download" size={16} />{t.download} · {t.vocals}</Button>
               </Card>
               <Card className={styles.stemCard}>
                 <div className={styles.stemHeading}><SvgIcon name="layers" size={18} /><h3>{t.instrumental}</h3></div>
-                <audio controls preload="metadata" src={resultUrls.instrumental} />
+                <AudioPlayer src={resultUrls.instrumental} label={t.instrumental} />
                 <Button wide onClick={() => downloadBlob(activeProject.instrumental, baseName + "-instrumental.wav")}><SvgIcon name="download" size={16} />{t.download} · {t.instrumental}</Button>
               </Card>
             </div>

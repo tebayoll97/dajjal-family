@@ -61,3 +61,12 @@
 - Added semantic local-image spacing and preview geometry tokens, typography role, responsive layout primitives, and theme-aware component styles across the four global CSS foundations.
 - Added both production components to the live Design System Component Workbench and reconciled the inventory to 39 exports.
 - No global theme palette was added or changed.
+
+
+## 2026-11-29 — Shared AudioPlayer component
+
+- Added the reusable AudioPlayer component and exported it through the shared UI index.
+- Added semantic audio-player tokens and layout, typography, and component styling across the four global foundation CSS files.
+- Added a production AudioPlayer preview to Component Workbench and updated the shared component inventory to 40.
+- Migrated the Vocal & Instrument Separator source and result previews to the shared AudioPlayer component.
+- Documented API, accessibility, browser codec limits, responsive behavior, and consumer responsibilities in the Component Catalog and Design System.

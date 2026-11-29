@@ -228,3 +228,8 @@
 .ui-local-preview-grid{align-items:start}
 .ui-local-file-row{align-items:center}
 @media(max-width:639px){.ui-local-image-tool{gap:var(--df-space-4);padding-block:var(--df-space-3) var(--df-space-8)}.ui-local-preview-grid{grid-template-columns:minmax(0,1fr)}.ui-local-file-row{align-items:flex-start}}
+
+
+/* Shared audio preview layout; native controls remain browser-managed. */
+.ui-audio-player{display:grid;gap:var(--df-audio-player-gap);width:100%;max-width:100%;min-width:0}
+.ui-audio-player__control{display:block;width:100%;max-width:100%;min-width:0}

@@ -678,3 +678,15 @@ The shared UI inventory includes two production components for local image workf
 - `ImagePreview`: consistent original/result surface with semantic transparent checkerboard and empty state.
 
 Their spacing, preview geometry, surface colors, borders, focus behavior, and responsive layout are defined through semantic tokens and the four global CSS foundations. Both production components are previewed in Component Workbench section 14. Use these components rather than building page-local file-picker or preview markup.
+
+
+## 16.6 Shared native AudioPlayer — 2026-11-29
+
+The shared UI inventory now includes `AudioPlayer` at `app/components/ui/AudioPlayer.js`.
+
+- Uses the browser-native `audio` control rather than reimplementing transport controls.
+- Requires a semantic visible label and accessible `aria-label`; supports an empty-state label when no source is available.
+- Source loading and persistence remain the consumer's responsibility. Consumers provide explicit download actions separately.
+- Audio player surface, border, radius, spacing, typography, responsive width, and focus behavior are mapped through semantic tokens and the four global foundation CSS files.
+- The same production component is previewed in Component Workbench section 14 with a local silent sample; the preview does not request remote media.
+- Browser-native codec and control presentation differences remain platform-dependent and require real-device QA.

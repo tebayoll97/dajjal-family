@@ -272,3 +272,11 @@
 - Expanded the Design System Workbench Button preview to include the Secondary variant alongside the existing size, loading, and disabled states.
 - Migrated Home hero CTAs and `/df` hero CTAs to the global `.ui-button` primary/secondary variants; removed Home-local button skin declarations and updated `/df` responsive selectors to size the global buttons only.
 - Kept button navigation as Next.js Links and preserved their existing destinations and anchor targets. No button behavior, route semantics, API, database, or authentication logic changed.
+
+
+## 2026-11-29 — Shared AudioPlayer for Agent Dajjal
+
+- Added an accessible, token-driven AudioPlayer component backed by native browser audio controls.
+- Integrated the component into all four global CSS foundations, shared UI exports, and the live Design System Component Workbench.
+- Updated Agent Dajjal Vocal & Instrument Separator to use the shared player for original, vocal, and instrumental previews.
+- No theme palette, route, API, database, Auth, or stored user data was changed by this component addition.

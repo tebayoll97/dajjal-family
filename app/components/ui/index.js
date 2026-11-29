@@ -50,3 +50,5 @@ export { default as SvgIcon } from "./SvgIcon";
 
 export { ImageDropzone } from "./ImageDropzone";
 export { ImagePreview } from "./ImagePreview";
+
+export { AudioPlayer } from "./AudioPlayer";

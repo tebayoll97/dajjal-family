@@ -34,7 +34,8 @@ Status meanings:
 | Button | React shared component | `app/components/ui/Button.js`; supports primary, secondary, ghost, danger, size, loading, disabled, and `wide` full-width layout; primary label uses `--df-button-primary-text` | Validate all variants, full-width layout, loading, and disabled states across all four themes |
 | Card | React shared component | `app/components/ui/Card.js` |
 | ImageDropzone | React shared component | `app/components/ui/ImageDropzone.js`; accessible local image input with keyboard activation, drag/drop, accept filtering, and disabled state | Validate file-selection and drag/drop behavior on touch and desktop browsers |
-| ImagePreview | React shared component | `app/components/ui/ImagePreview.js`; shared original/result preview with transparent checkerboard and accessible empty state | Validate aspect ratio, large images, and all four theme combinations | Document supported surface variants; do not invent unused variants |
+| ImagePreview | React shared component | `app/components/ui/ImagePreview.js`; shared original/result preview with transparent checkerboard and accessible empty state | Validate aspect ratio, large images, and all four theme combinations |
+| AudioPlayer | React shared component | `app/components/ui/AudioPlayer.js`; accessible native audio controls with semantic label, responsive full-width layout, and explicit caller-owned download action | Validate native control playback, keyboard/focus, all four themes, mobile overflow, and supported browser codecs | Document supported surface variants; do not invent unused variants |
 | Badge | React shared component | `app/components/ui/Badge.js` | Validate semantic status contrast |
 | Alert | React shared component | `app/components/ui/Alert.js` | Document announcement semantics and variants |
 | TextField | React shared component | `app/components/ui/TextField.js` | Covers input, textarea and select through `as`; document API |
@@ -62,7 +63,7 @@ Status meanings:
 | Language switching | Provider/context exists; dedicated switcher not confirmed | `app/components/LanguageProvider.js`; navigation uses locale-aware routing | Search and document current header control before creating another switcher |
 | Tooltip | Not found in audited shared UI scope | No export or matching primitive identified | Defer until a concrete repeated use case exists |
 
-The `app/components/ui/index.js` entry point currently exports 39 React components. This table documents the audited component contracts in scope; the Design System Workbench previews the actual production implementations. Preview helpers such as `DialogPreview`, `ControlsPreview`, and `DataDisplayPreview` are not production UI primitives.
+The `app/components/ui/index.js` entry point currently exports 40 React components. This table documents the audited component contracts in scope; the Design System Workbench previews the actual production implementations. Preview helpers such as `DialogPreview`, `ControlsPreview`, and `DataDisplayPreview` are not production UI primitives.
 
 ## 3. CANONICAL TOKEN CONTRACT
 
@@ -766,3 +767,14 @@ Creator Lab uses the existing reusable ConfirmDialog for export and project dele
 ## RangeSlider API
 
 RangeSlider is a controlled numeric range input. Props: `label`, `value`, `onChange(number)`, optional `min` (0), `max` (100), `step` (1), `hint`, `disabled`, `id`, and `className`. It uses shared semantic typography, spacing, focus, track, and thumb tokens. Use it for bounded numeric settings; validation and domain state remain with the consumer.
+
+
+## 8.2 AudioPlayer
+
+- **Purpose:** reusable, accessible native audio preview for uploaded, generated, or locally processed audio.
+- **API:** `AudioPlayer({ src, label, emptyLabel = "No audio preview available", preload = "metadata", className = "" })`.
+- **Behavior:** renders a visible semantic label and browser-native `<audio controls>`; sets `aria-label` from the supplied label; uses `controlsList="nodownload"` so the consumer can provide an explicit, consistently placed download action. The component does not fetch, upload, persist, or transform media.
+- **Tokens:** `--df-audio-player-surface`, `--df-audio-player-border`, `--df-audio-player-radius`, `--df-audio-player-padding`, `--df-audio-player-gap`, and `--df-audio-player-label`; all are semantic aliases to active theme tokens.
+- **Responsive behavior:** full-width, min-width-safe native controls; compact padding on small screens; native control hit areas and keyboard behavior remain browser-managed.
+- **Limitations:** playback codec support is determined by the browser. Consumers own source URL lifecycle, localized labels, error handling, and explicit download actions. Native control appearance may differ between browsers and operating systems.
+- **Workbench:** the production component is previewed in section 14 using a small local silent WAV data URI; no remote media request is made by the preview.

@@ -188,3 +188,9 @@
 /* Local image tools: compact mobile labels with wide-display title scaling. */
 .ui-text-local-tool-title{font-size:var(--df-type-mobile-heading);line-height:var(--df-leading-tight);letter-spacing:-.035em}
 @media(min-width:1024px){.ui-text-local-tool-title{font-size:var(--df-type-display-wide)}}
+
+
+/* Shared native audio preview typography. */
+.ui-audio-player__label{color:var(--df-audio-player-label);font-size:var(--df-type-mobile-small);font-weight:var(--df-weight-semibold);line-height:var(--df-type-caption-leading)}
+.ui-audio-player__empty{margin:0;color:var(--df-text-muted);font-size:var(--df-type-mobile-small);line-height:var(--df-leading-normal)}
+@media(min-width:768px){.ui-audio-player__label,.ui-audio-player__empty{font-size:var(--df-text-sm)}}

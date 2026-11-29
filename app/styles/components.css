@@ -516,3 +516,9 @@
 .ui-local-tool-panel{padding:var(--df-local-tool-panel-padding)}
 .ui-local-tool-note{padding:var(--df-space-3);color:var(--df-text-secondary)}
 @media(prefers-reduced-motion:reduce){.ui-file-dropzone{transition:none}}
+
+
+/* Shared AudioPlayer component surface and keyboard focus. */
+.ui-audio-player{padding:var(--df-audio-player-padding);border:1px solid var(--df-audio-player-border);border-radius:var(--df-audio-player-radius);background:var(--df-audio-player-surface);min-width:0}
+.ui-audio-player__control{border-radius:var(--df-radius-sm);color-scheme:inherit}
+.ui-audio-player__control:focus-visible{outline:var(--df-focus-ring-width) solid var(--df-focus);outline-offset:var(--df-focus-ring-offset)}

@@ -382,3 +382,15 @@
 :root{--df-range-track-size:.375rem;--df-range-thumb-size:1.125rem;--df-range-label-size:var(--df-text-sm);--df-range-hint-size:var(--df-text-xs)}
 
 @media(max-width:639px){:root{--df-local-tool-panel-padding:var(--df-space-3);--df-file-dropzone-min-height:13rem}}
+
+
+/* Shared audio preview surface and compact spacing roles. */
+:root{
+ --df-audio-player-surface:var(--df-surface-raised);
+ --df-audio-player-border:var(--df-border);
+ --df-audio-player-radius:var(--df-radius-md);
+ --df-audio-player-padding:var(--df-space-3);
+ --df-audio-player-gap:var(--df-space-2);
+ --df-audio-player-label:var(--df-text-secondary);
+}
+@media(max-width:639px){:root{--df-audio-player-padding:var(--df-space-2)}}
