@@ -12,6 +12,7 @@ const STORE_NAME = "projects";
 const MAX_HISTORY = 5;
 const MAX_FILE_BYTES = 25 * 1024 * 1024;
 const MAX_DURATION_SECONDS = 180;
+const TARGET_SAMPLE_RATE = 44100;
 
 const COPY = {
   id: {
@@ -20,7 +21,7 @@ const COPY = {
     back: "Semua tools", choose: "Pilih audio", change: "Ganti audio", fileHint: "MP3, WAV, M4A, AAC, OGG, FLAC · Maks. 25 MB · Durasi maks. 3 menit",
     process: "Pisahkan audio", processing: "Memproses audio…", original: "Audio asli", vocals: "Vokal", instrumental: "Instrumen",
     preview: "Preview hasil", download: "Unduh WAV", modelDownload: "Mengunduh model AI…", modelReady: "Model siap · Memisahkan audio…",
-    processingStage: "Menganalisis dan memisahkan audio…", complete: "Pemisahan selesai. Dengarkan hasilnya sebelum mengunduh.",
+    processingStage: "Menganalisis dan memisahkan audio…", workerUnavailable: "Browser ini tidak mendukung pemrosesan audio di latar worker. Coba browser versi terbaru.", complete: "Pemisahan selesai. Dengarkan hasilnya sebelum mengunduh.",
     local: "100% lokal", privacy: "Audio diproses di perangkat. Model AI sekitar 13 MB diunduh sekali dan dapat disimpan di cache browser.",
     invalid: "Format audio tidak didukung. Pilih MP3, WAV, M4A, AAC, OGG, atau FLAC.",
     large: "Ukuran audio melebihi batas 25 MB.", long: "Durasi audio melebihi batas 3 menit.",
@@ -39,7 +40,7 @@ const COPY = {
     back: "All tools", choose: "Choose audio", change: "Change audio", fileHint: "MP3, WAV, M4A, AAC, OGG, FLAC · Max 25 MB · Max 3 minutes",
     process: "Separate audio", processing: "Processing audio…", original: "Original audio", vocals: "Vocals", instrumental: "Instrumental",
     preview: "Preview results", download: "Download WAV", modelDownload: "Downloading AI model…", modelReady: "Model ready · Separating audio…",
-    processingStage: "Analyzing and separating audio…", complete: "Separation complete. Listen to the results before downloading.",
+    processingStage: "Analyzing and separating audio…", workerUnavailable: "This browser does not support background audio processing. Try an up-to-date browser.", complete: "Separation complete. Listen to the results before downloading.",
     local: "100% local", privacy: "Audio is processed on your device. The ~13 MB AI model downloads once and may be cached by your browser.",
     invalid: "Unsupported audio format. Choose MP3, WAV, M4A, AAC, OGG, or FLAC.",
     large: "Audio file exceeds the 25 MB limit.", long: "Audio duration exceeds the 3-minute limit.",
@@ -128,6 +129,64 @@ function readAudioDuration(file) {
   });
 }
 
+function runSeparationWorker(channels, onProgress) {
+  return new Promise((resolve, reject) => {
+    if (typeof Worker === "undefined") {
+      reject(new Error("WORKER_UNAVAILABLE"));
+      return;
+    }
+
+    let worker;
+    try {
+      worker = new Worker(
+        new URL("../../../../../workers/agent-dajjal/music-separator.worker.js", import.meta.url),
+        { type: "module", name: "df-music-separator" }
+      );
+    } catch {
+      reject(new Error("WORKER_UNAVAILABLE"));
+      return;
+    }
+
+    const requestId = globalThis.crypto?.randomUUID?.() || String(Date.now());
+    const cleanup = () => {
+      worker.onmessage = null;
+      worker.onerror = null;
+      worker.terminate();
+    };
+
+    worker.onmessage = (event) => {
+      const message = event.data || {};
+      if (message.id !== requestId) return;
+      if (message.type === "progress") {
+        onProgress?.(message);
+        return;
+      }
+      if (message.type === "result") {
+        cleanup();
+        resolve({
+          stems: { vocals: message.vocals.map((buffer) => new Float32Array(buffer)) },
+          residual: message.residual.map((buffer) => new Float32Array(buffer)),
+          sampleRate: message.sampleRate,
+          backend: message.backend,
+        });
+        return;
+      }
+      if (message.type === "error") {
+        cleanup();
+        reject(new Error(message.error || "SEPARATION_FAILED"));
+      }
+    };
+
+    worker.onerror = () => {
+      cleanup();
+      reject(new Error("WORKER_PROCESS_FAILED"));
+    };
+
+    const transfers = channels.map((channel) => channel.buffer);
+    worker.postMessage({ id: requestId, channels: transfers }, transfers);
+  });
+}
+
 function formatBytes(value) {
   if (!Number.isFinite(value)) return "—";
   return value < 1024 * 1024 ? (value / 1024).toFixed(1) + " KB" : (value / (1024 * 1024)).toFixed(2) + " MB";
@@ -188,6 +247,31 @@ export default function MusicSeparatorClient() {
   const [backendLabel, setBackendLabel] = useState("WASM");
 
   useEffect(() => {
+    if (!busy) return undefined;
+    const root = document.documentElement;
+    const body = document.body;
+    const previous = {
+      rootOverflow: root.style.overflow,
+      rootOverscroll: root.style.overscrollBehavior,
+      bodyOverflow: body.style.overflow,
+      bodyTouchAction: body.style.touchAction,
+      bodyOverscroll: body.style.overscrollBehavior,
+    };
+    root.style.overflow = "hidden";
+    root.style.overscrollBehavior = "none";
+    body.style.overflow = "hidden";
+    body.style.touchAction = "none";
+    body.style.overscrollBehavior = "none";
+    return () => {
+      root.style.overflow = previous.rootOverflow;
+      root.style.overscrollBehavior = previous.rootOverscroll;
+      body.style.overflow = previous.bodyOverflow;
+      body.style.touchAction = previous.bodyTouchAction;
+      body.style.overscrollBehavior = previous.bodyOverscroll;
+    };
+  }, [busy]);
+
+  useEffect(() => {
     if (!file) { setFileUrl(""); return; }
     const url = URL.createObjectURL(file);
     setFileUrl(url);
@@ -226,61 +310,48 @@ export default function MusicSeparatorClient() {
   const processAudio = async () => {
     if (!file || busy) return;
     setBusy(true); setError(""); setNotice(""); setActiveProject(null); setProgress(2); setStage(t.prepare);
+    let decodedBuffer = null;
+    let decoder = null;
     try {
-      const duration = await readAudioDuration(file);
-      if (Number.isFinite(duration) && duration > MAX_DURATION_SECONDS) throw new Error("AUDIO_TOO_LONG");
-      const decoder = new OfflineAudioContext(2, 1, 44100);
-      const audioBuffer = await decoder.decodeAudioData(await file.arrayBuffer());
-      if (!Number.isFinite(audioBuffer.duration) || audioBuffer.duration <= 0) throw new Error("AUDIO_DECODE_FAILED");
-      if (audioBuffer.duration > MAX_DURATION_SECONDS) throw new Error("AUDIO_TOO_LONG");
+      if (typeof AudioContext === "undefined" && typeof webkitAudioContext === "undefined") {
+        throw new Error("AUDIO_DECODE_FAILED");
+      }
+      const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+      decoder = new AudioContextConstructor({ sampleRate: TARGET_SAMPLE_RATE });
+      const encodedAudio = await file.arrayBuffer();
+      decodedBuffer = await decoder.decodeAudioData(encodedAudio);
+      if (!Number.isFinite(decodedBuffer.duration) || decodedBuffer.duration <= 0) throw new Error("AUDIO_DECODE_FAILED");
+      if (decodedBuffer.duration > MAX_DURATION_SECONDS) throw new Error("AUDIO_TOO_LONG");
 
+      const duration = decodedBuffer.duration;
       const channels = [];
-      for (let channel = 0; channel < Math.min(2, audioBuffer.numberOfChannels); channel++) {
-        channels.push(new Float32Array(audioBuffer.getChannelData(channel)));
+      for (let channel = 0; channel < Math.min(2, decodedBuffer.numberOfChannels); channel++) {
+        channels.push(new Float32Array(decodedBuffer.getChannelData(channel)));
       }
       if (!channels.length) throw new Error("AUDIO_DECODE_FAILED");
 
-      const { fetchModel, backends } = await import("@audio/neural-runtime");
-      const availableBackends = await backends();
-      const device = availableBackends.includes("webgpu") ? "webgpu" : "wasm";
-      setBackendLabel(device.toUpperCase());
+      await decoder.close().catch(() => {});
+      decoder = null;
+      decodedBuffer = null;
 
-      const modelBytes = await fetchModel(MODEL_URL, {
-        progress: ({ loaded, total }) => {
-          if (total && total > 0) {
-            setProgress(Math.min(24, 4 + (loaded / total) * 20));
-            setStage(t.modelDownload + " " + Math.round((loaded / total) * 100) + "%");
-          }
-        },
+      setStage(t.modelDownload); setProgress(5);
+      const separated = await runSeparationWorker(channels, (message) => {
+        if (message.stage === "model-download") {
+          const ratio = message.total > 0 ? message.loaded / message.total : 0;
+          setProgress(Math.min(24, 5 + ratio * 19));
+          setStage(t.modelDownload + (message.total ? " " + Math.round(ratio * 100) + "%" : ""));
+        } else if (message.stage === "model-ready") {
+          setProgress(27); setStage(t.modelReady);
+        } else if (message.stage === "backend") {
+          setBackendLabel(message.backend || "WASM");
+        } else if (message.stage === "separating") {
+          const ratio = message.totalChunks ? message.chunk / message.totalChunks : 0;
+          setProgress(Math.min(94, 27 + ratio * 67));
+          setStage(t.processingStage + (message.totalChunks ? " " + message.chunk + "/" + message.totalChunks : ""));
+        } else if (message.stage === "fallback") {
+          setBackendLabel("WASM"); setProgress(27); setStage(t.modelReady);
+        }
       });
-      if (typeof caches !== "undefined") {
-        try {
-          const cache = await caches.open("audio-neural");
-          await cache.put(MODEL_URL, new Response(modelBytes, { headers: { "Content-Type": "application/octet-stream" } }));
-        } catch { /* The model is still in memory; the separation library can fetch it again if needed. */ }
-      }
-
-      setStage(t.modelReady); setProgress(27);
-      const { default: separate } = await import("@audio/neural-separate");
-      const reportProgress = ({ chunk, totalChunks }) => {
-        const fraction = totalChunks ? chunk / totalChunks : 0;
-        setStage(t.processingStage + (totalChunks ? " " + chunk + "/" + totalChunks : ""));
-        setProgress(Math.min(94, 27 + fraction * 67));
-      };
-      const runSeparation = (backend) => separate(channels, {
-        sampleRate: 44100, model: "scnet", targets: ["vocals"], device: backend,
-        chunk: 11, overlap: 2, progress: reportProgress,
-      });
-      let separated;
-      try {
-        separated = await runSeparation(device);
-      } catch (cause) {
-        if (device !== "webgpu") throw cause;
-        setBackendLabel("WASM");
-        setStage(t.modelReady);
-        setProgress(27);
-        separated = await runSeparation("wasm");
-      }
 
       const vocalsChannels = separated.stems?.vocals;
       const instrumentalChannels = separated.residual;
@@ -288,9 +359,9 @@ export default function MusicSeparatorClient() {
 
       const project = {
         id: globalThis.crypto?.randomUUID?.() || String(Date.now()) + "-" + Math.random().toString(16).slice(2),
-        name: file.name, duration: audioBuffer.duration, inputSize: file.size, createdAt: Date.now(),
-        vocals: encodeWav(vocalsChannels, separated.sampleRate || 44100),
-        instrumental: encodeWav(instrumentalChannels, separated.sampleRate || 44100),
+        name: file.name, duration, inputSize: file.size, createdAt: Date.now(),
+        vocals: encodeWav(vocalsChannels, separated.sampleRate || TARGET_SAMPLE_RATE),
+        instrumental: encodeWav(instrumentalChannels, separated.sampleRate || TARGET_SAMPLE_RATE),
       };
       setActiveProject(project); setProgress(100); setStage("");
       try {
@@ -304,9 +375,12 @@ export default function MusicSeparatorClient() {
       const message = String(cause?.message || "");
       if (message === "AUDIO_TOO_LONG") setError(t.long);
       else if (message.toLowerCase().includes("decode") || message === "AUDIO_DECODE_FAILED") setError(t.decode);
+      else if (message === "WORKER_UNAVAILABLE") setError(t.workerUnavailable);
       else setError(t.failed);
       setStage("");
     } finally {
+      if (decoder && decoder.state !== "closed") await decoder.close().catch(() => {});
+      decodedBuffer = null;
       setBusy(false);
     }
   };
@@ -330,6 +404,21 @@ export default function MusicSeparatorClient() {
 
   const baseName = safeBaseName(activeProject?.name || file?.name || "audio");
   const hasResult = Boolean(activeProject?.vocals && activeProject?.instrumental);
+
+  if (busy) {
+    return (
+      <main className={"ui-page " + styles.processingPage} aria-busy="true">
+        <section className={styles.focusPanel} role="status" aria-live="polite">
+          <div className={styles.processingMark}><SvgIcon name="audio-waveform" size={30} /></div>
+          <h1>{t.processing}</h1>
+          <p>{stage || t.processingStage}</p>
+          <ProgressBar value={progress} label={stage || t.processing} showValue />
+          <span>{t.model} · {backendLabel}</span>
+          <span className={styles.processingHint}>{language === "en" ? "Keep this page open while your device processes the audio." : "Biarkan halaman ini tetap terbuka selama perangkat memproses audio."}</span>
+        </section>
+      </main>
+    );
+  }
 
   return (
     <main className={"ui-page ui-stack-lg " + styles.page}>
@@ -365,13 +454,6 @@ export default function MusicSeparatorClient() {
             <input ref={inputRef} className={styles.hiddenInput} aria-label={t.choose} type="file" accept="audio/mpeg,audio/wav,audio/x-wav,audio/mp4,audio/aac,audio/ogg,audio/flac,.mp3,.wav,.m4a,.aac,.ogg,.flac" onChange={(event) => { chooseFile(event.target.files?.[0]); event.target.value = ""; }} />
             {file && <Button wide loading={busy} disabled={busy} onClick={processAudio}>{busy ? t.processing : t.process}</Button>}
           </section>
-        )}
-
-        {busy && (
-          <div className={styles.progressPanel} role="status" aria-live="polite">
-            <ProgressBar value={progress} label={stage || t.processing} showValue />
-            <p>{t.model} · {backendLabel}</p>
-          </div>
         )}
 
         {hasResult && (
