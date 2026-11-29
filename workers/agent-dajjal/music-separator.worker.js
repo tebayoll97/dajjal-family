@@ -2,7 +2,6 @@ import separate from "@audio/neural-separate";
 import { backends, fetchModel } from "@audio/neural-runtime";
 
 const MODEL_URL = "https://huggingface.co/audiojs/scnet/resolve/e71bcdb42bce1d62b7fae25ba90fcbcf90f73f46/scnet.int8.onnx";
-const MODEL_CACHE_NAME = "audio-neural";
 const MODEL_STEP = 0.5;
 
 function encodeWav(channels, sampleRate) {
