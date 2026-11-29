@@ -5,7 +5,7 @@ import { useLanguage } from "@/app/components/LanguageProvider";
 import { Alert, Badge, Button, Card, SectionHeader, SvgIcon, TextField } from "@/app/components/ui";
 import styles from "./auto-tap.module.css";
 
-const APK_URL = "https://github.com/tebayoll97/dajjal-family/releases/latest/download/auto-tap.apk";
+const APK_URL = "https://github.com/tebayoll97/dajjal-family/releases/download/auto-tap-preview/auto-tap.apk";
 const APK_RELEASE_PUBLISHED = false;
 const BUILD_URL = "https://github.com/tebayoll97/dajjal-family/actions/workflows/build-auto-tap-android.yml";
 
