@@ -88,7 +88,7 @@ export default function AutoTapClient() {
   function sendConfig() {
     const tapCount = Number(count);
     const delay = Number(interval);
-    if (!Number.isInteger(tapCount) || tapCount < 0 || tapCount > 10000 ||
+    if (!count.trim() || !interval.trim() || !Number.isInteger(tapCount) || tapCount < 0 || tapCount > 10000 ||
         !Number.isInteger(delay) || delay < 250 || delay > 60000) {
       setError(t.invalid);
       return;
