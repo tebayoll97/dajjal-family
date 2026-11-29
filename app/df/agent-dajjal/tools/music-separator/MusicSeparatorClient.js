@@ -16,7 +16,7 @@ const MAX_DURATION_SECONDS = 180;
 
 const COPY = {
   id: {
-    eyebrow: "AGENT DAJJAL · PEMROSESAN AUDIO LOKAL", title: "Pemisah Vokal & Instrumen",
+    eyebrow: "AGENT DAJJAL · PEMROSESAN AUDIO LOKAL", prepare: "Mempersiapkan audio…", title: "Pemisah Vokal & Instrumen",
     intro: "Pisahkan vokal dari musik pengiring menggunakan AI langsung di browser. Audio tidak diunggah ke server.",
     back: "Semua tools", choose: "Pilih audio", change: "Ganti audio", fileHint: "MP3, WAV, M4A, AAC, OGG, FLAC · Maks. 25 MB · Durasi maks. 3 menit",
     process: "Pisahkan audio", processing: "Memproses audio…", original: "Audio asli", vocals: "Vokal", instrumental: "Instrumen",
@@ -35,7 +35,7 @@ const COPY = {
     model: "AI separation · SCNet", source: "Sumber", newProject: "Pilih audio baru", outputFormat: "WAV stereo · 44,1 kHz",
   },
   en: {
-    eyebrow: "AGENT DAJJAL · LOCAL AUDIO PROCESSING", title: "Vocal & Instrument Separator",
+    eyebrow: "AGENT DAJJAL · LOCAL AUDIO PROCESSING", prepare: "Preparing audio…", title: "Vocal & Instrument Separator",
     intro: "Separate vocals from backing music with AI directly in your browser. Your audio is never uploaded to a server.",
     back: "All tools", choose: "Choose audio", change: "Change audio", fileHint: "MP3, WAV, M4A, AAC, OGG, FLAC · Max 25 MB · Max 3 minutes",
     process: "Separate audio", processing: "Processing audio…", original: "Original audio", vocals: "Vocals", instrumental: "Instrumental",
@@ -226,7 +226,7 @@ export default function MusicSeparatorClient() {
 
   const processAudio = async () => {
     if (!file || busy) return;
-    setBusy(true); setError(""); setNotice(""); setActiveProject(null); setProgress(2); setStage(t.modelDownload);
+    setBusy(true); setError(""); setNotice(""); setActiveProject(null); setProgress(2); setStage(t.prepare);
     try {
       const duration = await readAudioDuration(file);
       if (Number.isFinite(duration) && duration > MAX_DURATION_SECONDS) throw new Error("AUDIO_TOO_LONG");
@@ -263,15 +263,25 @@ export default function MusicSeparatorClient() {
 
       setStage(t.modelReady); setProgress(27);
       const { default: separate } = await import("@audio/neural-separate");
-      const separated = await separate(channels, {
-        sampleRate: 44100, model: "scnet", targets: ["vocals"], device,
-        chunk: 11, overlap: 2,
-        progress: ({ chunk, totalChunks }) => {
-          const fraction = totalChunks ? chunk / totalChunks : 0;
-          setStage(t.processingStage + (totalChunks ? " " + chunk + "/" + totalChunks : ""));
-          setProgress(Math.min(94, 27 + fraction * 67));
-        },
+      const reportProgress = ({ chunk, totalChunks }) => {
+        const fraction = totalChunks ? chunk / totalChunks : 0;
+        setStage(t.processingStage + (totalChunks ? " " + chunk + "/" + totalChunks : ""));
+        setProgress(Math.min(94, 27 + fraction * 67));
+      };
+      const runSeparation = (backend) => separate(channels, {
+        sampleRate: 44100, model: "scnet", targets: ["vocals"], device: backend,
+        chunk: 11, overlap: 2, progress: reportProgress,
       });
+      let separated;
+      try {
+        separated = await runSeparation(device);
+      } catch (cause) {
+        if (device !== "webgpu") throw cause;
+        setBackendLabel("WASM");
+        setStage(t.modelReady);
+        setProgress(27);
+        separated = await runSeparation("wasm");
+      }
 
       const vocalsChannels = separated.stems?.vocals;
       const instrumentalChannels = separated.residual;

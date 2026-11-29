@@ -8,7 +8,7 @@
 - Input: browser-decodable MP3, WAV, M4A, AAC, OGG, or FLAC; max 25 MiB and max 180 seconds.
 - Output: vocals and instrumental residual as stereo 16-bit WAV at 44.1 kHz. Preview is available before the explicit download action.
 - The instrumental output is the input mix minus the extracted vocal stem.
-- WebGPU is preferred when the runtime reports a usable adapter; otherwise the runtime uses WASM.
+- WebGPU is preferred when the runtime reports a usable adapter; if WebGPU session initialization/inference fails, the client retries once with WASM.
 - The model is cached through the browser Cache API under \`audio-neural\`; the browser may evict cached data according to its own storage policy.
 
 ## Project history
