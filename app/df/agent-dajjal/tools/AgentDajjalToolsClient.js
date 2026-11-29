@@ -13,7 +13,7 @@ const COPY = {
     available: "Tersedia", planned: "Segera hadir", open: "Buka tool",
     compressor: "Kompres Gambar", compressorDesc: "Kecilkan ukuran JPG, PNG, dan WebP dengan kontrol kualitas dan dimensi.",
     remover: "Background Remover", removerDesc: "Hapus latar foto orang dengan AI yang berjalan langsung di perangkat.",
-    separator: "Instrument Separator", separatorDesc: "Pisahkan vokal dan instrumen dari audio secara lokal.",
+    separator: "Pemisah Vokal & Instrumen", separatorDesc: "Pisahkan vokal dan musik pengiring dengan preview hasil sebelum diunduh.",
     local: "Pemrosesan lokal", privacy: "File tetap di perangkatmu.",
   },
   en: {
@@ -21,8 +21,8 @@ const COPY = {
     intro: "A collection of tools that run directly on your device. Your private files do not need to be uploaded.",
     available: "Available", planned: "Coming soon", open: "Open tool",
     compressor: "Image Compressor", compressorDesc: "Reduce JPG, PNG, and WebP file sizes with quality and dimension controls.",
-    remover: "Background Remover", removerDesc: "Remove portrait backgrounds with AI running directly on your device.",
-    separator: "Instrument Separator", separatorDesc: "Separate vocals and instruments from audio locally.",
+    remover: "Background Remover", removerDesc: "Remove portrait backgrounds with AI running directly on the device.",
+    separator: "Vocal & Instrument Separator", separatorDesc: "Separate vocals and backing music, with previews before download.",
     local: "Local processing", privacy: "Your files stay on your device.",
   },
 };
@@ -33,7 +33,7 @@ export default function AgentDajjalToolsClient() {
   const tools = [
     { id: "compressor", icon: "image", title: t.compressor, description: t.compressorDesc, href: withLocalePrefix("/tools/image-compressor", language), ready: true },
     { id: "remover", icon: "image", title: t.remover, description: t.removerDesc, href: withLocalePrefix("/tools/background-remover", language), ready: true },
-    { id: "separator", icon: "music", title: t.separator, description: t.separatorDesc, ready: false },
+    { id: "separator", icon: "music", title: t.separator, description: t.separatorDesc, href: withLocalePrefix("/tools/music-separator", language), ready: true },
   ];
   return (
     <main className={styles.page}>
@@ -45,20 +45,19 @@ export default function AgentDajjalToolsClient() {
         </div>
       </header>
       <div className={styles.grid}>
-        {tools.map((tool) => {
-          const content = (
+        {tools.map((tool) => (
+          <Link className={styles.link} href={tool.href} key={tool.id}>
             <Card className={styles.toolCard}>
               <div className={styles.toolHead}>
                 <span className={styles.toolIcon}><SvgIcon name={tool.icon} size={23} /></span>
-                <span className={tool.ready ? styles.available : styles.planned}>{tool.ready ? t.available : t.planned}</span>
+                <span className={styles.available}>{t.available}</span>
               </div>
               <h2>{tool.title}</h2>
               <p>{tool.description}</p>
-              {tool.ready && <span className={styles.open}>{t.open}<SvgIcon name="arrow-left" size={15} /></span>}
+              <span className={styles.open}>{t.open}<SvgIcon name="arrow-left" size={15} /></span>
             </Card>
-          );
-          return tool.ready ? <Link className={styles.link} href={tool.href} key={tool.id}>{content}</Link> : <div key={tool.id} aria-disabled="true">{content}</div>;
-        })}
+          </Link>
+        ))}
       </div>
       <p className={styles.privacy}><SvgIcon name="shield" size={17} />{t.privacy}</p>
     </main>
