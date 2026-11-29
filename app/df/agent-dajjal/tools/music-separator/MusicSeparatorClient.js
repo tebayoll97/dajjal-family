@@ -284,8 +284,9 @@ export default function MusicSeparatorClient() {
       }
       const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
       decoder = new AudioContextConstructor({ sampleRate: TARGET_SAMPLE_RATE });
-      const encodedAudio = await file.arrayBuffer();
+      let encodedAudio = await file.arrayBuffer();
       decodedBuffer = await decoder.decodeAudioData(encodedAudio);
+      encodedAudio = null;
       if (!Number.isFinite(decodedBuffer.duration) || decodedBuffer.duration <= 0) throw new Error("AUDIO_DECODE_FAILED");
       if (decodedBuffer.duration > MAX_DURATION_SECONDS) throw new Error("AUDIO_TOO_LONG");
 
