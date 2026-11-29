@@ -1,18 +1,15 @@
+import webpack from "webpack";
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
   webpack(config, { isServer }) {
     if (!isServer) {
-      // The browser build of @audio/neural-separate has Node-only fallback imports.
-      // Its runtime guards those branches with isNode; these modules must not enter the client bundle.
-      config.resolve.alias = {
-        ...config.resolve.alias,
-        "node:crypto": false,
-        "node:fs": false,
-        "node:os": false,
-        "node:path": false,
-        "node:url": false,
-      };
+      // @audio/neural-separate and @audio/neural-runtime keep Node-only dynamic fallbacks.
+      // Their runtime selects browser branches; ignore only those unreachable Node built-ins in client bundles.
+      config.plugins.push(new webpack.IgnorePlugin({
+        resourceRegExp: /^node:(?:crypto|fs|os|path|url)$/,
+      }));
     }
     return config;
   },
