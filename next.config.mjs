@@ -1,9 +1,7 @@
-import webpack from "webpack";
-
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  webpack(config, { isServer }) {
+  webpack(config, { isServer, webpack }) {
     if (!isServer) {
       // @audio/neural-separate and @audio/neural-runtime keep Node-only dynamic fallbacks.
       // Their runtime selects browser branches; ignore only those unreachable Node built-ins in client bundles.
