@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">DAJJAL FAMILY Auto Tap</string>
+    <string name="accessibility_description">Menjalankan tap pada satu titik layar yang dipilih pengguna, hanya setelah pengguna mengaktifkan layanan dan menekan Start.</string>
+</resources>
