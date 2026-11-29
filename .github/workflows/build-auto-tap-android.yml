@@ -8,8 +8,6 @@ on:
     paths:
       - "android/auto-tap/**"
       - ".github/workflows/build-auto-tap-android.yml"
-    tags:
-      - "auto-tap-v*"
 
 permissions:
   contents: write
@@ -63,12 +61,3 @@ jobs:
               --title "DAJJAL FAMILY Auto Tap Preview" \
               --notes "Preview build from main. Debug-signed APK for controlled sideload testing only. Review the Accessibility and overlay permissions before enabling the service."
           fi
-
-      - name: Publish tagged GitHub release
-        if: startsWith(github.ref, 'refs/tags/auto-tap-v')
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create "${GITHUB_REF_NAME}" release/auto-tap.apk release/auto-tap.apk.sha256 \
-            --title "DAJJAL FAMILY Auto Tap ${GITHUB_REF_NAME}" \
-            --notes "Android companion preview build. Install only if you trust this source. Review the Accessibility and overlay permissions before enabling the service."
