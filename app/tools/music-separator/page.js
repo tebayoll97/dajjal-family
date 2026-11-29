@@ -11,9 +11,9 @@ export async function generateMetadata() {
   const description = language === "en"
     ? "Separate vocals and backing music locally in your browser. Preview both WAV stems and keep up to five projects in local history."
     : "Pisahkan vokal dan musik pengiring langsung di browser. Preview kedua hasil WAV dan simpan hingga lima proyek di riwayat lokal.";
-  const path = \`/\${language}/tools/music-separator\`;
+  const path = "/" + language + "/tools/music-separator";
   return {
-    title: \`\${title} | DAJJAL FAMILY\`,
+    title: title + " | DAJJAL FAMILY",
     description,
     alternates: { canonical: origin + path, languages: { id: origin + "/id/tools/music-separator", en: origin + "/en/tools/music-separator" } },
     openGraph: {
