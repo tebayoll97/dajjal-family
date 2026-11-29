@@ -33,7 +33,7 @@ gradle --no-daemon :app:assembleDebug
 APK output:
 `app/build/outputs/apk/debug/app-debug.apk`
 
-The GitHub Actions workflow `.github/workflows/build-auto-tap-android.yml` builds an artifact on manual dispatch. A tag named `auto-tap-vX.Y.Z` also creates a GitHub Release with `auto-tap.apk`.
+The GitHub Actions workflow `.github/workflows/build-auto-tap-android.yml` builds an artifact on manual dispatch. A successful push to main publishes or refreshes the rolling prerelease `auto-tap-preview` with `auto-tap.apk`. The same workflow can be run manually from GitHub Actions.
 
 ## Distribution status
 
