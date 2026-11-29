@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.PixelFormat
+import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
@@ -72,7 +73,10 @@ class FloatingControlService : Service() {
             textSize = 14f
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER
-            setBackgroundColor(Color.rgb(112, 31, 48))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(122, 31, 53), Color.rgb(20, 42, 72))).apply {
+                cornerRadius = dp(18).toFloat()
+                setStroke(dp(1), Color.rgb(91, 174, 255))
+            }
             setOnClickListener { togglePanel() }
             setOnTouchListener(dragListener { view, dx, dy ->
                 bubbleParams.x += dx.toInt(); bubbleParams.y += dy.toInt()
@@ -87,7 +91,11 @@ class FloatingControlService : Service() {
         panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(14), dp(12), dp(14), dp(10))
-            setBackgroundColor(Color.rgb(15, 18, 27))
+            background = GradientDrawable().apply {
+                setColor(Color.rgb(15, 18, 27))
+                cornerRadius = dp(16).toFloat()
+                setStroke(dp(1), Color.rgb(49, 83, 119))
+            }
         }
         val panelHeader = text("DAJJAL FAMILY  /  AUTO TAP  ⋮⋮", 11, Color.rgb(91, 174, 255), true)
         panelHeader.setOnTouchListener(dragListener { _, dx, dy ->
@@ -114,7 +122,11 @@ class FloatingControlService : Service() {
             textSize = 36f
             gravity = Gravity.CENTER
             setTextColor(Color.WHITE)
-            setBackgroundColor(Color.argb(175, 120, 28, 47))
+            background = GradientDrawable().apply {
+                setColor(Color.argb(205, 120, 28, 47))
+                cornerRadius = dp(28).toFloat()
+                setStroke(dp(2), Color.rgb(91, 174, 255))
+            }
             setOnTouchListener(dragListener { view, dx, dy ->
                 targetParams.x += dx.toInt(); targetParams.y += dy.toInt()
                 targetReady = true
@@ -223,7 +235,11 @@ class FloatingControlService : Service() {
         gravity = Gravity.CENTER
         setTextColor(Color.WHITE)
         setPadding(0, dp(11), 0, dp(11))
-        setBackgroundColor(color)
+        background = GradientDrawable().apply {
+            setColor(color)
+            cornerRadius = dp(10).toFloat()
+            setStroke(dp(1), Color.argb(110, 91, 174, 255))
+        }
         setOnClickListener { run() }
         val params = LinearLayout.LayoutParams(-1, dp(42))
         params.topMargin = dp(8)
