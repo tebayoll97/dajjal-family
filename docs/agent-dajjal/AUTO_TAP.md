@@ -23,15 +23,14 @@ Workflow: `.github/workflows/build-auto-tap-android.yml`.
 - `workflow_dispatch`: builds and uploads a 30-day GitHub Actions artifact.
 - Push to main affecting Android source or this workflow: builds and publishes/refreshes the rolling prerelease `auto-tap-preview` with asset `auto-tap.apk`. Manual dispatch also creates a build artifact; the rolling release is published only on main.
 - Current build type is debug-signed preview. Stable public distribution requires a protected signing keystore and secret management.
-- Website download URL points to the latest GitHub Release asset; it remains unavailable until a tagged release is published.
+- Preview asset is published at `https://github.com/tebayoll97/dajjal-family/releases/download/auto-tap-preview/auto-tap.apk`; the website download link is enabled. The rolling prerelease is debug-signed and intended for controlled sideload testing only.
 
 ## QA status and release gate
 
-Source implementation has been committed to main. A successful Android Gradle build, installation, Accessibility permission flow, overlay behavior, tap accuracy, interval timing, STOP behavior, and Android device testing are not yet verified. Do not claim the APK is ready until the workflow succeeds and the APK is installed and tested on a real device.
+Source implementation is committed to main. GitHub Actions run `46251688294` completed successfully on commit `237fcc304f1d18405df6b14cb3cd065de08bfd99`; the build, artifact upload, and rolling release publish steps all succeeded. The release contains `auto-tap.apk` (835,579 bytes) and its SHA-256 sidecar. The artifact ZIP was downloaded and inspected; its APK SHA-256 matches the included checksum: `d1b92eb53e2f2d82247713e5910980fef138dda6a196456ba03890fcce45b663`. The website download link is enabled and both localized routes returned HTTP 200 with the release URL in the rendered HTML. Installation and runtime behavior on a physical Android device remain unverified; do not describe this preview as device-tested or production-signed.
 
 ## Follow-up
 
-1. Run the GitHub Actions workflow and inspect build output.
-2. Install preview APK on Android and test permissions, drag target, tap pass-through, count, interval, STOP, and orientation.
-3. Prepare protected release signing before stable distribution.
-4. Revisit game terms and Android platform policy before wider distribution.
+1. Install the preview APK on a physical Android device and test permissions, drag target, tap pass-through, count, interval, STOP, and orientation.
+2. Prepare protected release signing before stable distribution.
+3. Revisit game terms and Android platform policy before wider distribution.
