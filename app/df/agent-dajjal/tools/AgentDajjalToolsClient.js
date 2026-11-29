@@ -10,7 +10,7 @@ const COPY = {
   id: {
     eyebrow: "DAJJAL FAMILY · ON-DEVICE PROCESSING", title: "Agent Dajjal",
     intro: "Kumpulan tools yang berjalan langsung di perangkatmu. File pribadi tidak perlu dikirim ke server.",
-    available: "Tersedia", planned: "Segera hadir", beta: "Beta · APK menunggu rilis", open: "Buka tool",
+    available: "Tersedia", planned: "Segera hadir", open: "Buka tool",
     compressor: "Kompres Gambar", compressorDesc: "Kecilkan ukuran JPG, PNG, dan WebP dengan kontrol kualitas dan dimensi.",
     remover: "Background Remover", removerDesc: "Hapus latar foto orang dengan AI yang berjalan langsung di perangkat.",
     separator: "Pemisah Vokal & Instrumen", separatorDesc: "Pisahkan vokal dan musik pengiring dengan preview hasil sebelum diunduh.",
@@ -19,7 +19,7 @@ const COPY = {
   en: {
     eyebrow: "DAJJAL FAMILY · ON-DEVICE PROCESSING", title: "Agent Dajjal",
     intro: "A collection of tools that run directly on your device. Your private files do not need to be uploaded.",
-    available: "Available", planned: "Coming soon", beta: "Beta · APK pending", open: "Open tool",
+    available: "Available", planned: "Coming soon", open: "Open tool",
     compressor: "Image Compressor", compressorDesc: "Reduce JPG, PNG, and WebP file sizes with quality and dimension controls.",
     remover: "Background Remover", removerDesc: "Remove portrait backgrounds with AI running directly on the device.",
     separator: "Vocal & Instrument Separator", separatorDesc: "Separate vocals and backing music, with previews before download.",
