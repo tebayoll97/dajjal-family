@@ -24,7 +24,7 @@
 - Separation runs in the browser tab and may take longer on CPU/WASM. The user should keep the page open while processing.
 - Model download progress and separation chunk progress are shown.
 - All UI strings are bilingual through the existing LanguageProvider (\`/id\` and \`/en\`).
-- Shared Card, Button, Badge, Alert, ProgressBar, SvgIcon, ConfirmDialog, and AudioPlayer components are used. Styling consumes existing semantic tokens from the four global foundation stylesheets.
+- Shared Card, Button, Badge, Alert, ProgressBar, SvgIcon, ConfirmDialog, AudioPlayer, and EmptyState components are used. Styling consumes existing semantic tokens from the four global foundation stylesheets.
 
 ## Model and runtime references
 - \`@audio/neural-separate\` 0.7.1 — MIT package: https://www.npmjs.com/package/@audio/neural-separate

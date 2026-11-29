@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useLanguage } from "@/app/components/LanguageProvider";
 import { withLocalePrefix } from "@/lib/localePath";
-import { Alert, Badge, Button, Card, ConfirmDialog, ProgressBar, SvgIcon, AudioPlayer } from "@/app/components/ui";
+import { Alert, Badge, Button, Card, ConfirmDialog, ProgressBar, SvgIcon, AudioPlayer, EmptyState } from "@/app/components/ui";
 import styles from "./music-separator.module.css";
 
 const MODEL_URL = "https://huggingface.co/audiojs/scnet/resolve/e71bcdb42bce1d62b7fae25ba90fcbcf90f73f46/scnet.int8.onnx";
@@ -352,9 +352,9 @@ export default function MusicSeparatorClient() {
           <section className={styles.sourceSection}>
             <div className={styles.sectionHeading}>
               <div><h2>{t.source}</h2><p>{file ? file.name : t.noProject}</p></div>
-              <Button variant="secondary" size="sm" disabled={busy} onClick={() => inputRef.current?.click()}>
-                <SvgIcon name="upload" size={16} />{file ? t.change : t.choose}
-              </Button>
+              {file && <Button variant="secondary" size="sm" disabled={busy} onClick={() => inputRef.current?.click()}>
+                <SvgIcon name="upload" size={16} />{t.change}
+              </Button>}
             </div>
             {file ? (
               <div className={styles.sourcePlayer}>
@@ -362,12 +362,15 @@ export default function MusicSeparatorClient() {
                 <p>{formatBytes(file.size)} · {t.outputFormat}</p>
               </div>
             ) : (
-              <button type="button" className={styles.dropzone} onClick={() => inputRef.current?.click()} disabled={busy}>
-                <span className={styles.uploadIcon}><SvgIcon name="music" size={27} /></span>
-                <strong>{t.choose}</strong><span>{t.fileHint}</span>
-              </button>
+              <EmptyState
+                className={styles.emptySource}
+                icon={<SvgIcon name="music" size={27} />}
+                title={t.choose}
+                description={t.fileHint}
+                action={<Button size="sm" disabled={busy} onClick={() => inputRef.current?.click()}><SvgIcon name="upload" size={16} />{t.choose}</Button>}
+              />
             )}
-            <input ref={inputRef} className={styles.hiddenInput} type="file" accept="audio/mpeg,audio/wav,audio/x-wav,audio/mp4,audio/aac,audio/ogg,audio/flac,.mp3,.wav,.m4a,.aac,.ogg,.flac" onChange={(event) => { chooseFile(event.target.files?.[0]); event.target.value = ""; }} />
+            <input ref={inputRef} className={styles.hiddenInput} aria-label={t.choose} type="file" accept="audio/mpeg,audio/wav,audio/x-wav,audio/mp4,audio/aac,audio/ogg,audio/flac,.mp3,.wav,.m4a,.aac,.ogg,.flac" onChange={(event) => { chooseFile(event.target.files?.[0]); event.target.value = ""; }} />
             {file && <Button wide loading={busy} disabled={busy} onClick={processAudio}>{busy ? t.processing : t.process}</Button>}
           </section>
         )}
@@ -412,7 +415,7 @@ export default function MusicSeparatorClient() {
           <Badge>{history.length}/5</Badge>
         </div>
         {!historyReady ? <p className={styles.muted}>{t.processing}</p> : history.length === 0 ? (
-          <Card className={styles.emptyHistory}><SvgIcon name="calendar" size={22} /><p>{t.emptyHistory}</p></Card>
+          <EmptyState className={styles.emptyHistory} icon={<SvgIcon name="calendar" size={22} />} title={t.emptyHistory} />
         ) : (
           <div className={styles.historyList}>
             {history.map((project) => (
