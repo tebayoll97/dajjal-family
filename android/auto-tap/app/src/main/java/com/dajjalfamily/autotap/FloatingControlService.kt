@@ -96,6 +96,7 @@ class FloatingControlService : Service() {
         panel.addView(action("START", Color.rgb(26, 112, 78)) { startMacro() })
         panel.addView(action("STOP", Color.rgb(139, 43, 55)) { stopMacro() })
         panel.addView(action("HIDE PANEL", Color.rgb(43, 50, 65)) { togglePanel() })
+        panel.addView(action("EXIT FLOATING CONTROL", Color.rgb(54, 34, 42)) { stopSelf() })
         panel.addView(text("dajjalfamily.com", 10, Color.rgb(91, 174, 255)).apply { gravity = Gravity.END })
         panelParams = overlayParams(dp(224), WindowManager.LayoutParams.WRAP_CONTENT).apply {
             x = dp(12); y = dp(305)
@@ -182,7 +183,7 @@ class FloatingControlService : Service() {
     private fun stopMacro() {
         running = false
         handler.removeCallbacksAndMessages(null)
-        if (::status.isInitialized && !isFinishing) status.text = "STOPPED  ·  $tapCount TAPS"
+        if (::status.isInitialized) status.text = "STOPPED  ·  $tapCount TAPS"
     }
 
     private fun notification(): Notification {
