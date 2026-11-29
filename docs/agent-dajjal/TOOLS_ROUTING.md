@@ -27,3 +27,4 @@ The same redirects apply to \`/en\`. Query parameters are preserved. Keep these 
 - Sitemap lists published tool pages, not legacy redirect aliases.
 - The tools directory and each tool's back link use the current explicit locale.
 - Tool processing, worker paths, model caching, and local-file privacy behavior are documented per tool.
+- Auto Tap configuration is sent to the native Android companion via `dajjalautotap://configure`; the website cannot send taps into another Android app by itself. APK distribution follows the tagged GitHub Release workflow and remains disabled until an asset is published.
