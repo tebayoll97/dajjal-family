@@ -9,7 +9,7 @@ const publicRoutes = [
   "", "/games", "/knowledge", "/blog", "/contributors", "/digital-products", "/business",
   "/community", "/community-guidelines", "/about", "/contact", "/help", "/df/tools-dw/generator-pixel",
   "/privacy-policy", "/terms", "/cookies", "/disclaimer",
-  "/music", "/tools", "/tools/image-compressor", "/tools/background-remover", "/tools/music-separator", "/tools/auto-tap", "/df", "/df/creator-lab", "/df/couple", "/df/wedding-anak-dajjal",
+  "/music", "/tools", "/tools/image-compressor", "/tools/background-remover", "/tools/music-separator", "/df", "/df/creator-lab", "/df/couple", "/df/wedding-anak-dajjal",
 ];
 
 export default async function sitemap() {
