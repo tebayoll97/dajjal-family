@@ -232,7 +232,8 @@ class FloatingControlService : Service() {
             setText(eye.sequenceMs.joinToString(","))
             hint = "1000,3000,5000"
             inputType = InputType.TYPE_CLASS_TEXT
-            setSingleLine(true)
+            minLines = 2
+            maxLines = 4
             setPadding(dp(12), dp(10), dp(12), dp(10))
         }
         val dialog = AlertDialog.Builder(this)
@@ -311,6 +312,10 @@ class FloatingControlService : Service() {
                 return@tapAt
             }
             currentEye.tapCount++
+            if (countLimit > 0 && currentEye.tapCount >= countLimit) {
+                stopEye(id, "COMPLETED")
+                return@tapAt
+            }
             val delay = currentEye.sequenceMs[currentEye.sequenceIndex.coerceIn(0, currentEye.sequenceMs.lastIndex)]
             currentEye.sequenceIndex = (currentEye.sequenceIndex + 1) % currentEye.sequenceMs.size
             currentEye.status.text = "RUNNING  ·  NEXT IN ${delay}ms"
