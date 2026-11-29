@@ -149,7 +149,8 @@ class FloatingControlService : Service() {
         }
         val id = nextEyeId++
         val prefs = getSharedPreferences("auto_tap", Context.MODE_PRIVATE)
-        val sequence = prefs.getString("eye_${id}_sequence", "1000,3000")
+        val defaultInterval = prefs.getLong("interval", 1000L).coerceIn(250L, 60000L)
+        val sequence = prefs.getString("eye_${id}_sequence", "$defaultInterval,3000")
             .orEmpty().split(",").mapNotNull { it.trim().toLongOrNull() }
             .filter { it in 250L..60000L }.take(20).toMutableList()
             .ifEmpty { mutableListOf(1000L) }
@@ -303,7 +304,10 @@ class FloatingControlService : Service() {
         val x = eye.x
         val y = eye.y
         hideAllOverlays()
+        val restoreGuard = Runnable { restoreAllOverlays() }
+        handler.postDelayed(restoreGuard, 1500L)
         service.tapAt(x, y, 100L) { completed ->
+            handler.removeCallbacks(restoreGuard)
             restoreAllOverlays()
             val currentEye = eyeById(id) ?: return@tapAt
             if (!currentEye.running || destroyed) return@tapAt
