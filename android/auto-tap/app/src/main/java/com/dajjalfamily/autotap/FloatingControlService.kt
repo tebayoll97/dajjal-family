@@ -160,7 +160,9 @@ class FloatingControlService : Service() {
             status.text = "ACCESSIBILITY DISCONNECTED"
             return
         }
+        if (target.parent != null) windowManager.removeView(target)
         service.tapAt(targetX, targetY, 70L) { completed ->
+            if (target.parent == null) runCatching { windowManager.addView(target, targetParams) }
             if (!running) return@tapAt
             if (!completed) {
                 stopMacro()
@@ -183,6 +185,7 @@ class FloatingControlService : Service() {
     private fun stopMacro() {
         running = false
         handler.removeCallbacksAndMessages(null)
+        if (::target.isInitialized && target.parent == null) runCatching { windowManager.addView(target, targetParams) }
         if (::status.isInitialized) status.text = "STOPPED  ·  $tapCount TAPS"
     }
 
