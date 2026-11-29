@@ -279,7 +279,7 @@ export default function MusicSeparatorClient() {
     let decodedBuffer = null;
     let decoder = null;
     try {
-      if (typeof AudioContext === "undefined" && typeof webkitAudioContext === "undefined") {
+      if (typeof window.AudioContext === "undefined" && typeof window.webkitAudioContext === "undefined") {
         throw new Error("AUDIO_DECODE_FAILED");
       }
       const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
