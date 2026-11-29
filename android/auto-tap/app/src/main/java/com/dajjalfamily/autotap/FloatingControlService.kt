@@ -89,7 +89,12 @@ class FloatingControlService : Service() {
             setPadding(dp(14), dp(12), dp(14), dp(10))
             setBackgroundColor(Color.rgb(15, 18, 27))
         }
-        panel.addView(text("DAJJAL FAMILY  /  AUTO TAP", 11, Color.rgb(91, 174, 255), true))
+        val panelHeader = text("DAJJAL FAMILY  /  AUTO TAP  ⋮⋮", 11, Color.rgb(91, 174, 255), true)
+        panelHeader.setOnTouchListener(dragListener { _, dx, dy ->
+            panelParams.x += dx.toInt(); panelParams.y += dy.toInt()
+            if (panel.parent != null) windowManager.updateViewLayout(panel, panelParams)
+        })
+        panel.addView(panelHeader)
         status = text("TARGET NOT SET", 13, Color.WHITE, true)
         panel.addView(status)
         panel.addView(text("Tap: 0 / ${if (countLimit == 0) "∞" else countLimit}   ·   ${intervalMs}ms", 12, Color.LTGRAY).apply { tag = "counter" })
