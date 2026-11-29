@@ -519,6 +519,6 @@
 
 
 /* Shared AudioPlayer component surface and keyboard focus. */
-.ui-audio-player{padding:var(--df-audio-player-padding);border:1px solid var(--df-audio-player-border);border-radius:var(--df-audio-player-radius);background:var(--df-audio-player-surface);min-width:0}
+.ui-audio-player{--df-audio-player-surface:var(--df-surface-raised);--df-audio-player-border:var(--df-border);--df-audio-player-label:var(--df-text-secondary);padding:var(--df-audio-player-padding);border:1px solid var(--df-audio-player-border);border-radius:var(--df-audio-player-radius);background:var(--df-audio-player-surface);min-width:0}
 .ui-audio-player__control{border-radius:var(--df-radius-sm);color-scheme:inherit}
 .ui-audio-player__control:focus-visible{outline:var(--df-focus-ring-width) solid var(--df-focus);outline-offset:var(--df-focus-ring-offset)}

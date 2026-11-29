@@ -34,8 +34,8 @@ Status meanings:
 | Button | React shared component | `app/components/ui/Button.js`; supports primary, secondary, ghost, danger, size, loading, disabled, and `wide` full-width layout; primary label uses `--df-button-primary-text` | Validate all variants, full-width layout, loading, and disabled states across all four themes |
 | Card | React shared component | `app/components/ui/Card.js` |
 | ImageDropzone | React shared component | `app/components/ui/ImageDropzone.js`; accessible local image input with keyboard activation, drag/drop, accept filtering, and disabled state | Validate file-selection and drag/drop behavior on touch and desktop browsers |
-| ImagePreview | React shared component | `app/components/ui/ImagePreview.js`; shared original/result preview with transparent checkerboard and accessible empty state | Validate aspect ratio, large images, and all four theme combinations |
-| AudioPlayer | React shared component | `app/components/ui/AudioPlayer.js`; accessible native audio controls with semantic label, responsive full-width layout, and explicit caller-owned download action | Validate native control playback, keyboard/focus, all four themes, mobile overflow, and supported browser codecs | Document supported surface variants; do not invent unused variants |
+| ImagePreview | React shared component | `app/components/ui/ImagePreview.js`; shared original/result preview with transparent checkerboard and accessible empty state | Validate aspect ratio, large images, and all four theme combinations; document supported surface variants without inventing unused variants |
+| AudioPlayer | React shared component | `app/components/ui/AudioPlayer.js`; accessible native audio controls with semantic label, responsive full-width layout, and explicit caller-owned download action | Validate native control playback, keyboard/focus, all four themes, mobile overflow, and supported browser codecs |
 | Badge | React shared component | `app/components/ui/Badge.js` | Validate semantic status contrast |
 | Alert | React shared component | `app/components/ui/Alert.js` | Document announcement semantics and variants |
 | TextField | React shared component | `app/components/ui/TextField.js` | Covers input, textarea and select through `as`; document API |
@@ -181,7 +181,7 @@ A state must be both visually understandable and semantically exposed where appl
 
 ### 7.1 Mobile Compact UI behavior by current component
 
-The following is the required responsive review baseline for the 18 existing exports. It describes the intended mobile behavior to verify; it is not a claim that every behavior has already passed browser QA.
+The following is the required responsive review baseline for the 40 current exports. It describes the intended mobile behavior to verify; it is not a claim that every behavior has already passed browser QA.
 
 | Component | Mobile Compact UI behavior to preserve/verify |
 |---|---|
@@ -251,7 +251,7 @@ Do not interpret Mobile Compact UI as permission to introduce local brand colors
 
 ## 10. NEXT IMPLEMENTATION PRIORITIES
 
-1. Build a component workbench that previews and documents all 18 existing React exports.
+1. Build a component workbench that previews and documents all 40 current React exports.
 2. Add an explicit four-theme review workflow and replace static progress copy with a truthful status source.
 3. Audit shared component CSS and Design System preview CSS for hardcoded visual values that should use existing semantic tokens.
 4. Decide on IconButton and Link APIs only after checking repeated consumers and locale-routing needs.
