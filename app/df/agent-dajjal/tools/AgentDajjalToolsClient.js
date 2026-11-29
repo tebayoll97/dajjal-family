@@ -14,6 +14,7 @@ const COPY = {
     compressor: "Kompres Gambar", compressorDesc: "Kecilkan ukuran JPG, PNG, dan WebP dengan kontrol kualitas dan dimensi.",
     remover: "Background Remover", removerDesc: "Hapus latar foto orang dengan AI yang berjalan langsung di perangkat.",
     separator: "Pemisah Vokal & Instrumen", separatorDesc: "Pisahkan vokal dan musik pengiring dengan preview hasil sebelum diunduh.",
+    autoTap: "Auto Tap Macro", autoTapDesc: "Atur jumlah tap dan interval, lalu jalankan lewat floating control Android.",
     local: "Pemrosesan lokal", privacy: "File tetap di perangkatmu.",
   },
   en: {
@@ -23,6 +24,7 @@ const COPY = {
     compressor: "Image Compressor", compressorDesc: "Reduce JPG, PNG, and WebP file sizes with quality and dimension controls.",
     remover: "Background Remover", removerDesc: "Remove portrait backgrounds with AI running directly on the device.",
     separator: "Vocal & Instrument Separator", separatorDesc: "Separate vocals and backing music, with previews before download.",
+    autoTap: "Auto Tap Macro", autoTapDesc: "Set tap count and interval, then run it through the Android floating controller.",
     local: "Local processing", privacy: "Your files stay on your device.",
   },
 };
@@ -34,6 +36,7 @@ export default function AgentDajjalToolsClient() {
     { id: "compressor", icon: "image", title: t.compressor, description: t.compressorDesc, href: withLocalePrefix("/tools/image-compressor", language), ready: true },
     { id: "remover", icon: "image", title: t.remover, description: t.removerDesc, href: withLocalePrefix("/tools/background-remover", language), ready: true },
     { id: "separator", icon: "music", title: t.separator, description: t.separatorDesc, href: withLocalePrefix("/tools/music-separator", language), ready: true },
+    { id: "auto-tap", icon: "layers", title: t.autoTap, description: t.autoTapDesc, href: withLocalePrefix("/tools/auto-tap", language), ready: true },
   ];
   return (
     <main className={styles.page}>
