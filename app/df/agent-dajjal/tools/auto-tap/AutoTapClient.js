@@ -7,6 +7,8 @@ import { Alert, Badge, Button, Card, SectionHeader, SvgIcon, TextField } from "@
 import styles from "./auto-tap.module.css";
 
 const APK_URL = "https://github.com/tebayoll97/dajjal-family/releases/latest/download/auto-tap.apk";
+const APK_RELEASE_PUBLISHED = false;
+const BUILD_URL = "https://github.com/tebayoll97/dajjal-family/actions/workflows/build-auto-tap-android.yml";
 
 const COPY = {
   id: {
@@ -16,6 +18,8 @@ const COPY = {
     beta: "APK BELUM DIRILIS",
     betaText: "Kode aplikasi pendamping sudah masuk repository. Paket APK harus berhasil dibangun dan diterbitkan sebelum tombol unduh dapat digunakan.",
     download: "Unduh APK Android",
+    buildLink: "Lihat proses build APK",
+    unavailable: "APK belum tersedia untuk diunduh.",
     downloadNote: "Link rilis resmi DAJJAL FAMILY · Android 8.0+",
     config: "Konfigurasi makro",
     count: "Jumlah tap",
@@ -47,6 +51,8 @@ const COPY = {
     beta: "APK NOT RELEASED",
     betaText: "The companion app source is in the repository. The APK must build and be published before the download can be used.",
     download: "Download Android APK",
+    buildLink: "View APK build workflow",
+    unavailable: "The APK is not available for download yet.",
     downloadNote: "Official DAJJAL FAMILY release · Android 8.0+",
     config: "Macro configuration",
     count: "Tap count",
@@ -142,10 +148,19 @@ export default function AutoTapClient() {
           <div className={styles.downloadIcon}><SvgIcon name="download" size={26} /></div>
           <h2>{t.download}</h2>
           <p>{t.downloadNote}</p>
-          <a className={styles.downloadLink} href={APK_URL}>
-            {t.download}<SvgIcon name="arrow-left" size={16} />
+          {APK_RELEASE_PUBLISHED ? (
+            <a className={styles.downloadLink} href={APK_URL}>
+              {t.download}<SvgIcon name="download" size={16} />
+            </a>
+          ) : (
+            <span className={styles.downloadLink} aria-disabled="true">
+              {t.download}<SvgIcon name="download" size={16} />
+            </span>
+          )}
+          <a className={styles.buildLink} href={BUILD_URL} target="_blank" rel="noreferrer">
+            {t.buildLink}<SvgIcon name="external" size={14} />
           </a>
-          <p className={styles.downloadStatus}>{t.betaText}</p>
+          <p className={styles.downloadStatus}>{APK_RELEASE_PUBLISHED ? t.downloadNote : t.unavailable + " " + t.betaText}</p>
         </Card>
       </div>
 
