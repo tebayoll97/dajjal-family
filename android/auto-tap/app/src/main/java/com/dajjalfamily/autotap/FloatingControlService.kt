@@ -36,6 +36,7 @@ class FloatingControlService : Service() {
     private lateinit var status: TextView
     private val handler = Handler(Looper.getMainLooper())
     private var running = false
+    private var destroyed = false
     private var expanded = false
     private var tapCount = 0
     private var targetX = 0f
@@ -179,8 +180,8 @@ class FloatingControlService : Service() {
         }
         if (target.parent != null) windowManager.removeView(target)
         service.tapAt(targetX, targetY, 70L) { completed ->
-            if (target.parent == null) runCatching { windowManager.addView(target, targetParams) }
-            if (!running) return@tapAt
+            if (!destroyed && target.parent == null) runCatching { windowManager.addView(target, targetParams) }
+            if (!running || destroyed) return@tapAt
             if (!completed) {
                 stopMacro()
                 status.text = "GESTURE FAILED  ·  STOPPED"
@@ -202,7 +203,7 @@ class FloatingControlService : Service() {
     private fun stopMacro() {
         running = false
         handler.removeCallbacksAndMessages(null)
-        if (::target.isInitialized && target.parent == null) runCatching { windowManager.addView(target, targetParams) }
+        if (!destroyed && ::target.isInitialized && target.parent == null) runCatching { windowManager.addView(target, targetParams) }
         if (::status.isInitialized) status.text = "STOPPED  ·  $tapCount TAPS"
     }
 
@@ -284,6 +285,7 @@ class FloatingControlService : Service() {
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
     override fun onDestroy() {
+        destroyed = true
         stopMacro()
         listOf(bubble, panel, target).forEach { view ->
             if (view.parent != null) runCatching { windowManager.removeView(view) }
