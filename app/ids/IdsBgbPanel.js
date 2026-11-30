@@ -72,9 +72,10 @@ export default function IdsBgbPanel({ accessToken = "", language = "id" }) {
     setEditStatuses(Object.fromEntries(match.participants.map((p)=>[p.member_id,p.participation_status || ""])));
   }
   const teamMatches = (key) => {
-    const matches = data.matches.filter((match)=>match.team_key===key);
-    const currentMatch = matches.find((match)=>match.status!=="completed");
-    return currentMatch ? [currentMatch] : matches.filter((match)=>match.status==="completed");
+    const matches = data.matches.filter((match)=>match.team_key===key)
+      .sort((a,b)=>new Date(b.created_at || b.match_at)-new Date(a.created_at || a.match_at));
+    if (!matches.length) return [];
+    return matches[0].status==="completed" ? matches.filter((match)=>match.status==="completed") : [matches[0]];
   };
 
   return <section className="ids-bgb-management">
