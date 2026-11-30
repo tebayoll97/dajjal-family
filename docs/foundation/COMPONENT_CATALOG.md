@@ -794,3 +794,5 @@ RangeSlider is a controlled numeric range input. Props: `label`, `value`, `onCha
 - When exactly two side items and a centerAction are supplied, the component renders a three-column dock with one item on each side of the centered action.
 - Existing consumers with up to four side items retain the original five-column composition and center notch.
 - Consumers remain responsible for localized labels, active state, and page-content clearance above the fixed dock.
+
+- **Workbench:** the three-destination centered-action variant is previewed in Design System Component Workbench section 14 using the same production BottomNavigation implementation.

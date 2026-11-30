@@ -702,3 +702,6 @@ The shared UI inventory now includes `AudioPlayer` at `app/components/ui/AudioPl
 - Feedback records are served through server-only routes. Browser roles receive no direct table privileges. Admin-only deletion is authorized on every request with the existing verifyAdmin() guard and requires confirmation in the UI.
 - Feedback submission uses an atomic server-side RPC with a one-minute cooldown per normalized name/server pair. No raw IP address or IP-derived identifier is stored.
 - Production migration 20261130033249_create_df_ids_feedback is additive and non-destructive. Verify the migration, RLS, grants, and advisor results before treating database work as complete.
+
+
+- The three-destination BottomNavigation variant is previewed with the production component in Design System Component Workbench section 14. The preview places two side destinations around the centered default action; it does not replace the original four-side-item dock.
