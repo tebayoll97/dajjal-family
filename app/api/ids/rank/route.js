@@ -12,7 +12,7 @@ function awardPoints(source, row) {
   const rank = Number(row.rank_position || 0);
   const score = Number(row.source_score || 0);
   if (source === "bgb") {
-    const attendance = row.attendance_status === "present" ? 100 : row.attendance_status === "absent" ? -50 : 0;
+    const attendance = 0;
     const rankPoints = rank === 1 ? 100 : rank === 2 ? 90 : rank === 3 ? 80 : rank <= 5 && rank >= 4 ? 70 : rank <= 10 && rank >= 6 ? 50 : rank <= 20 && rank >= 11 ? 40 : rank <= 30 && rank >= 21 ? 20 : 0;
     return attendance + rankPoints;
   }
@@ -35,7 +35,7 @@ export async function GET(request) {
     const value = url.searchParams.get("value");
     const [{ data: members, error: memberError }, { data: transactions, error: transactionError }] = await Promise.all([
       supabaseAdmin.from("df_alliance_members").select("id,nickname,avatar_url,alliance_rank,status").eq("alliance_id", alliance.id),
-      supabaseAdmin.from("df_member_point_transactions").select("id,member_id,points_delta,reason,source_key,event_date,week_start,week_end,source_rank,source_score,created_at,member:df_alliance_members(nickname)").eq("alliance_id", alliance.id).order("created_at", { ascending: false }).limit(3000),
+      supabaseAdmin.from("df_member_point_transactions").select("id,member_id,points_delta,reason,source_key,event_date,week_start,week_end,source_rank,source_score,source_ref,created_at,member:df_alliance_members(nickname),bgb_match:df_bgb_matches(match_at,team_key,opponent_name)").eq("alliance_id", alliance.id).order("created_at", { ascending: false }).limit(3000),
     ]);
     if (memberError || transactionError) return fail("Unable to load IDS ranking.", 500);
     const allTransactions = transactions || [];
