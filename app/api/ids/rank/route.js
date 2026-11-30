@@ -29,6 +29,7 @@ export async function GET(request) {
   try {
     const { data: alliance, error } = await getAlliance();
     if (error || !alliance) return fail("IDS alliance unavailable.", 500);
+    const auth = await verifyAdmin(request);
     const url = new URL(request.url);
     const source = url.searchParams.get("source");
     const period = url.searchParams.get("period") || "all";
@@ -50,7 +51,7 @@ export async function GET(request) {
     if (period === "date" && value) history = history.filter((item) => item.event_date === value);
     if (period === "month" && value) history = history.filter((item) => (item.event_date || "").startsWith(value));
     if (period === "year" && value) history = history.filter((item) => (item.event_date || "").startsWith(value));
-    return json({ ranking, history: history.slice(0, 500), bgbMatches: bgbMatches || [], sources: SOURCES });
+    return json({ ranking, history: history.slice(0, 500), bgbMatches: bgbMatches || [], sources: SOURCES, isAdmin: Boolean(auth.authorized) });
   } catch (error) {
     console.error("IDS ranking GET failed:", error);
     return fail("Unable to load IDS ranking.", 500);
@@ -62,6 +63,20 @@ export async function POST(request) {
   if (!auth.authorized) return fail("Unauthorized.", 401);
   try {
     const body = await request.json();
+    if (body.action === "delete_transaction") {
+      const transactionId = typeof body.transaction_id === "string" ? body.transaction_id : "";
+      if (!transactionId) return fail("Transaction is required.");
+      const { data: alliance, error: allianceError } = await getAlliance();
+      if (allianceError || !alliance) return fail("IDS alliance unavailable.", 500);
+      const { data: transaction, error: transactionError } = await supabaseAdmin.from("df_member_point_transactions")
+        .select("id").eq("id", transactionId).eq("alliance_id", alliance.id).maybeSingle();
+      if (transactionError) return fail("Unable to verify point transaction.", 500);
+      if (!transaction) return fail("Point transaction not found.", 404);
+      const { error: deleteError } = await supabaseAdmin.from("df_member_point_transactions")
+        .delete().eq("id", transaction.id).eq("alliance_id", alliance.id);
+      if (deleteError) return fail("Unable to delete point transaction.", 500);
+      return json({ success: true, deleted_id: transaction.id });
+    }
     const source = body.source_key;
     const eventDate = body.event_date;
     const weekStart = body.week_start;
