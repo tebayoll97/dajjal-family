@@ -396,3 +396,8 @@
  .ids-bgb-radio-group{gap:.45rem}
  .ids-bgb-form-actions{padding-bottom:.25rem}
 }
+
+.ids-bgb-register-heading{display:flex;align-items:center;gap:.8rem;padding-bottom:.9rem;border-bottom:1px solid var(--df-border)}
+.ids-bgb-register-mark{display:grid;place-items:center;width:2.8rem;height:2.8rem;flex:0 0 2.8rem;border:1px solid var(--df-border);border-radius:var(--df-radius-lg);background:var(--df-primary-soft);color:var(--df-primary)}
+.ids-bgb-register-heading h2{margin:0;color:var(--df-text);font-size:1.12rem;font-weight:850;line-height:1.2}
+.ids-bgb-register-heading p{margin:.25rem 0 0;color:var(--df-text-muted);font-size:.75rem;line-height:1.4}
