@@ -147,6 +147,7 @@ export default function IdsBgbPanel({ accessToken = "", language = "id" }) {
           {data.isAdmin ? <div className="ids-bgb-match-actions"><Button size="sm" variant="secondary" onClick={()=>openEdit(match)}>{t.edit}</Button>{match.status!=="completed" ? <Button size="sm" onClick={()=>{setResultMatch(match);setResultChoice("");}}>{t.result}</Button> : null}</div> : null}
         </article>; })() : <EmptyState title={activeTeam==="A"?t.teamA:t.teamB} description={t.teamRosterEmpty} icon={<SvgIcon name="users" size="xl"/>}/>}
       </Card>
+    </> : null}
 
     {loading ? <div className="ids-feedback-loading">Loading...</div> : null}
 
