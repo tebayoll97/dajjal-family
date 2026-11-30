@@ -148,9 +148,7 @@ function NameTag({ x, y, players, width = 142, lineHeight = 18 }) {
     <g>
       <rect x={x - width / 2} y={y} width={width} height={height} rx="8" fill="#151515" fillOpacity=".92" stroke="#f3c17c" strokeWidth="1.5"/>
       {lines.map((line, index) => (
-        <text key={index} x={x} y={y + 17 + index * lineHeight} textAnchor="middle" fontSize="13" fontWeight="700" fill={line.some((p) => p.status === "reserve") ? "#e5e7eb" : "#ffffff"}>
-          {line.map((player) => player.name.trim()).join(" · ")}
-        </text>
+        <text key={index} x={x} y={y + 17 + index * lineHeight} textAnchor="middle" fontSize="13" fontWeight="700">{line.map((player, playerIndex) => <tspan key={player.id} fill={player.status === "reserve" ? "#d1d5db" : "#ffffff"}>{playerIndex ? " · " : ""}{player.name.trim()}</tspan>)}</text>
       ))}
     </g>
   );
@@ -323,7 +321,7 @@ export default function BgbMakerClient() {
           context.drawImage(image, 0, 0, canvas.width, canvas.height);
           URL.revokeObjectURL(url);
           canvas.toBlob((png) => {
-            if (!png) throw new Error("PNG encoding failed");
+            if (!png) { setNotice(t.exportError); setExporting(false); return; }
             const downloadUrl = URL.createObjectURL(png);
             const link = document.createElement("a");
             link.href = downloadUrl;
