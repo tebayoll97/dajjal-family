@@ -5,9 +5,9 @@ export const dynamic = "force-dynamic";
 
 const EVENT_TYPES = [
   "frankenstein_r1", "frankenstein_r2", "zombie_siege_r1", "zombie_siege_r2",
-  "bgb", "capital_war", "svs",
+  "bgb", "capital_war", "svs", "mutant_beast",
 ];
-const RECURRENCES = ["none", "weekly", "biweekly"];
+const RECURRENCES = ["none", "weekly", "biweekly", "every3days"];
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 function json(data, status = 200) {
@@ -40,7 +40,7 @@ function occurrencesFor(schedule, fromMs, toMs) {
   if (!Number.isFinite(startsAt) || !Number.isFinite(endsAt)) return [];
   const duration = Math.max(0, endsAt - startsAt);
   const recurrence = schedule.recurrence || "none";
-  const interval = recurrence === "weekly" ? 7 * DAY_MS : recurrence === "biweekly" ? 14 * DAY_MS : 0;
+  const interval = recurrence === "weekly" ? 7 * DAY_MS : recurrence === "biweekly" ? 14 * DAY_MS : recurrence === "every3days" ? 3 * DAY_MS : 0;
 
   if (!interval) {
     return endsAt >= fromMs && startsAt < toMs
@@ -48,11 +48,13 @@ function occurrencesFor(schedule, fromMs, toMs) {
       : [];
   }
 
+  const horizon = startsAt + 30 * DAY_MS;
+  if (fromMs >= horizon) return [];
   let occurrenceIndex = Math.max(0, Math.ceil((fromMs - (startsAt + duration)) / interval));
   const occurrences = [];
-  for (let count = 0; count < 3; count += 1) {
+  for (let count = 0; count < 12; count += 1) {
     const occurrenceStart = startsAt + occurrenceIndex * interval;
-    if (occurrenceStart >= toMs) break;
+    if (occurrenceStart >= toMs || occurrenceStart >= horizon) break;
     const occurrenceEnd = occurrenceStart + duration;
     if (occurrenceEnd >= fromMs) {
       occurrences.push({
@@ -140,20 +142,17 @@ export async function POST(request) {
 
     const eventType = typeof body?.event_type === "string" ? body.event_type : "";
     const startDate = body?.start_date;
-    const endDate = body?.end_date;
     const time = body?.time;
     const timezone = body?.timezone;
     const recurrence = body?.recurrence;
 
     if (!EVENT_TYPES.includes(eventType)) return error("Unsupported event type.");
-    if (!validDate(startDate) || !validDate(endDate) || endDate < startDate) return error("Invalid event date range.");
+    if (!validDate(startDate)) return error("Invalid event start date.");
     if (typeof time !== "string" || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return error("Invalid event time.");
     if (timezone !== "server") return error("All event schedules must use Server Time.");
     if (!RECURRENCES.includes(recurrence)) return error("Invalid recurrence setting.");
 
     const startsAt = localDateTimeToIso(startDate, time, timezone);
-    const endsAt = localDateTimeToIso(endDate, "23:59", timezone);
-    if (Date.parse(endsAt) < Date.parse(startsAt)) return error("The end date must not precede the start date.");
 
     const { data: existing, error: lookupError } = await supabaseAdmin
       .from("df_ids_event_schedules").select("id").eq("event_type", eventType).maybeSingle();
@@ -165,7 +164,7 @@ export async function POST(request) {
     const now = new Date().toISOString();
     const values = {
       starts_at: startsAt,
-      ends_at: endsAt,
+      ends_at: null,
       recurrence,
       updated_at: now,
       updated_by: auth.user.id,
