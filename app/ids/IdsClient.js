@@ -17,12 +17,12 @@ const positions = [
   { key: "butler", icon: "camera", id: "Butler", en: "Butler", member: "LostMan", assistant: "" },
 ];
 
-const ranks = [
-  { value: "r5", rank: "R5", title: "LostMaster", members: [{ name: "† Dajjal · †", gender: null, hq: null }] },
-  { value: "r4", rank: "R4", title: "HighRegent", members: [{ name: "LostMan", gender: "male", hq: 9 }, { name: "-MF-", gender: "female", hq: null }, { name: "daddyisback", gender: "male", hq: null }, { name: "Fiona x", gender: "female", hq: null }, { name: "DrakenT", gender: "male", hq: null }] },
-  { value: "r3", rank: "R3", title: "RoyalBlood", members: [] },
-  { value: "r2", rank: "R2", title: "TheRascals", members: [] },
-  { value: "r1", rank: "R1", title: "LostFamily", members: [] },
+const rankDefinitions = [
+  { value: "r5", rank: "R5", title: "LostMaster" },
+  { value: "r4", rank: "R4", title: "HighRegent" },
+  { value: "r3", rank: "R3", title: "RoyalBlood" },
+  { value: "r2", rank: "R2", title: "TheRascals" },
+  { value: "r1", rank: "R1", title: "LostFamily" },
 ];
 
 
@@ -207,12 +207,22 @@ const copy = {
   },
 };
 
-function MemberIdentity({ name, language }) {
+function MemberIdentity({ member, language }) {
+  const name = member?.nickname || "Unknown";
   return (
     <div className="ids-member-identity">
-      <span className="ids-member-avatar" aria-hidden="true"><SvgIcon name="user" size="1rem" /></span>
-      <span className="ids-member-name">{name}</span>
-      <span className="ids-member-caption">{language === "id" ? "Anggota IDS" : "IDS Member"}</span>
+      <span className="ids-member-avatar" aria-hidden="true">
+        {member?.avatar_url ? <img src={member.avatar_url} alt="" loading="lazy" /> : <SvgIcon name="user" size="1rem" />}
+      </span>
+      <span className="ids-member-details">
+        <span className="ids-member-name">
+          {name}
+          {member?.gender === "male" ? <SvgIcon name="mars" size="xs" className="ids-gender-male" /> : null}
+          {member?.gender === "female" ? <SvgIcon name="venus" size="xs" className="ids-gender-female" /> : null}
+        </span>
+        {member?.hq_level ? <span className="ids-member-hq">HQ <b className="ids-hq-level">{member.hq_level}</b></span> : null}
+        <span className="ids-member-caption">{language === "id" ? "Anggota IDS" : "IDS Member"}</span>
+      </span>
     </div>
   );
 }
@@ -255,6 +265,10 @@ export default function IdsClient() {
   const { language } = useLanguage();
   const t = copy[language === "en" ? "en" : "id"];
   const [activeTab, setActiveTab] = useState("members");
+  const [rosterMembers, setRosterMembers] = useState([]);
+  const [rosterPositions, setRosterPositions] = useState([]);
+  const [rosterLoading, setRosterLoading] = useState(true);
+  const [rosterError, setRosterError] = useState("");
   const [weekOffset, setWeekOffset] = useState(0);
   const [bgbTab, setBgbTab] = useState("A");
   const [eventRows, setEventRows] = useState([]);
@@ -331,6 +345,32 @@ export default function IdsClient() {
   }, [weekInfo.from, weekInfo.to, t.calendarError]);
 
   useEffect(() => { fetchEvents(accessToken); }, [fetchEvents, accessToken]);
+
+  useEffect(() => {
+    let active = true;
+    const loadRoster = async () => {
+      setRosterLoading(true);
+      setRosterError("");
+      try {
+        const response = await fetch("/api/ids/roster", { method: "GET", cache: "no-store" });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.error || "Roster unavailable");
+        if (!active) return;
+        setRosterMembers(Array.isArray(result.members) ? result.members : []);
+        setRosterPositions(Array.isArray(result.positions) ? result.positions : []);
+      } catch {
+        if (active) {
+          setRosterMembers([]);
+          setRosterPositions([]);
+          setRosterError(language === "id" ? "Daftar anggota belum dapat dimuat." : "Member roster could not be loaded.");
+        }
+      } finally {
+        if (active) setRosterLoading(false);
+      }
+    };
+    loadRoster();
+    return () => { active = false; };
+  }, [language]);
 
   useEffect(() => {
     let active = true;
@@ -471,6 +511,10 @@ export default function IdsClient() {
     { value: "B", label: t.teamB, content: <EmptyState icon={<SvgIcon name="users" size="xl" />} title={t.teamB} description={t.teamEmpty} /> },
   ];
 
+  const ranks = useMemo(() => rankDefinitions.map((rank) => ({
+    ...rank,
+    members: rosterMembers.filter((member) => member.alliance_rank === rank.rank && member.status === "active"),
+  })), [rosterMembers]);
   const accordionItems = useMemo(() => ranks.map((rank) => ({
     value: rank.value,
     title: (
@@ -479,16 +523,18 @@ export default function IdsClient() {
         <strong>{rank.title}</strong>
       </span>
     ),
-    content: rank.members.length ? (
+    content: rosterLoading ? (
+      <div className="ids-feedback-loading" role="status">{language === "id" ? "Memuat anggota..." : "Loading members..."}</div>
+    ) : rank.members.length ? (
       <div className="ids-member-grid">
-        {rank.members.map((member) => <MemberIdentity key={member.name} member={member} language={language} />)}
+        {rank.members.map((member) => <MemberIdentity key={member.id} member={member} language={language} />)}
       </div>
     ) : (
       <EmptyState className="ids-roster-empty" icon={<SvgIcon name="users" size="xl" />}
         title={language === "id" ? "Daftar belum tersedia" : "Roster not available"}
-        description={t.emptyRoster} />
+        description={rosterError || t.emptyRoster} />
     ),
-  })), [language, t]);
+  })), [language, t, ranks, rosterLoading, rosterError]);
 
   const navItems = [
     { key: "events", label: t.info, icon: <SvgIcon name="calendar" size="lg" />, active: activeTab === "events", onClick: () => navigateToTab("events") },
@@ -516,7 +562,7 @@ export default function IdsClient() {
               <div><p className="ids-eyebrow">{language === "id" ? "IDENTITAS ALIANSI" : "ALLIANCE IDENTITY"}</p><h2 id="ids-positions-heading">{t.positions}</h2></div>
             </div>
             <div className="ids-position-grid">
-              {positions.map((position) => (
+              {positions.map((position) => { const assignment = rosterPositions.filter((item) => item.position_key === position.key); const lead = assignment.find((item) => item.assignment_type === "lead")?.member?.nickname; const assistant = assignment.find((item) => item.assignment_type === "assistant")?.member?.nickname; return (
                 <Card className="ids-position-card" key={position.key}>
                   <span className="ids-position-icon"><SvgIcon name={position.icon} size="1.25rem" /></span>
                   <span className="ids-position-label">{language === "id" ? position.id : position.en}</span>
