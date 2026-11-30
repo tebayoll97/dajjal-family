@@ -30,7 +30,6 @@ const copy = {
     positions: "POSISI KHUSUS", structure: "STRUKTUR ANGGOTA",
     members: "Anggota", info: "Info Event", feedback: "Feedback",
     emptyRoster: "Daftar anggota untuk jabatan ini belum ditambahkan.",
-    memberCount: (n) => n + " anggota tercatat",
     feedbackTitle: "Kirim Feedback", name: "Nama", namePlaceholder: "Nama pemain",
     serverLabel: "Server", serverPlaceholder: "278", message: "Masukkan",
     messagePlaceholder: "Tulis pesan atau masukan...", nameHelp: "Maksimal 16 karakter",
@@ -54,7 +53,6 @@ const copy = {
     positions: "SPECIAL POSITIONS", structure: "MEMBER STRUCTURE",
     members: "Members", info: "Event Info", feedback: "Feedback",
     emptyRoster: "The member list for this rank has not been added yet.",
-    memberCount: (n) => n + " listed members",
     feedbackTitle: "Send Feedback", name: "Name", namePlaceholder: "Player name",
     serverLabel: "Server", serverPlaceholder: "278", message: "Message",
     messagePlaceholder: "Write a message or suggestion...", nameHelp: "Up to 16 characters",
@@ -231,7 +229,6 @@ export default function IdsClient() {
       <span className="ids-rank-heading">
         <Badge variant="warning">{rank.rank}</Badge>
         <strong>{rank.title}</strong>
-        <span className="ids-rank-count">{t.memberCount(rank.members.length)}</span>
       </span>
     ),
     content: rank.members.length ? (
