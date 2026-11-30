@@ -37,7 +37,9 @@ export default function IdsRankPanel() {
   const [value, setValue] = useState(new Date().toISOString().slice(0,7));
   const [bgbTeam, setBgbTeam] = useState("A");
   const [bgbMatchId, setBgbMatchId] = useState("");
-  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleteMode, setDeleteMode] = useState(false);
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [deleteTarget, setDeleteTarget] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
   const load = async () => {
@@ -53,13 +55,15 @@ export default function IdsRankPanel() {
 
   useEffect(() => { load(); }, []);
   const deleteTransaction = async () => {
-    if (!deleteTarget || deleting) return;
+    if (!deleteTarget || !selectedIds.length || deleting) return;
     setDeleting(true);
     try {
-      const response = await fetch("/api/ids/rank", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "delete_transaction", transaction_id: deleteTarget.id }) });
+      const response = await fetch("/api/ids/rank", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "delete_transactions", transaction_ids: selectedIds }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Gagal menghapus riwayat poin.");
-      setDeleteTarget(null);
+      setDeleteTarget(false);
+      setDeleteMode(false);
+      setSelectedIds([]);
       await load();
     } catch (cause) { setError(cause.message || "Gagal menghapus riwayat poin."); }
     finally { setDeleting(false); }
@@ -76,7 +80,7 @@ export default function IdsRankPanel() {
     return true;
   }), [data.history, source, period, value, selectedBgbMatchId]);
   const formatMatchTime = (match) => new Intl.DateTimeFormat("id-ID", { timeZone: "Etc/GMT+2", dateStyle: "medium", timeStyle: "short" }).format(new Date(match.match_at)) + " · " + match.opponent_name;
-  const tabs = sourceTabs.map((tab) => ({ value: tab.value, label: tab.label, content: null }));
+  const availableDates = data.availableDates?.[source] || [...new Set((data.history || []).filter((row) => row.source_key === source && row.event_date).map((row) => row.event_date))].sort().reverse();
 
   return (
     <section className="ids-section ids-rank-section" aria-labelledby="ids-ranking-title">
@@ -85,7 +89,7 @@ export default function IdsRankPanel() {
         <Badge variant="warning">Akumulatif</Badge>
       </div>
       <Card className="ids-leaderboard-card">
-        <div className="ids-leaderboard-heading"><span>RANKING MEMBER</span><span>TOTAL POINTS</span></div>
+        <div className="ids-leaderboard-heading"><span>RANKING MEMBER</span><span className="ids-leaderboard-heading-actions"><span>TOTAL POINTS</span>{data.isAdmin ? <button type="button" className={"ids-rank-delete-toggle" + (deleteMode ? " is-active" : "")} aria-label={deleteMode ? "Batalkan mode hapus" : "Pilih riwayat untuk dihapus"} title={deleteMode ? "Batalkan hapus" : "Hapus riwayat poin"} onClick={() => { setDeleteMode((v) => !v); setSelectedIds([]); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-.9 14H5.9L5 6m4 4v6m6-6v6"/></svg></button> : null}</span></div>
         {loading ? <div className="ids-feedback-loading">Memuat ranking...</div> : error ? <p className="ids-form-alert" role="alert">{error}</p> : data.ranking.length ? (
           <>
             <div className="ids-leaderboard-podium">{data.ranking.slice(0,3).map((member,index) => <RankMember key={member.id} member={member} index={index} />)}</div>
@@ -120,20 +124,20 @@ export default function IdsRankPanel() {
             <div className="ids-point-period-tabs">
               {[["date","Tanggal"],["month","Bulan"],["year","Tahun"]].map(([key,label]) => <button type="button" key={key} className={period === key ? "is-active" : ""} onClick={() => { setPeriod(key); setValue(key === "year" ? new Date().getFullYear().toString() : key === "month" ? new Date().toISOString().slice(0,7) : new Date().toISOString().slice(0,10)); }}>{label}</button>)}
             </div>
-            <TextField aria-label="Filter periode" type={period === "year" ? "number" : period === "month" ? "month" : "date"} value={value} onChange={(event) => setValue(event.target.value)} />
+            {period === "date" ? <select className="ids-point-date-select" aria-label="Pilih tanggal transaksi" value={value} onChange={(event) => setValue(event.target.value)}><option value="">Semua tanggal</option>{availableDates.map((date) => <option key={date} value={date}>{dateLabel(date)}</option>)}</select> : <TextField aria-label="Filter periode" type={period === "year" ? "number" : "month"} value={value} onChange={(event) => setValue(event.target.value)} /> }
           </div>
         )}
         {loading ? <div className="ids-feedback-loading">Memuat riwayat...</div> : history.length ? (
-          <div className="ids-point-history-list">{history.map((row) => <div className="ids-point-history-row" key={row.id}><div className="ids-point-history-copy"><strong>{row.member?.nickname || row.reason}</strong><em>{row.reason}</em><span>{row.source_key === "bgb" && row.bgb_match?.match_at ? new Intl.DateTimeFormat("id-ID", { timeZone: "Etc/GMT+2", dateStyle: "medium", timeStyle: "short" }).format(new Date(row.bgb_match.match_at)) + " · Waktu Server" : dateLabel(row.event_date)}{row.bgb_match ? " · Team " + row.bgb_match.team_key + " vs " + row.bgb_match.opponent_name : ""}{row.source_rank ? " · Rank " + row.source_rank : ""}{row.source_score != null ? " · Nilai " + numberFormat.format(row.source_score) : ""}</span></div><b className={row.points_delta < 0 ? "is-negative" : ""}>{row.points_delta > 0 ? "+" : ""}{numberFormat.format(row.points_delta)} pts</b>{data.isAdmin ? <button type="button" className="ids-point-delete-button" aria-label={"Hapus riwayat " + (row.member?.nickname || row.reason)} title="Hapus riwayat" onClick={() => setDeleteTarget(row)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-.9 14H5.9L5 6m4 4v6m6-6v6" /></svg></button> : null}</div>)}</div>
+          <div className="ids-point-history-list">{history.map((row) => <div className={"ids-point-history-row" + (selectedIds.includes(row.id) ? " is-selected" : "")} key={row.id}>{deleteMode ? <input className="ids-point-history-check" type="checkbox" aria-label={"Pilih riwayat " + (row.member?.nickname || row.reason)} checked={selectedIds.includes(row.id)} onChange={(event) => setSelectedIds((ids) => event.target.checked ? [...ids, row.id] : ids.filter((id) => id !== row.id))} /> : null}<div className="ids-point-history-copy"><strong>{row.member?.nickname || row.reason}</strong><em>{row.reason}</em><span>{row.source_key === "bgb" && row.bgb_match?.match_at ? new Intl.DateTimeFormat("id-ID", { timeZone: "Etc/GMT+2", dateStyle: "medium", timeStyle: "short" }).format(new Date(row.bgb_match.match_at)) + " · Waktu Server" : dateLabel(row.event_date)}{row.bgb_match ? " · Team " + row.bgb_match.team_key + " vs " + row.bgb_match.opponent_name : ""}{row.source_rank ? " · Rank " + row.source_rank : ""}{row.source_score != null ? " · Nilai " + numberFormat.format(row.source_score) : ""}</span></div><b className={row.points_delta < 0 ? "is-negative" : ""}>{row.points_delta > 0 ? "+" : ""}{numberFormat.format(row.points_delta)} pts</b></div>)}</div>{deleteMode ? <div className="ids-point-delete-selection"><span>{selectedIds.length} riwayat dipilih</span><button type="button" disabled={!selectedIds.length} onClick={() => setDeleteTarget(true)}>Hapus yang dipilih</button></div> : null}
         ) : <EmptyState title="Belum ada riwayat" description="Belum ada transaksi pada kategori dan periode ini." icon={<SvgIcon name="calendar" size="xl" />} />}
       </Card>
-      {data.isAdmin && deleteTarget ? <div className="ids-point-delete-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !deleting) setDeleteTarget(null); }}>
+      {data.isAdmin && deleteTarget ? <div className="ids-point-delete-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !deleting) setDeleteTarget(false); }}>
         <section className="ids-point-delete-dialog" role="dialog" aria-modal="true" aria-labelledby="ids-point-delete-title" aria-describedby="ids-point-delete-description">
           <span className="ids-point-delete-mark"><SvgIcon name="trash-2" size="1.35rem" /></span>
           <h3 id="ids-point-delete-title">Hapus riwayat poin?</h3>
-          <p id="ids-point-delete-description">Riwayat <strong>{deleteTarget.member?.nickname || deleteTarget.reason}</strong> sebesar <strong>{deleteTarget.points_delta > 0 ? "+" : ""}{numberFormat.format(deleteTarget.points_delta)} pts</strong> akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.</p>
+          <p id="ids-point-delete-description">Sebanyak <strong>{selectedIds.length} riwayat transaksi</strong> yang dipilih akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.</p>
           <div className="ids-point-delete-actions">
-            <button type="button" className="ids-point-delete-cancel" disabled={deleting} onClick={() => setDeleteTarget(null)}>Tidak</button>
+            <button type="button" className="ids-point-delete-cancel" disabled={deleting} onClick={() => setDeleteTarget(false)}>Tidak</button>
             <button type="button" className="ids-point-delete-confirm" disabled={deleting} onClick={deleteTransaction}>{deleting ? "Menghapus..." : "Ya, hapus"}</button>
           </div>
         </section>
