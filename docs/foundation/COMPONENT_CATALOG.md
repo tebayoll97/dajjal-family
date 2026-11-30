@@ -721,7 +721,7 @@ The Admin Shell is an application-level composition, not a replacement for the r
 - **Source:** `app/components/ui/SvgIcon.js`; export: `SvgIcon` from `app/components/ui`.
 - **API:** `SvgIcon({ name, size = "var(--df-icon-size-md)", strokeWidth = "var(--df-icon-stroke)", className = "", label })`; `size` accepts a numeric pixel size or a CSS length/token string.
 - **Purpose:** central reusable SVG line-icon library for navigation, actions, labels, status and common interface semantics.
-- **Names:** `home`, `user`, `settings`, `search`, `plus`, `check`, `alert`, `close`, `external`, `more`, `heart`, `users`, `mail`, `bell`, `calendar`, `image`, `file`, `music`, `log-out`, `arrow-left`, `chevron-down`, `shield`, and `globe`.
+- **Names:** `home`, `user`, `settings`, `search`, `plus`, `check`, `alert`, `close`, `external`, `more`, `heart`, `users`, `mail`, `bell`, `calendar`, `image`, `file`, `music`, `log-out`, `arrow-left`, `chevron-down`, `shield`, `globe`, `swords`, `user-plus`, `crown`, `camera`, `message-square`, `trash`, `edit-3`, `chevron-left`, `chevron-right`, and `clock`.
 - **Visual contract:** 24 × 24 viewBox, `fill="none"`, `stroke="currentColor"`, round caps/joins, default stroke width 1.8; sizing and color follow global icon tokens and the active theme. Width and height are applied through the SVG element's CSS `style` so semantic CSS variables resolve reliably; the base `.ui-icon` also defines a fixed token size and `flex: 0 0 auto` to prevent flex/grid stretching.
 - **Accessibility:** decorative by default (`aria-hidden`); pass `label` for a meaningful standalone image. Icon-only controls still require an accessible control name and minimum 44 × 44px target.
 - **Workbench:** live preview is available in Design System section 09 and Component Workbench. Add new semantic icon names centrally; do not create page-local duplicate SVGs.
@@ -796,3 +796,14 @@ RangeSlider is a controlled numeric range input. Props: `label`, `value`, `onCha
 - Consumers remain responsible for localized labels, active state, and page-content clearance above the fixed dock.
 
 - **Workbench:** the three-destination centered-action variant is previewed in Design System Component Workbench section 14 using the same production BottomNavigation implementation.
+
+
+## BottomNavigation — equal three-item variant
+
+- **Source:** \`app/components/ui/BottomNavigation.js\`; same exported component and item contract.
+- **API:** \`BottomNavigation({ items, variant = "default", fixed, ariaLabel, className })\`. Set \`variant="equal"\` with exactly three \`items\` and no \`centerAction\` to render three equal-width, aligned destinations.
+- **Behavior:** all three items use the same icon size, label typography, baseline, active state, and touch target. No center notch, raised action, circular background, or special center treatment is rendered.
+- **Compatibility:** default variant and existing centerAction/five-column layouts remain unchanged.
+- **Responsive/accessibility:** equal columns shrink with minmax(0,1fr), labels truncate safely, native buttons support keyboard activation and visible focus, and active destination is exposed through aria-current/aria-pressed.
+- **Tokens:** existing BottomNavigation geometry, icon, label, spacing, surface, focus and safe-area tokens; three-column geometry is defined in shared layout CSS.
+- **Workbench:** live production preview appears in Component Workbench using the same component.

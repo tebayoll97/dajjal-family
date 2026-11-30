@@ -4,8 +4,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLanguage } from "@/app/components/LanguageProvider";
 import { supabase } from "@/lib/supabase";
 import {
-  Accordion, Badge, BottomNavigation, Button, Card, ConfirmDialog, EmptyState,
-  ErrorState, IconButton, SvgIcon, TextField,
+  Accordion, Badge, BottomNavigation, Button, Card, ConfirmDialog, Dialog, EmptyState,
+  ErrorState, IconButton, SvgIcon, Tabs, TextField,
 } from "@/app/components/ui";
 import "./ids.css";
 
@@ -23,6 +23,105 @@ const ranks = [
   { value: "r2", rank: "R2", title: "TheRascals", members: [] },
   { value: "r1", rank: "R1", title: "LostFamily", members: [] },
 ];
+
+
+
+const eventDefinitions = [
+  { key: "frankenstein_r1", id: "Frankenstein Round 1", en: "Frankenstein Round 1", recurrence: "none" },
+  { key: "frankenstein_r2", id: "Frankenstein Round 2", en: "Frankenstein Round 2", recurrence: "none" },
+  { key: "zombie_siege_r1", id: "Zombie Siege Round 1", en: "Zombie Siege Round 1", recurrence: "biweekly" },
+  { key: "zombie_siege_r2", id: "Zombie Siege Round 2", en: "Zombie Siege Round 2", recurrence: "biweekly" },
+  { key: "bgb", id: "BGB · Black Gold Battlefield", en: "BGB · Black Gold Battlefield", recurrence: "none" },
+  { key: "capital_war", id: "War Kapital", en: "Capital War", recurrence: "none" },
+  { key: "svs", id: "SvS", en: "SvS", recurrence: "none" },
+];
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const ZONES = { id: "Asia/Jakarta", en: "Etc/GMT+2" };
+
+function zonedParts(value, language) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: ZONES[language === "en" ? "en" : "id"],
+    year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+  }).formatToParts(new Date(value));
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return {
+    date: values.year + "-" + values.month + "-" + values.day,
+    time: values.hour + ":" + values.minute,
+    year: Number(values.year), month: Number(values.month), day: Number(values.day),
+  };
+}
+
+function dateKey(value) {
+  return value.getUTCFullYear() + "-" + String(value.getUTCMonth() + 1).padStart(2, "0") + "-" + String(value.getUTCDate()).padStart(2, "0");
+}
+
+function localDateTimeToIso(dateValue, timeValue, language) {
+  const [year, month, day] = dateValue.split("-").map(Number);
+  const [hour, minute] = timeValue.split(":").map(Number);
+  const offsetHours = language === "en" ? -2 : 7;
+  return new Date(Date.UTC(year, month - 1, day, hour, minute) - offsetHours * 60 * 60 * 1000).toISOString();
+}
+
+function weekInfoFor(language, offset = 0) {
+  const today = zonedParts(new Date(), language);
+  const todayDate = new Date(Date.UTC(today.year, today.month - 1, today.day));
+  const mondayOffset = (todayDate.getUTCDay() + 6) % 7;
+  const monday = new Date(todayDate.getTime() - mondayOffset * DAY_MS + offset * 7 * DAY_MS);
+  const days = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(monday.getTime() + index * DAY_MS);
+    const key = dateKey(date);
+    return {
+      date: key,
+      day: new Intl.DateTimeFormat(language === "en" ? "en-US" : "id-ID", { weekday: "short", timeZone: "UTC" }).format(date),
+      label: new Intl.DateTimeFormat(language === "en" ? "en-US" : "id-ID", { day: "2-digit", month: "short", timeZone: "UTC" }).format(date),
+      today: key === today.date,
+    };
+  });
+  const nextMonday = new Date(monday.getTime() + 7 * DAY_MS);
+  const from = localDateTimeToIso(dateKey(monday), "00:00", language);
+  const to = localDateTimeToIso(dateKey(nextMonday), "00:00", language);
+  const locale = language === "en" ? "en-US" : "id-ID";
+  const label = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone: "UTC" }).format(monday)
+    + " – " + new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(monday.getTime() + 6 * DAY_MS));
+  return { days, from, to, label, today: today.date };
+}
+
+function formatEventTime(value, language) {
+  return new Intl.DateTimeFormat(language === "en" ? "en-GB" : "id-ID", {
+    timeZone: ZONES[language === "en" ? "en" : "id"],
+    hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+  }).format(new Date(value));
+}
+
+function formatEventDate(value, language) {
+  return new Intl.DateTimeFormat(language === "en" ? "en-US" : "id-ID", {
+    timeZone: ZONES[language === "en" ? "en" : "id"],
+    day: "numeric", month: "short", year: "numeric",
+  }).format(new Date(value));
+}
+
+function occurrenceColumns(occurrence, days, language) {
+  const startDate = zonedParts(occurrence.starts_at, language).date;
+  const endDate = zonedParts(occurrence.ends_at || occurrence.starts_at, language).date;
+  const startExact = days.findIndex((day) => day.date === startDate);
+  const endExact = days.findIndex((day) => day.date === endDate);
+  if (startExact < 0 && endExact < 0 && (endDate < days[0].date || startDate > days[6].date)) return null;
+  const start = startExact < 0 ? 0 : startExact;
+  const end = endExact < 0 ? 6 : endExact;
+  return { start, end: Math.max(start, end) };
+}
+
+function newEventDraft(definition, schedule, weekInfo, language) {
+  if (schedule && schedule.starts_at) {
+    const start = zonedParts(schedule.starts_at, language);
+    const end = zonedParts(schedule.ends_at || schedule.starts_at, language);
+    return { startDate: start.date, endDate: end.date, time: start.time, recurrence: schedule.recurrence || definition.recurrence };
+  }
+  const defaultDate = weekInfo.days.find((day) => day.today)?.date || weekInfo.days[0].date;
+  return { startDate: defaultDate, endDate: defaultDate, time: "00:00", recurrence: definition.recurrence };
+}
 
 const copy = {
   id: {
@@ -47,6 +146,23 @@ const copy = {
     submitError: "Feedback tidak dapat dikirim. Silakan coba lagi.",
     rateLimit: "Tunggu satu menit sebelum mengirim pesan berikutnya dengan nama dan server yang sama.",
     deleteError: "Pesan tidak dapat dihapus. Silakan coba lagi.",
+
+    weekRange: "Minggu kalender",
+    previousWeek: "Minggu sebelumnya", nextWeek: "Minggu berikutnya",
+    calendarLoading: "Memuat kalender event...", calendarError: "Kalender event tidak dapat dimuat.",
+    noSchedule: "Belum dijadwalkan", scheduledElsewhere: "Jadwal tidak berada pada minggu ini",
+    calendarHint: "Tanggal mengikuti zona waktu yang dipilih. Reset server game: 00.00 server = 09.00 WIB.",
+    timeSuffix: "WIB", editEvent: "Atur event", eventEditorTitle: "Atur jadwal event",
+    startDate: "Tanggal mulai", endDate: "Tanggal selesai", eventTime: "Jam event",
+    recurrence: "Pengulangan", once: "Satu kali", weekly: "Setiap minggu", biweekly: "Setiap 2 minggu",
+    save: "Simpan jadwal", saving: "Menyimpan...", removeSchedule: "Hapus jadwal",
+    eventSaved: "Jadwal event berhasil disimpan.", eventDeleted: "Jadwal event berhasil dihapus.",
+    eventSaveError: "Jadwal tidak dapat disimpan.", eventDeleteError: "Jadwal tidak dapat dihapus.",
+    invalidSchedule: "Periksa tanggal dan jam event.",
+    deleteEventTitle: "Hapus jadwal event?", deleteEventDescription: "Jadwal event ini akan dihapus.",
+    bgbTeams: "TIM BGB", teamA: "TIM A", teamB: "TIM B",
+    teamEmpty: "Daftar anggota tim ini belum ditambahkan.",
+    serverTime: "Waktu WIB", eventStoragePending: "Penyimpanan kalender menunggu aktivasi database.",
   },
   en: {
     tagline: "INDEPENDENT · DISCIPLINED · SOLID", server: "SERVER 278",
@@ -70,13 +186,30 @@ const copy = {
     submitError: "Unable to send feedback. Please try again.",
     rateLimit: "Wait one minute before sending another message with the same name and server.",
     deleteError: "Unable to delete the message. Please try again.",
+
+    weekRange: "Calendar week",
+    previousWeek: "Previous week", nextWeek: "Next week",
+    calendarLoading: "Loading event calendar...", calendarError: "Unable to load the event calendar.",
+    noSchedule: "Not scheduled", scheduledElsewhere: "Schedule is outside this week",
+    calendarHint: "Dates follow the selected time zone. Game server reset: 00:00 server = 09:00 WIB.",
+    timeSuffix: "Server Time", editEvent: "Edit event", eventEditorTitle: "Edit event schedule",
+    startDate: "Start date", endDate: "End date", eventTime: "Event time",
+    recurrence: "Repeat", once: "Once", weekly: "Weekly", biweekly: "Every 2 weeks",
+    save: "Save schedule", saving: "Saving...", removeSchedule: "Remove schedule",
+    eventSaved: "Event schedule saved.", eventDeleted: "Event schedule removed.",
+    eventSaveError: "Unable to save the schedule.", eventDeleteError: "Unable to remove the schedule.",
+    invalidSchedule: "Check the event dates and time.",
+    deleteEventTitle: "Remove event schedule?", deleteEventDescription: "This event schedule will be removed.",
+    bgbTeams: "BGB TEAMS", teamA: "TEAM A", teamB: "TEAM B",
+    teamEmpty: "The member list for this team has not been added yet.",
+    serverTime: "Server Time", eventStoragePending: "Event calendar storage is awaiting database activation.",
   },
 };
 
 function MemberIdentity({ name, language }) {
   return (
     <div className="ids-member-identity">
-      <span className="ids-member-avatar" aria-hidden="true"><SvgIcon name="user" size="xl" /></span>
+      <span className="ids-member-avatar" aria-hidden="true"><SvgIcon name="user" size="1rem" /></span>
       <span className="ids-member-name">{name}</span>
       <span className="ids-member-caption">{language === "id" ? "Anggota IDS" : "IDS Member"}</span>
     </div>
@@ -121,6 +254,20 @@ export default function IdsClient() {
   const { language } = useLanguage();
   const t = copy[language === "en" ? "en" : "id"];
   const [activeTab, setActiveTab] = useState("members");
+  const [weekOffset, setWeekOffset] = useState(0);
+  const [bgbTab, setBgbTab] = useState("A");
+  const [eventRows, setEventRows] = useState([]);
+  const [eventLoading, setEventLoading] = useState(true);
+  const [eventStorageReady, setEventStorageReady] = useState(false);
+  const [eventError, setEventError] = useState("");
+  const [eventSaving, setEventSaving] = useState(false);
+  const [eventModal, setEventModal] = useState(null);
+  const [eventDraft, setEventDraft] = useState(null);
+  const [eventEditorError, setEventEditorError] = useState("");
+  const [eventNotice, setEventNotice] = useState("");
+  const [pendingEventDelete, setPendingEventDelete] = useState(null);
+  const [eventDeleteLoading, setEventDeleteLoading] = useState(false);
+  const weekInfo = useMemo(() => weekInfoFor(language, weekOffset), [language, weekOffset]);
   const [feedback, setFeedback] = useState([]);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
@@ -158,6 +305,31 @@ export default function IdsClient() {
       setMoreLoading(false);
     }
   }, [t.loadError]);
+
+
+
+  const fetchEvents = useCallback(async (token = "") => {
+    setEventLoading(true);
+    setEventError("");
+    try {
+      const headers = token ? { Authorization: "Bearer " + token } : {};
+      const query = new URLSearchParams({ from: weekInfo.from, to: weekInfo.to });
+      const response = await fetch("/api/ids/events?" + query.toString(), { method: "GET", cache: "no-store", headers });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || t.calendarError);
+      setEventRows(result.events || []);
+      setEventStorageReady(result.storageReady !== false);
+      if (typeof result.isAdmin === "boolean") setIsAdmin(result.isAdmin);
+    } catch {
+      setEventError(t.calendarError);
+      setEventStorageReady(false);
+      setEventRows([]);
+    } finally {
+      setEventLoading(false);
+    }
+  }, [weekInfo.from, weekInfo.to, t.calendarError]);
+
+  useEffect(() => { fetchEvents(accessToken); }, [fetchEvents, accessToken]);
 
   useEffect(() => {
     let active = true;
@@ -223,6 +395,81 @@ export default function IdsClient() {
     }
   }
 
+
+
+  function navigateToTab(tab) {
+    setActiveTab(tab);
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+  }
+
+  function openEventEditor(definition, row) {
+    setEventNotice("");
+    setEventEditorError("");
+    setEventDraft(newEventDraft(definition, row?.schedule, weekInfo, language));
+    setEventModal(definition);
+  }
+
+  async function saveEvent(event) {
+    event?.preventDefault?.();
+    if (!eventModal || !eventDraft) return;
+    if (!eventDraft.startDate || !eventDraft.endDate || !eventDraft.time || eventDraft.endDate < eventDraft.startDate) {
+      setEventEditorError(t.invalidSchedule);
+      return;
+    }
+    setEventSaving(true);
+    setEventEditorError("");
+    try {
+      const response = await fetch("/api/ids/events", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + accessToken },
+        body: JSON.stringify({
+          event_type: eventModal.key,
+          start_date: eventDraft.startDate,
+          end_date: eventDraft.endDate,
+          time: eventDraft.time,
+          timezone: language === "en" ? "server" : "wib",
+          recurrence: eventDraft.recurrence,
+        }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || t.eventSaveError);
+      setEventModal(null);
+      setEventNotice(t.eventSaved);
+      await fetchEvents(accessToken);
+    } catch (cause) {
+      setEventEditorError(cause?.message || t.eventSaveError);
+    } finally {
+      setEventSaving(false);
+    }
+  }
+
+  async function deleteEventSchedule() {
+    if (!pendingEventDelete || !accessToken || !isAdmin) return;
+    setEventDeleteLoading(true);
+    try {
+      const response = await fetch("/api/ids/events", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + accessToken },
+        body: JSON.stringify({ event_type: pendingEventDelete.key }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || t.eventDeleteError);
+      setPendingEventDelete(null);
+      setEventNotice(t.eventDeleted);
+      await fetchEvents(accessToken);
+    } catch {
+      setEventError(t.eventDeleteError);
+    } finally {
+      setEventDeleteLoading(false);
+    }
+  }
+
+  const bgbTabs = [
+    { value: "A", label: t.teamA, content: <EmptyState icon={<SvgIcon name="users" size="xl" />} title={t.teamA} description={t.teamEmpty} /> },
+    { value: "B", label: t.teamB, content: <EmptyState icon={<SvgIcon name="users" size="xl" />} title={t.teamB} description={t.teamEmpty} /> },
+  ];
+
   const accordionItems = useMemo(() => ranks.map((rank) => ({
     value: rank.value,
     title: (
@@ -243,8 +490,9 @@ export default function IdsClient() {
   })), [language, t]);
 
   const navItems = [
-    { key: "events", label: t.info, icon: <SvgIcon name="calendar" size="lg" />, active: activeTab === "events", onClick: () => setActiveTab("events") },
-    { key: "feedback", label: t.feedback, icon: <SvgIcon name="message-square" size="lg" />, active: activeTab === "feedback", onClick: () => setActiveTab("feedback") },
+    { key: "events", label: t.info, icon: <SvgIcon name="calendar" size="lg" />, active: activeTab === "events", onClick: () => navigateToTab("events") },
+    { key: "members", label: t.members, icon: <SvgIcon name="users" size="lg" />, active: activeTab === "members", onClick: () => navigateToTab("members") },
+    { key: "feedback", label: t.feedback, icon: <SvgIcon name="message-square" size="lg" />, active: activeTab === "feedback", onClick: () => navigateToTab("feedback") },
   ];
 
   return (
@@ -269,7 +517,7 @@ export default function IdsClient() {
             <div className="ids-position-grid">
               {positions.map((position) => (
                 <Card className="ids-position-card" key={position.key}>
-                  <span className="ids-position-icon"><SvgIcon name={position.icon} size="xl" /></span>
+                  <span className="ids-position-icon"><SvgIcon name={position.icon} size="1.25rem" /></span>
                   <span className="ids-position-label">{language === "id" ? position.id : position.en}</span>
                   <strong>{language === "en" && position.memberEn ? position.memberEn : position.member}</strong>
                 </Card>
@@ -285,9 +533,93 @@ export default function IdsClient() {
           </section>
         ) : null}
 
+
         {activeTab === "events" ? (
-          <section className="ids-section ids-empty-tab">
-            <EmptyState icon={<SvgIcon name="calendar" size="xl" />} title={t.info} description={t.eventEmpty} />
+          <section className="ids-section ids-events-section" aria-labelledby="ids-events-heading">
+            <div className="ids-section-heading">
+              <div><p className="ids-eyebrow">IDS WEEKLY SCHEDULE</p><h2 id="ids-events-heading">{t.info}</h2></div>
+              <Badge variant="info">{t.serverTime}</Badge>
+            </div>
+
+            <Card className="ids-calendar-card">
+              <div className="ids-calendar-toolbar">
+                <IconButton icon={<SvgIcon name="chevron-left" size="md" />} label={t.previousWeek}
+                  title={t.previousWeek} onClick={() => setWeekOffset((value) => value - 1)} />
+                <strong>{weekInfo.label}</strong>
+                <IconButton icon={<SvgIcon name="chevron-right" size="md" />} label={t.nextWeek}
+                  title={t.nextWeek} onClick={() => setWeekOffset((value) => value + 1)} />
+              </div>
+
+              {eventNotice ? <p className="ids-form-success" role="status">{eventNotice}</p> : null}
+              {eventError ? <div className="ids-calendar-error"><p className="ids-form-alert" role="alert">{eventError}</p><Button size="sm" variant="secondary" onClick={() => fetchEvents(accessToken)}>{language === "id" ? "Coba lagi" : "Try again"}</Button></div> : null}
+              {!eventLoading && isAdmin && !eventStorageReady ? <p className="ids-form-alert" role="status">{t.eventStoragePending}</p> : null}
+
+              {eventLoading ? (
+                <div className="ids-feedback-loading" role="status">{t.calendarLoading}</div>
+              ) : (
+                <div className="ids-calendar-scroll" role="region" aria-label={t.weekRange} tabIndex={0}>
+                  <div className="ids-calendar-grid">
+                    <div className="ids-calendar-days">
+                      {weekInfo.days.map((day) => (
+                        <div className={["ids-calendar-day", day.today ? "is-today" : ""].filter(Boolean).join(" ")}
+                          key={day.date} aria-current={day.today ? "date" : undefined}>
+                          <span className="ids-calendar-day-name">{day.day}</span>
+                          <time className="ids-calendar-day-date" dateTime={day.date}>{day.label}</time>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="ids-calendar-lanes">
+                      {eventDefinitions.map((definition) => {
+                        const row = eventRows.find((item) => item.event_type === definition.key);
+                        const occurrence = row?.occurrences?.[0] || null;
+                        const columns = occurrence ? occurrenceColumns(occurrence, weekInfo.days, language) : null;
+                        const title = language === "en" ? definition.en : definition.id;
+                        const isScheduled = Boolean(row?.schedule);
+                        return (
+                          <div className="ids-calendar-lane" key={definition.key}>
+                            {occurrence && columns ? (
+                              <article className={"ids-event-card ids-event-card--" + definition.key}
+                                style={{ gridColumn: (columns.start + 1) + " / " + (columns.end + 2) }}>
+                                <div className="ids-event-card__copy">
+                                  <strong className="ids-event-card__title">{title}</strong>
+                                  <span className="ids-event-card__time">{formatEventTime(occurrence.starts_at, language)} {t.timeSuffix}</span>
+                                </div>
+                                {isAdmin && eventStorageReady ? (
+                                  <IconButton icon={<SvgIcon name="edit-3" size="sm" />} label={t.editEvent + ": " + title}
+                                    title={t.editEvent} size="sm" onClick={() => openEventEditor(definition, row)} />
+                                ) : null}
+                              </article>
+                            ) : (
+                              <div className="ids-event-unscheduled" style={{ gridColumn: "1 / -1" }}>
+                                <div className="ids-event-card__copy">
+                                  <strong className="ids-event-card__title">{title}</strong>
+                                  <span className="ids-event-empty-label">
+                                    {isScheduled ? t.scheduledElsewhere + ": " + formatEventDate(row.schedule.starts_at, language) : t.noSchedule}
+                                  </span>
+                                </div>
+                                {isAdmin && eventStorageReady ? (
+                                  <IconButton icon={<SvgIcon name="edit-3" size="sm" />} label={t.editEvent + ": " + title}
+                                    title={t.editEvent} size="sm" onClick={() => openEventEditor(definition, row)} />
+                                ) : null}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              )}
+              <p className="ids-calendar-hint">{t.calendarHint}</p>
+            </Card>
+
+            <div className="ids-section-heading ids-bgb-heading">
+              <div><p className="ids-eyebrow">BLACK GOLD BATTLEFIELD</p><h2>{t.bgbTeams}</h2></div>
+            </div>
+            <Card className="ids-bgb-card">
+              <Tabs value={bgbTab} onChange={setBgbTab} tabs={bgbTabs}
+                ariaLabel={t.bgbTeams} className="ids-bgb-tabs" />
+            </Card>
           </section>
         ) : null}
 
@@ -334,12 +666,43 @@ export default function IdsClient() {
         ) : null}
       </div>
 
-      <BottomNavigation fixed className="ids-bottom-navigation"
-        ariaLabel={language === "id" ? "Navigasi aliansi IDS" : "IDS alliance navigation"}
-        items={navItems}
-        centerAction={{ label: t.members, icon: <SvgIcon name="users" size="xl" />,
-          active: activeTab === "members", onClick: () => setActiveTab("members") }}
-      />
+      <BottomNavigation fixed variant="equal" className="ids-bottom-navigation"
+        ariaLabel={language === "id" ? "Navigasi aliansi IDS" : "IDS alliance navigation"} items={navItems} />
+
+      <Dialog open={Boolean(eventModal)} onClose={() => { if (!eventSaving) setEventModal(null); }}
+        title={eventModal ? (language === "en" ? eventModal.en : eventModal.id) : t.eventEditorTitle}
+        description={t.eventEditorTitle} closeLabel={t.cancel}
+        actions={<>
+          {eventModal && eventRows.find((item) => item.event_type === eventModal.key)?.schedule ? (
+            <Button variant="danger" disabled={eventSaving} onClick={() => { setPendingEventDelete(eventModal); setEventModal(null); }}>{t.removeSchedule}</Button>
+          ) : null}
+          <Button variant="secondary" disabled={eventSaving} onClick={() => setEventModal(null)}>{t.cancel}</Button>
+          <Button type="submit" form="ids-event-editor-form" loading={eventSaving} disabled={eventSaving}>{eventSaving ? t.saving : t.save}</Button>
+        </>}>
+        {eventDraft ? (
+          <form id="ids-event-editor-form" className="ids-event-editor" onSubmit={saveEvent}>
+            <TextField label={t.startDate} type="date" value={eventDraft.startDate}
+              onChange={(event) => setEventDraft((value) => ({ ...value, startDate: event.target.value, endDate: value.endDate < event.target.value ? event.target.value : value.endDate }))} required />
+            <TextField label={t.endDate} type="date" min={eventDraft.startDate} value={eventDraft.endDate}
+              onChange={(event) => setEventDraft((value) => ({ ...value, endDate: event.target.value }))} required />
+            <TextField label={t.eventTime + " · " + t.timeSuffix} type="time" value={eventDraft.time}
+              onChange={(event) => setEventDraft((value) => ({ ...value, time: event.target.value }))} required />
+            <TextField as="select" label={t.recurrence} value={eventDraft.recurrence}
+              onChange={(event) => setEventDraft((value) => ({ ...value, recurrence: event.target.value }))}>
+              <option value="none">{t.once}</option>
+              <option value="weekly">{t.weekly}</option>
+              <option value="biweekly">{t.biweekly}</option>
+            </TextField>
+            {eventEditorError ? <p className="ids-form-alert" role="alert">{eventEditorError}</p> : null}
+          </form>
+        ) : null}
+      </Dialog>
+      <ConfirmDialog open={Boolean(pendingEventDelete)}
+        onClose={() => { if (!eventDeleteLoading) setPendingEventDelete(null); }}
+        onConfirm={deleteEventSchedule} title={t.deleteEventTitle} description={t.deleteEventDescription}
+        confirmLabel={eventDeleteLoading ? t.saving : t.removeSchedule} cancelLabel={t.cancel}
+        confirmVariant="danger" loading={eventDeleteLoading} />
+
       <ConfirmDialog open={Boolean(pendingDelete)}
         onClose={() => { if (!deleteLoading) setPendingDelete(null); }}
         onConfirm={deleteFeedback} title={t.deleteTitle} description={t.deleteDescription}

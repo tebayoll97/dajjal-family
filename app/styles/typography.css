@@ -199,3 +199,13 @@
 /* Shared accordion heading and disclosure text roles. */
 .ui-accordion-trigger{font-family:var(--df-font-sans);font-size:var(--df-text-sm);line-height:var(--df-leading-normal)}
 .ui-accordion-panel{font-size:var(--df-type-body-size);line-height:var(--df-leading-relaxed)}
+
+
+/* IDS compact member and weekly event calendar typography roles. */
+.ids-position-label{font-size:clamp(.625rem,.56rem + .18vw,.78rem);line-height:1.15}
+.ids-position-member{font-size:clamp(.625rem,.56rem + .18vw,.78rem);line-height:1.2}
+.ids-calendar-day-name{font-size:var(--df-text-xs);font-weight:var(--df-weight-semibold);line-height:1.2}
+.ids-calendar-day-date{font-size:var(--df-text-sm);font-weight:var(--df-weight-bold);font-variant-numeric:tabular-nums}
+.ids-event-card__title{font-size:var(--df-text-sm);font-weight:var(--df-weight-bold);line-height:1.2}
+.ids-event-card__time{font-size:var(--df-text-xs);font-weight:var(--df-weight-medium);line-height:1.2}
+.ids-event-empty-label{font-size:var(--df-text-xs);line-height:1.25}

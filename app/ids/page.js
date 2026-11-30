@@ -6,8 +6,8 @@ export async function generateMetadata() {
   const language = requestHeaders.get("x-df-locale") === "en" ? "en" : "id";
   const title = "ALIANSI IDS";
   const description = language === "en"
-    ? "Meet the IDS alliance, explore its member structure, and share feedback."
-    : "Kenali aliansi IDS, lihat struktur anggota, dan sampaikan masukan.";
+    ? "Meet the IDS alliance, browse the weekly event calendar, explore member teams, and share feedback."
+    : "Kenali aliansi IDS, lihat kalender event mingguan dan struktur anggota, serta sampaikan masukan.";
   return {
     title,
     description,

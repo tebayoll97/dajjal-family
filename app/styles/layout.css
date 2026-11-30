@@ -243,3 +243,7 @@
 .ui-accordion-panel-inner{min-height:0;overflow:hidden;padding:0 var(--df-space-4) var(--df-space-4)}
 @media(max-width:639px){.ui-accordion-panel-inner{padding-inline:var(--df-space-3)}}
 @media(prefers-reduced-motion:reduce){.ui-accordion-panel{transition:none}}
+
+
+/* Three equal IDS destinations: no center notch or raised action. */
+.ui-bottom-navigation.is-equal{grid-template-columns:repeat(3,minmax(0,1fr))}

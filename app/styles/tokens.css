@@ -398,3 +398,12 @@
 
 /* Shared smooth accordion disclosure geometry. */
 :root{--df-accordion-panel-gap:var(--df-space-3);--df-accordion-indicator-size:var(--df-icon-size-md);--df-accordion-motion-duration:var(--df-duration-normal)}
+
+
+/* IDS weekly event calendar and compact alliance roster geometry. */
+:root{
+  --df-ids-calendar-min-width:42rem;
+  --df-ids-calendar-lane-height:4.25rem;
+  --df-ids-position-icon-size:2.25rem;
+  --df-ids-member-avatar-size:2.25rem;
+}

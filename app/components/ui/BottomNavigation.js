@@ -1,6 +1,7 @@
-export function BottomNavigation({ items = [], centerAction, ariaLabel = "Bottom navigation", fixed = false, className = "" }) {
+export function BottomNavigation({ items = [], centerAction, ariaLabel = "Bottom navigation", fixed = false, variant = "default", className = "" }) {
   const visibleItems = Array.isArray(items) ? items.slice(0, 4) : [];
   const threeItemLayout = Boolean(centerAction) && visibleItems.length === 2;
+  const equalLayout = variant === "equal" && !centerAction && visibleItems.length === 3;
   const renderItem = (item) => (
     <button key={item.key || item.label} type="button" className="ui-bottom-navigation-item"
       onClick={item.onClick} aria-label={item.label}
@@ -17,7 +18,7 @@ export function BottomNavigation({ items = [], centerAction, ariaLabel = "Bottom
     </button>
   ) : null;
   return (
-    <nav className={["ui-bottom-navigation", fixed ? "is-fixed" : "", threeItemLayout ? "is-three-item" : "", className].filter(Boolean).join(" ")} aria-label={ariaLabel}>
+    <nav className={["ui-bottom-navigation", fixed ? "is-fixed" : "", threeItemLayout ? "is-three-item" : "", equalLayout ? "is-equal" : "", className].filter(Boolean).join(" ")} aria-label={ariaLabel}>
       {threeItemLayout ? <>{renderItem(visibleItems[0])}{renderCenter()}{renderItem(visibleItems[1])}</> : <>
         {visibleItems.slice(0, 2).map(renderItem)}
         {renderCenter()}

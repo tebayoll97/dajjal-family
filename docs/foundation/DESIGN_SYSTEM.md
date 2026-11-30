@@ -705,3 +705,20 @@ The shared UI inventory now includes `AudioPlayer` at `app/components/ui/AudioPl
 
 
 - The three-destination BottomNavigation variant is previewed with the production component in Design System Component Workbench section 14. The preview places two side destinations around the centered default action; it does not replace the original four-side-item dock.
+
+
+## BottomNavigation — equal aligned destinations
+
+- Added \`variant="equal"\` for exactly three side-by-side navigation items with no centerAction. The three items share the same baseline, icon/label sizing, active state, and touch target; there is no center notch, raised action, or circular treatment.
+- Existing default/five-column floating dock and the prior centered-action three-item mode remain available and unchanged.
+- IDS uses the equal variant for Info Event, Anggota, and Feedback. Page navigation returns the viewport to the header after every destination change.
+
+## IDS weekly event calendar
+
+- The IDS event panel uses a seven-day Monday–Sunday timeline with localized date headers, previous/next-week controls, and horizontal event bars spanning their scheduled start/end dates.
+- The calendar uses the visitor locale's event zone: Asia/Jakarta (UTC+7) for Indonesian and fixed UTC-2 game server time for English. Stored schedule values are absolute timestamps; displayed event times are labeled WIB or Server Time.
+- Admin editing uses the shared Dialog, TextField, Button, and IconButton components. Server routes re-verify admin membership on every write; no browser-side role claim grants access.
+- Zombie Siege Round 1 and 2 default to a biweekly recurrence. Other events default to one-time schedules and may be configured as weekly or biweekly.
+- The BGB team panel uses the shared Tabs component with Team A and Team B panels.
+- The event calendar uses the active Global Theme Preset semantic tokens and compact mobile layout. The seven-day grid scrolls inside its own bounded region on narrow screens rather than causing page-wide horizontal overflow.
+- The dedicated database migration is staged but awaits explicit production schema approval. Until it is applied, the calendar reports storage pending and does not expose nonfunctional Admin edit controls.
