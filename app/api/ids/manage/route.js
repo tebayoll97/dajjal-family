@@ -61,7 +61,7 @@ export async function GET(request) {
         .eq("alliance_id", alliance.id),
     ]);
 
-    const error = membersResult.error || eventsResult.error || occurrencesResult.error || positionsResult.error;
+    const error = membersResult?.error || eventsResult?.error || occurrencesResult?.error || positionsResult?.error;
     if (error) {
       console.error("IDS management data read failed:", error);
       return fail("Unable to load member and event data.", 500);
@@ -79,8 +79,8 @@ export async function GET(request) {
         : Promise.resolve({ data: [], error: null }),
     ]);
 
-    if (pointsResult.error || attendanceResult.error) {
-      console.error("IDS points/attendance read failed:", pointsResult.error || attendanceResult.error);
+    if (pointsResult?.error || attendanceResult?.error) {
+      console.error("IDS points/attendance read failed:", pointsResult?.error || attendanceResult?.error);
       return fail("Unable to load attendance or points.", 500);
     }
 
@@ -98,7 +98,8 @@ export async function GET(request) {
       members,
       events: eventsResult.data || [],
       occurrences: occurrencesResult.data || [],
-      attendance: attendanceResult.data || [],
+      attendance: attendanceResult?.data || [],
+      positions: (positionsResult?.data || []).filter((item) => item.member?.alliance_rank === "R4"),
       isAdmin: true,
     });
   } catch (cause) {
