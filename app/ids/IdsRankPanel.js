@@ -90,10 +90,18 @@ export default function IdsRankPanel() {
           <TextField aria-label="Filter periode" type={period === "year" ? "number" : period === "month" ? "month" : "date"} value={value} onChange={(event) => setValue(event.target.value)} />
         </div>
         {loading ? <div className="ids-feedback-loading">Memuat riwayat...</div> : history.length ? (
-          <div className="ids-point-history-list">{history.map((row) => <div className="ids-point-history-row" key={row.id}><div><strong>{row.reason}</strong><span>{dateLabel(row.event_date)}{row.source_rank ? " · Rank " + row.source_rank : ""}{row.source_score != null ? " · Nilai " + numberFormat.format(row.source_score) : ""}</span></div><b className={row.points_delta < 0 ? "is-negative" : ""}>{row.points_delta > 0 ? "+" : ""}{numberFormat.format(row.points_delta)} pts</b></div>)}</div>
+          <div className="ids-point-history-list">{history.map((row) => <div className="ids-point-history-row" key={row.id}><div><strong>{row.member?.nickname || row.reason}</strong><em>{row.reason}</em><span>{dateLabel(row.event_date)}{row.source_rank ? " · Rank " + row.source_rank : ""}{row.source_score != null ? " · Nilai " + numberFormat.format(row.source_score) : ""}</span></div><b className={row.points_delta < 0 ? "is-negative" : ""}>{row.points_delta > 0 ? "+" : ""}{numberFormat.format(row.points_delta)} pts</b></div>)}</div>
         ) : <EmptyState title="Belum ada riwayat" description="Belum ada transaksi pada kategori dan periode ini." icon={<SvgIcon name="calendar" size="xl" />} />}
       </Card>
-      <p className="ids-point-rules-note">Poin dicatat berdasarkan hasil Donasi mingguan, Duel VS mingguan, dan BGB. Total ranking merupakan akumulasi seluruh transaksi.</p>
+      <div className="ids-point-rules">
+        <div className="ids-section-heading"><div><p className="ids-eyebrow">POINT SYSTEM</p><h2>Aturan Perolehan Poin</h2></div></div>
+        <div className="ids-point-rule-grid">
+          <article><header><SvgIcon name="hand-coins" size="1.2rem"/><strong>Donasi · Mingguan</strong></header><p>Rank 1–3: 100 / 90 / 80 · Rank 4–5: 70 · 6–10: 60 · 11–20: 50 · 21–50: 40 · 51–100: 30</p><small>Di bawah 5.000: 10 poin · Donasi 0: 0 poin</small></article>
+          <article><header><SvgIcon name="trophy" size="1.2rem"/><strong>Duel VS · Mingguan</strong></header><p>Rank 1–3: 100 / 90 / 80 · Rank 4–5: 70 · 6–10: 60 · 11–20: 50 · 21–50: 40 · 51–100: 30</p><small>12 juta ke atas: 20 · 6–11.999.999: 10 · Di bawah 6 juta: 0</small></article>
+          <article><header><SvgIcon name="swords" size="1.2rem"/><strong>BGB · Per pertandingan</strong></header><p>Hadir: +100 · Tidak hadir: −50</p><small>Rank 1–3: 100 / 90 / 80 · 4–5: 70 · 6–10: 50 · 11–20: 40 · 21–30: 20. Poin rank ditambahkan ke poin kehadiran.</small></article>
+        </div>
+        <p className="ids-point-rules-note">Seluruh poin bersifat akumulatif. Setiap transaksi dan hasil OCR tersimpan sebagai riwayat yang dapat ditelusuri.</p>
+      </div>
     </section>
   );
 }
