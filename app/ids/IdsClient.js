@@ -10,6 +10,7 @@ import {
 import "./ids.css";
 import IdsAdminPanel from "./IdsAdminPanel";
 import IdsRankPanel from "./IdsRankPanel";
+import IdsBgbPanel from "./IdsBgbPanel";
 
 const positions = [
   { key: "war", icon: "swords", id: "Dewa Perang", en: "War Chief" },
@@ -39,7 +40,7 @@ const eventDefinitions = [
 ];
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const ZONES = { id: "Asia/Jakarta", en: "Etc/GMT+2" };
+const ZONES = { id: "Etc/GMT+2", en: "Etc/GMT+2" };
 
 function zonedParts(value, language) {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -62,7 +63,7 @@ function dateKey(value) {
 function localDateTimeToIso(dateValue, timeValue, language) {
   const [year, month, day] = dateValue.split("-").map(Number);
   const [hour, minute] = timeValue.split(":").map(Number);
-  const offsetHours = language === "en" ? -2 : 7;
+  const offsetHours = -2;
   return new Date(Date.UTC(year, month - 1, day, hour, minute) - offsetHours * 60 * 60 * 1000).toISOString();
 }
 
@@ -153,8 +154,8 @@ const copy = {
     previousWeek: "Minggu sebelumnya", nextWeek: "Minggu berikutnya",
     calendarLoading: "Memuat kalender event...", calendarError: "Kalender event tidak dapat dimuat.",
     noSchedule: "Belum dijadwalkan", scheduledElsewhere: "Jadwal tidak berada pada minggu ini",
-    calendarHint: "Tanggal mengikuti zona waktu yang dipilih. Reset server game: 00.00 server = 09.00 WIB.",
-    timeSuffix: "WIB", editEvent: "Atur event", eventEditorTitle: "Atur jadwal event",
+    calendarHint: "Seluruh tanggal dan jam mengikuti Time Server.",
+    timeSuffix: "Waktu Server", editEvent: "Atur event", eventEditorTitle: "Atur jadwal event",
     startDate: "Tanggal mulai", endDate: "Tanggal selesai", eventTime: "Jam event",
     recurrence: "Pengulangan", once: "Satu kali", weekly: "Setiap minggu", biweekly: "Setiap 2 minggu",
     save: "Simpan jadwal", saving: "Menyimpan...", removeSchedule: "Hapus jadwal",
@@ -164,7 +165,7 @@ const copy = {
     deleteEventTitle: "Hapus jadwal event?", deleteEventDescription: "Jadwal event ini akan dihapus.",
     bgbTeams: "TIM BGB", teamA: "TIM A", teamB: "TIM B",
     teamEmpty: "Daftar anggota tim ini belum ditambahkan.",
-    serverTime: "Waktu WIB", eventStoragePending: "Penyimpanan kalender menunggu aktivasi database.",
+    serverTime: "Waktu Server", eventStoragePending: "Penyimpanan kalender menunggu aktivasi database.",
   },
   en: {
     tagline: "INDEPENDENT · DISCIPLINED · SOLID", server: "SERVER 278",
@@ -193,7 +194,7 @@ const copy = {
     previousWeek: "Previous week", nextWeek: "Next week",
     calendarLoading: "Loading event calendar...", calendarError: "Unable to load the event calendar.",
     noSchedule: "Not scheduled", scheduledElsewhere: "Schedule is outside this week",
-    calendarHint: "Dates follow the selected time zone. Game server reset: 00:00 server = 09:00 WIB.",
+    calendarHint: "All dates and times follow Server Time.",
     timeSuffix: "Server Time", editEvent: "Edit event", eventEditorTitle: "Edit event schedule",
     startDate: "Start date", endDate: "End date", eventTime: "Event time",
     recurrence: "Repeat", once: "Once", weekly: "Weekly", biweekly: "Every 2 weeks",
@@ -568,7 +569,7 @@ export default function IdsClient() {
           start_date: eventDraft.startDate,
           end_date: eventDraft.endDate,
           time: eventDraft.time,
-          timezone: language === "en" ? "server" : "wib",
+          timezone: "server",
           recurrence: eventDraft.recurrence,
         }),
       });
@@ -819,10 +820,7 @@ export default function IdsClient() {
             <div className="ids-section-heading ids-bgb-heading">
               <div><p className="ids-eyebrow">BLACK GOLD BATTLEFIELD</p><h2>{t.bgbTeams}</h2></div>
             </div>
-            <Card className="ids-bgb-card">
-              <Tabs value={bgbTab} onChange={setBgbTab} tabs={bgbTabs}
-                ariaLabel={t.bgbTeams} className="ids-bgb-tabs" />
-            </Card>
+            <IdsBgbPanel accessToken={accessToken} language={language} />
           </section>
         ) : null}
 
