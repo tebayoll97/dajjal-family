@@ -346,31 +346,25 @@ export default function IdsClient() {
 
   useEffect(() => { fetchEvents(accessToken); }, [fetchEvents, accessToken]);
 
-  useEffect(() => {
-    let active = true;
-    const loadRoster = async () => {
-      setRosterLoading(true);
-      setRosterError("");
-      try {
-        const response = await fetch("/api/ids/roster", { method: "GET", cache: "no-store" });
-        const result = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(result.error || "Roster unavailable");
-        if (!active) return;
-        setRosterMembers(Array.isArray(result.members) ? result.members : []);
-        setRosterPositions(Array.isArray(result.positions) ? result.positions : []);
-      } catch {
-        if (active) {
-          setRosterMembers([]);
-          setRosterPositions([]);
-          setRosterError(language === "id" ? "Daftar anggota belum dapat dimuat." : "Member roster could not be loaded.");
-        }
-      } finally {
-        if (active) setRosterLoading(false);
-      }
-    };
-    loadRoster();
-    return () => { active = false; };
+  const loadRoster = useCallback(async () => {
+    setRosterLoading(true);
+    setRosterError("");
+    try {
+      const response = await fetch("/api/ids/roster", { method: "GET", cache: "no-store" });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Roster unavailable");
+      setRosterMembers(Array.isArray(result.members) ? result.members : []);
+      setRosterPositions(Array.isArray(result.positions) ? result.positions : []);
+    } catch {
+      setRosterMembers([]);
+      setRosterPositions([]);
+      setRosterError(language === "id" ? "Daftar anggota belum dapat dimuat." : "Member roster could not be loaded.");
+    } finally {
+      setRosterLoading(false);
+    }
   }, [language]);
+
+  useEffect(() => { loadRoster(); }, [loadRoster]);
 
   useEffect(() => {
     let active = true;
@@ -583,7 +577,7 @@ export default function IdsClient() {
             <Accordion className="ids-rank-accordion"
               ariaLabel={language === "id" ? "Struktur anggota aliansi" : "Alliance member structure"}
               items={accordionItems} multiple defaultOpen={["r5", "r4"]} />
-            {isAdmin ? <IdsAdminPanel accessToken={accessToken} language={language} /> : null}
+            {isAdmin ? <IdsAdminPanel accessToken={accessToken} language={language} onRosterChange={loadRoster} /> : null}
           </section>
         ) : null}
 
