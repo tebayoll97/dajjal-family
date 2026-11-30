@@ -295,6 +295,10 @@ export async function POST(request) {
         return json({ success: true, cleared: true });
       }
       if (!["war","recruiter","muse","butler"].includes(positionKey) || !["lead","assistant"].includes(assignmentType)) return fail("Invalid position assignment.");
+      const { data: occupied } = await supabaseAdmin.from("df_alliance_position_assignments")
+        .select("member_id").eq("alliance_id", alliance.id).eq("position_key", positionKey)
+        .eq("assignment_type", assignmentType).neq("member_id", memberId).maybeSingle();
+      if (occupied) return fail("This position is already assigned to another member.", 409);
       await supabaseAdmin.from("df_alliance_position_assignments").delete().eq("alliance_id", alliance.id).eq("member_id", memberId);
       const { error } = await supabaseAdmin.from("df_alliance_position_assignments").insert({
         alliance_id: alliance.id, member_id: memberId, position_key: positionKey, assignment_type: assignmentType, updated_at: new Date().toISOString(),
