@@ -8,6 +8,7 @@ import {
   ErrorState, IconButton, SvgIcon, Tabs, TextField,
 } from "@/app/components/ui";
 import "./ids.css";
+import IdsAdminPanel from "./IdsAdminPanel";
 
 const positions = [
   { key: "war", icon: "swords", id: "Dewa Perang", en: "War Chief", member: "daddyisback" },
@@ -530,6 +531,7 @@ export default function IdsClient() {
             <Accordion className="ids-rank-accordion"
               ariaLabel={language === "id" ? "Struktur anggota aliansi" : "Alliance member structure"}
               items={accordionItems} multiple defaultOpen={["r5", "r4"]} />
+            {isAdmin ? <IdsAdminPanel accessToken={accessToken} language={language} /> : null}
           </section>
         ) : null}
 
