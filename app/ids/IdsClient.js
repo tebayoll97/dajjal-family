@@ -207,21 +207,21 @@ const copy = {
   },
 };
 
-function MemberIdentity({ member, language }) {
+function MemberIdentity({ member }) {
   const name = member?.nickname || "Unknown";
+  const nameSize = name.length > 14 ? "is-long" : name.length > 10 ? "is-medium" : "";
   return (
     <div className="ids-member-identity">
       <span className="ids-member-avatar" aria-hidden="true">
         {member?.avatar_url ? <img src={member.avatar_url} alt="" loading="lazy" /> : <SvgIcon name="user" size="1rem" />}
       </span>
       <span className="ids-member-details">
-        <span className="ids-member-name">
-          {name}
-          {member?.gender === "male" ? <SvgIcon name="mars" size="0.75rem" className="ids-gender-male" /> : null}
-          {member?.gender === "female" ? <SvgIcon name="venus" size="0.75rem" className="ids-gender-female" /> : null}
+        <span className={"ids-member-name " + nameSize}>
+          {member?.gender === "male" ? <SvgIcon name="mars" size="0.8rem" className="ids-gender-male" /> : null}
+          {member?.gender === "female" ? <SvgIcon name="venus" size="0.8rem" className="ids-gender-female" /> : null}
+          <span className="ids-member-name-text">{name}</span>
         </span>
-        {member?.hq_level ? <span className="ids-member-hq">HQ <b className="ids-hq-level">{member.hq_level}</b></span> : null}
-        <span className="ids-member-caption">{language === "id" ? "Anggota IDS" : "IDS Member"}</span>
+        {member?.hq_level ? <span className="ids-member-hq"><SvgIcon name="hq-building" size="0.8rem" /><b className="ids-hq-level">{member.hq_level}</b></span> : null}
       </span>
     </div>
   );
@@ -556,6 +556,12 @@ export default function IdsClient() {
               <div><p className="ids-eyebrow">{language === "id" ? "IDENTITAS ALIANSI" : "ALLIANCE IDENTITY"}</p><h2 id="ids-positions-heading">{t.positions}</h2></div>
             </div>
             <div className="ids-position-grid">
+              <Card className="ids-position-card ids-r5-position">
+                <span className="ids-position-icon"><SvgIcon name="crown" size="1.25rem" /></span>
+                <span className="ids-position-label">R5 · {language === "id" ? "Pemimpin Aliansi" : "Alliance Leader"}</span>
+                <strong>{rosterMembers.find((member) => member.alliance_rank === "R5" && member.status === "active")?.nickname || (language === "en" ? "Vacant" : "Kosong")}</strong>
+                <span className="ids-position-assistant">{language === "id" ? "Ketua aliansi" : "Alliance leader"}</span>
+              </Card>
               {positions.map((position) => {
                 const assignment = rosterPositions.filter((item) => item.position_key === position.key);
                 const lead = assignment.find((item) => item.assignment_type === "lead")?.member?.nickname;
@@ -576,7 +582,7 @@ export default function IdsClient() {
             </div>
             <Accordion className="ids-rank-accordion"
               ariaLabel={language === "id" ? "Struktur anggota aliansi" : "Alliance member structure"}
-              items={accordionItems} multiple defaultOpen={["r5", "r4"]} />
+              items={accordionItems} multiple />
             {isAdmin ? <IdsAdminPanel accessToken={accessToken} language={language} onRosterChange={loadRoster} /> : null}
           </section>
         ) : null}
