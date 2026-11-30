@@ -701,4 +701,4 @@ The shared UI inventory now includes `AudioPlayer` at `app/components/ui/AudioPl
 - The public Feedback form accepts name (1–16 characters), server (1–3 digits, 1–999), and message (1–1,000 characters). It displays 10 newest messages initially and loads subsequent messages in batches of 10.
 - Feedback records are served through server-only routes. Browser roles receive no direct table privileges. Admin-only deletion is authorized on every request with the existing verifyAdmin() guard and requires confirmation in the UI.
 - Feedback submission uses an atomic server-side RPC with a one-minute cooldown per normalized name/server pair. No raw IP address or IP-derived identifier is stored.
-- Production migration 20261130100000_create_df_ids_feedback is additive and non-destructive. Verify the migration, RLS, grants, and advisor results before treating database work as complete.
+- Production migration 20261130033249_create_df_ids_feedback is additive and non-destructive. Verify the migration, RLS, grants, and advisor results before treating database work as complete.
