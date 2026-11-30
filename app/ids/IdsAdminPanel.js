@@ -9,7 +9,7 @@ const POSITIONS = [
   { key: "muse", label: "Muse" }, { key: "butler", label: "Butler" },
 ];
 
-export default function IdsAdminPanel({ accessToken = "", language = "id" }) {
+export default function IdsAdminPanel({ accessToken = "", language = "id", onRosterChange }) {
   const en = language === "en";
   const copy = en ? {
     title:"Alliance management", add:"Add member", nickname:"Player nickname", uid:"Game UID (optional)", rank:"Rank", save:"Save member", saving:"Saving...", loading:"Loading alliance data...",
@@ -36,7 +36,7 @@ export default function IdsAdminPanel({ accessToken = "", language = "id" }) {
   useEffect(()=>{if(accessToken)refresh();},[accessToken,refresh]);
   const attendanceMap=useMemo(()=>new Map(data.attendance.map(row=>[row.member_id,row])),[data.attendance]);
   const members=[...data.members].filter(m=>m.status==="active").sort((a,b)=>RANKS.indexOf(a.alliance_rank)-RANKS.indexOf(b.alliance_rank)||b.total_points-a.total_points||a.nickname.localeCompare(b.nickname));
-  async function submit(action){setSaving(true);setError("");setNotice("");try{await request(action);setNotice(copy.saved);await refresh();}catch(cause){setError(cause?.message||copy.failed);}finally{setSaving(false);}}
+  async function submit(action){setSaving(true);setError("");setNotice("");try{await request(action);setNotice(copy.saved);await refresh();await onRosterChange?.();}catch(cause){setError(cause?.message||copy.failed);}finally{setSaving(false);}}
   async function addMember(e){e.preventDefault();if(!nickname.trim())return;await submit({action:"create_member",nickname:nickname.trim(),game_uid:gameUid.trim(),rank});setNickname("");setGameUid("");}
   async function createOccurrence(e){e.preventDefault();if(!eventId||!date||!time)return;const startsAt=new Date(date+"T"+time+":00+07:00").toISOString();const selected=data.events.find(row=>row.id===eventId);const endsAt=selected?.duration_minutes?new Date(Date.parse(startsAt)+selected.duration_minutes*60000).toISOString():null;await submit({action:"create_occurrence",event_id:eventId,starts_at:startsAt,ends_at:endsAt});}
   async function mark(member,present){const reward=Number(points);if(!Number.isInteger(reward)||reward<0||reward>100000){setError(en?"Enter valid points.":"Masukkan poin yang valid.");return;}await submit({action:"mark_attendance",occurrence_id:selectedOccurrence,member_id:member.id,present,points:reward});}
