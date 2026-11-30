@@ -18,11 +18,11 @@ async function syncMatchPoints(match, participants, actorId) {
     .delete().eq("source_key", "bgb").eq("source_ref", match.id);
   if (removeError) throw removeError;
   if (match.status !== "completed") return;
-  const rows = participants.filter((p) => p.participation_status === "participating" || p.participation_status === "not_participating")
+  const rows = participants.filter((p) => ["utama","cadangan","participating"].includes(p.participation_status))
     .map((p) => ({
       alliance_id: match.alliance_id,
       member_id: p.member_id,
-      points_delta: p.participation_status === "participating" ? 100 : -50,
+      points_delta: 100,
       reason: "BGB · " + (match.team_key === "A" ? "Team A" : "Team B") + " · " + (match.result === "win" ? "Win" : "Loss"),
       source_key: "bgb",
       source_ref: match.id,
@@ -73,7 +73,7 @@ export async function POST(request) {
       const timestamp = Date.parse(body.match_at);
       const team = body.team_key;
       const opponent = typeof body.opponent_name === "string" ? body.opponent_name.trim() : "";
-      const rows = Array.isArray(body.participants) ? body.participants.filter((row) => row?.participation_status === "participating" || row?.participation_status === "not_participating") : [];
+      const rows = Array.isArray(body.participants) ? body.participants.filter((row) => ["utama","cadangan","participating"].includes(row?.participation_status)) : [];
       if (!Number.isFinite(timestamp) || !["A","B"].includes(team) || !opponent || opponent.length > 80 || !rows.length || rows.length > 200) return fail("Check match details and participants.");
       const { data: roster, error: rosterError } = await supabaseAdmin.from("df_alliance_members")
         .select("id,nickname,alliance_rank").eq("alliance_id", ownAlliance.id).eq("status", "active");
@@ -81,7 +81,7 @@ export async function POST(request) {
       const memberMap = new Map((roster || []).map((member) => [member.id, member]));
       const selectedIds = new Set();
       for (const row of rows) {
-        if (!memberMap.has(row.member_id) || selectedIds.has(row.member_id) || ![null,"participating","not_participating"].includes(row.participation_status)) return fail("Participant list contains invalid or duplicate members.");
+        if (!memberMap.has(row.member_id) || selectedIds.has(row.member_id) || ![null,"utama","cadangan","participating"].includes(row.participation_status)) return fail("Participant list contains invalid or duplicate members.");
         selectedIds.add(row.member_id);
       }
       const { data: match, error } = await supabaseAdmin.from("df_bgb_matches").insert({
@@ -111,20 +111,40 @@ export async function POST(request) {
     if (body.action === "edit_participation") {
       const rows = Array.isArray(body.participants) ? body.participants : [];
       if (!rows.length || rows.length > 200) return fail("Participant updates are required.");
+      const { data: roster, error: rosterError } = await supabaseAdmin.from("df_alliance_members")
+        .select("id,nickname,alliance_rank").eq("alliance_id", ownAlliance.id).eq("status", "active");
+      if (rosterError) return fail("Unable to verify alliance members.", 500);
+      const rosterMap = new Map((roster || []).map((member) => [member.id, member]));
+      const seen = new Set();
+      for (const row of rows) {
+        if (!rosterMap.has(row.member_id) || seen.has(row.member_id) || ![null,"utama","cadangan","participating"].includes(row.participation_status)) return fail("Participant list contains invalid members or statuses.");
+        seen.add(row.member_id);
+      }
       const { data: existing, error: existingError } = await supabaseAdmin.from("df_bgb_match_participants")
         .select("id,member_id").eq("match_id", match.id);
       if (existingError) return fail("Unable to load registered participants.", 500);
-      const ids = new Set((existing || []).map((row) => row.member_id));
-      if (rows.some((row) => !ids.has(row.member_id) || ![null,"participating","not_participating"].includes(row.participation_status))) return fail("Only registered participants can be updated.");
+      const existingIds = new Set((existing || []).map((row) => row.member_id));
       for (const row of rows) {
-        const { error } = await supabaseAdmin.from("df_bgb_match_participants")
-          .update({ participation_status: row.participation_status, updated_at: new Date().toISOString() })
-          .eq("match_id", match.id).eq("member_id", row.member_id);
-        if (error) return fail("Unable to update participant status.", 500);
+        if (existingIds.has(row.member_id)) {
+          const { error } = await supabaseAdmin.from("df_bgb_match_participants")
+            .update({ participation_status: row.participation_status, updated_at: new Date().toISOString() })
+            .eq("match_id", match.id).eq("member_id", row.member_id);
+          if (error) return fail("Unable to update participant status.", 500);
+        } else if (row.participation_status) {
+          const member = rosterMap.get(row.member_id);
+          const { error } = await supabaseAdmin.from("df_bgb_match_participants").insert({
+            match_id: match.id, member_id: member.id, nickname_snapshot: member.nickname,
+            rank_snapshot: member.alliance_rank, participation_status: row.participation_status,
+          });
+          if (error) return fail("Unable to add participant.", 500);
+        }
       }
       const { data: updated } = await supabaseAdmin.from("df_bgb_match_participants")
         .select("id,member_id,nickname_snapshot,rank_snapshot,participation_status").eq("match_id", match.id);
-      try { await syncMatchPoints(match, updated || [], auth.user.id); } catch (error) { console.error("BGB point sync failed:", error); return fail("Participation saved, but BGB points could not be synchronized.", 500); }
+      try { await syncMatchPoints(match, updated || [], auth.user.id); } catch (error) {
+        console.error("BGB point sync failed:", error);
+        return fail("Participation saved, but BGB points could not be synchronized.", 500);
+      }
       return json({ success: true, participants: updated || [] });
     }
 
