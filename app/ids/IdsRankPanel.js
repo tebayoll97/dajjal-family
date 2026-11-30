@@ -37,6 +37,8 @@ export default function IdsRankPanel() {
   const [value, setValue] = useState(new Date().toISOString().slice(0,7));
   const [bgbTeam, setBgbTeam] = useState("A");
   const [bgbMatchId, setBgbMatchId] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   const load = async () => {
     setLoading(true); setError("");
@@ -50,6 +52,19 @@ export default function IdsRankPanel() {
   };
 
   useEffect(() => { load(); }, []);
+  const deleteTransaction = async () => {
+    if (!deleteTarget || deleting) return;
+    setDeleting(true);
+    try {
+      const response = await fetch("/api/ids/rank", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "delete_transaction", transaction_id: deleteTarget.id }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Gagal menghapus riwayat poin.");
+      setDeleteTarget(null);
+      await load();
+    } catch (cause) { setError(cause.message || "Gagal menghapus riwayat poin."); }
+    finally { setDeleting(false); }
+  };
+
   const teamMatches = useMemo(() => (data.bgbMatches || []).filter((match) => match.team_key === bgbTeam), [data.bgbMatches, bgbTeam]);
   const selectedBgbMatchId = teamMatches.some((match) => match.id === bgbMatchId) ? bgbMatchId : (teamMatches[0]?.id || "");
   const history = useMemo(() => (data.history || []).filter((row) => {
@@ -109,9 +124,20 @@ export default function IdsRankPanel() {
           </div>
         )}
         {loading ? <div className="ids-feedback-loading">Memuat riwayat...</div> : history.length ? (
-          <div className="ids-point-history-list">{history.map((row) => <div className="ids-point-history-row" key={row.id}><div><strong>{row.member?.nickname || row.reason}</strong><em>{row.reason}</em><span>{row.source_key === "bgb" && row.bgb_match?.match_at ? new Intl.DateTimeFormat("id-ID", { timeZone: "Etc/GMT+2", dateStyle: "medium", timeStyle: "short" }).format(new Date(row.bgb_match.match_at)) + " · Waktu Server" : dateLabel(row.event_date)}{row.bgb_match ? " · Team " + row.bgb_match.team_key + " vs " + row.bgb_match.opponent_name : ""}{row.source_rank ? " · Rank " + row.source_rank : ""}{row.source_score != null ? " · Nilai " + numberFormat.format(row.source_score) : ""}</span></div><b className={row.points_delta < 0 ? "is-negative" : ""}>{row.points_delta > 0 ? "+" : ""}{numberFormat.format(row.points_delta)} pts</b></div>)}</div>
+          <div className="ids-point-history-list">{history.map((row) => <div className="ids-point-history-row" key={row.id}><div className="ids-point-history-copy"><strong>{row.member?.nickname || row.reason}</strong><em>{row.reason}</em><span>{row.source_key === "bgb" && row.bgb_match?.match_at ? new Intl.DateTimeFormat("id-ID", { timeZone: "Etc/GMT+2", dateStyle: "medium", timeStyle: "short" }).format(new Date(row.bgb_match.match_at)) + " · Waktu Server" : dateLabel(row.event_date)}{row.bgb_match ? " · Team " + row.bgb_match.team_key + " vs " + row.bgb_match.opponent_name : ""}{row.source_rank ? " · Rank " + row.source_rank : ""}{row.source_score != null ? " · Nilai " + numberFormat.format(row.source_score) : ""}</span></div><b className={row.points_delta < 0 ? "is-negative" : ""}>{row.points_delta > 0 ? "+" : ""}{numberFormat.format(row.points_delta)} pts</b>{data.isAdmin ? <button type="button" className="ids-point-delete-button" aria-label={"Hapus riwayat " + (row.member?.nickname || row.reason)} title="Hapus riwayat" onClick={() => setDeleteTarget(row)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-.9 14H5.9L5 6m4 4v6m6-6v6" /></svg></button> : null}</div>)}</div>
         ) : <EmptyState title="Belum ada riwayat" description="Belum ada transaksi pada kategori dan periode ini." icon={<SvgIcon name="calendar" size="xl" />} />}
       </Card>
+      {data.isAdmin && deleteTarget ? <div className="ids-point-delete-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !deleting) setDeleteTarget(null); }}>
+        <section className="ids-point-delete-dialog" role="dialog" aria-modal="true" aria-labelledby="ids-point-delete-title" aria-describedby="ids-point-delete-description">
+          <span className="ids-point-delete-mark"><SvgIcon name="trash-2" size="1.35rem" /></span>
+          <h3 id="ids-point-delete-title">Hapus riwayat poin?</h3>
+          <p id="ids-point-delete-description">Riwayat <strong>{deleteTarget.member?.nickname || deleteTarget.reason}</strong> sebesar <strong>{deleteTarget.points_delta > 0 ? "+" : ""}{numberFormat.format(deleteTarget.points_delta)} pts</strong> akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.</p>
+          <div className="ids-point-delete-actions">
+            <button type="button" className="ids-point-delete-cancel" disabled={deleting} onClick={() => setDeleteTarget(null)}>Tidak</button>
+            <button type="button" className="ids-point-delete-confirm" disabled={deleting} onClick={deleteTransaction}>{deleting ? "Menghapus..." : "Ya, hapus"}</button>
+          </div>
+        </section>
+      </div> : null}
       <div className="ids-point-rules">
         <div className="ids-section-heading"><div><p className="ids-eyebrow">POINT SYSTEM</p><h2>Aturan Perolehan Poin</h2></div></div>
         <div className="ids-point-rule-grid">
