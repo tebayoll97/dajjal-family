@@ -69,6 +69,5 @@ export default function IdsAdminPanel({ accessToken = "", language = "id", onRos
       </div> : null}
       <p className="ids-admin-help">{en?"Member management is available from the pencil icon on each roster card.":"Pengelolaan anggota tersedia melalui ikon pensil pada setiap card roster."}</p>
     </Card> : null}
-rd>
   </section>;
 }
