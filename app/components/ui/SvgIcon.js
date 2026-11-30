@@ -48,6 +48,10 @@ const iconPaths = {
   venus: <><circle cx="12" cy="8" r="5"/><path d="M12 13v8m-4-4h8"/></>,
   "hq-building": <><path d="M4 21V7l8-4 8 4v14"/><path d="M2 21h20M8 10h1m6 0h1M8 14h1m6 0h1M10 21v-4h4v4"/></>,
   pencil: <><path d="m15 5 4 4M4 20l4-.8L20 7a2.1 2.1 0 0 0-3-3L5 16l-1 4Z"/></>,
+  trophy: <><path d="M8 21h8m-4-4v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4v2a4 4 0 0 0 4 4m9-6h3v2a4 4 0 0 1-4 4"/></>,
+  medal: <><circle cx="12" cy="14" r="6"/><path d="m8 3 4 5 4-5M9 19l-1 3 4-2 4 2-1-3"/></>,
+  "hand-coins": <><path d="M11 11V7a2 2 0 0 1 4 0v4"/><path d="M5 12h11a3 3 0 0 1 3 3v1a4 4 0 0 1-4 4H9a5 5 0 0 1-4-2l-2-3a2 2 0 0 1 2-3Z"/><circle cx="18" cy="5" r="2"/></>,
+  "refresh-cw": <><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.5-3"/></>,
 };
 export default function SvgIcon({ name, size = "var(--df-icon-size-md)", strokeWidth = "var(--df-icon-stroke)", className = "", label }) {
   const paths = iconPaths[name];
