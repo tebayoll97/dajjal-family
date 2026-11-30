@@ -30,13 +30,14 @@ const rankDefinitions = [
 
 
 const eventDefinitions = [
-  { key: "frankenstein_r1", id: "Frankenstein Round 1", en: "Frankenstein Round 1", recurrence: "none" },
-  { key: "frankenstein_r2", id: "Frankenstein Round 2", en: "Frankenstein Round 2", recurrence: "none" },
+  { key: "frankenstein_r1", id: "Frankenstein Round 1", en: "Frankenstein Round 1", recurrence: "every3days" },
+  { key: "frankenstein_r2", id: "Frankenstein Round 2", en: "Frankenstein Round 2", recurrence: "every3days" },
   { key: "zombie_siege_r1", id: "Zombie Siege Round 1", en: "Zombie Siege Round 1", recurrence: "biweekly" },
   { key: "zombie_siege_r2", id: "Zombie Siege Round 2", en: "Zombie Siege Round 2", recurrence: "biweekly" },
   { key: "bgb", id: "BGB · Black Gold Battlefield", en: "BGB · Black Gold Battlefield", recurrence: "none" },
   { key: "capital_war", id: "War Kapital", en: "Capital War", recurrence: "none" },
   { key: "svs", id: "SvS", en: "SvS", recurrence: "none" },
+  { key: "mutant_beast", id: "Mutant Beast", en: "Mutant Beast", recurrence: "biweekly" },
 ];
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -119,11 +120,10 @@ function occurrenceColumns(occurrence, days, language) {
 function newEventDraft(definition, schedule, weekInfo, language) {
   if (schedule && schedule.starts_at) {
     const start = zonedParts(schedule.starts_at, language);
-    const end = zonedParts(schedule.ends_at || schedule.starts_at, language);
-    return { startDate: start.date, endDate: end.date, time: start.time, recurrence: schedule.recurrence || definition.recurrence };
+    return { startDate: start.date, time: start.time, recurrence: schedule.recurrence || definition.recurrence };
   }
   const defaultDate = weekInfo.days.find((day) => day.today)?.date || weekInfo.days[0].date;
-  return { startDate: defaultDate, endDate: defaultDate, time: "00:00", recurrence: definition.recurrence };
+  return { startDate: defaultDate, time: "00:00", recurrence: definition.recurrence };
 }
 
 const copy = {
@@ -156,8 +156,8 @@ const copy = {
     noSchedule: "Belum dijadwalkan", scheduledElsewhere: "Jadwal tidak berada pada minggu ini",
     calendarHint: "Seluruh tanggal dan jam mengikuti Time Server.",
     timeSuffix: "Waktu Server", editEvent: "Atur event", eventEditorTitle: "Atur jadwal event",
-    startDate: "Tanggal mulai", endDate: "Tanggal selesai", eventTime: "Jam event",
-    recurrence: "Pengulangan", once: "Satu kali", weekly: "Setiap minggu", biweekly: "Setiap 2 minggu",
+    startDate: "Tanggal mulai", eventTime: "Jam event",
+    recurrence: "Pengulangan", once: "Satu kali", weekly: "Setiap minggu", biweekly: "Setiap 2 minggu", every3days: "Setiap 3 hari",
     save: "Simpan jadwal", saving: "Menyimpan...", removeSchedule: "Hapus jadwal",
     eventSaved: "Jadwal event berhasil disimpan.", eventDeleted: "Jadwal event berhasil dihapus.",
     eventSaveError: "Jadwal tidak dapat disimpan.", eventDeleteError: "Jadwal tidak dapat dihapus.",
@@ -196,8 +196,8 @@ const copy = {
     noSchedule: "Not scheduled", scheduledElsewhere: "Schedule is outside this week",
     calendarHint: "All dates and times follow Server Time.",
     timeSuffix: "Server Time", editEvent: "Edit event", eventEditorTitle: "Edit event schedule",
-    startDate: "Start date", endDate: "End date", eventTime: "Event time",
-    recurrence: "Repeat", once: "Once", weekly: "Weekly", biweekly: "Every 2 weeks",
+    startDate: "Start date", eventTime: "Event time",
+    recurrence: "Repeat", once: "Once", weekly: "Weekly", biweekly: "Every 2 weeks", every3days: "Every 3 days",
     save: "Save schedule", saving: "Saving...", removeSchedule: "Remove schedule",
     eventSaved: "Event schedule saved.", eventDeleted: "Event schedule removed.",
     eventSaveError: "Unable to save the schedule.", eventDeleteError: "Unable to remove the schedule.",
@@ -554,7 +554,7 @@ export default function IdsClient() {
   async function saveEvent(event) {
     event?.preventDefault?.();
     if (!eventModal || !eventDraft) return;
-    if (!eventDraft.startDate || !eventDraft.endDate || !eventDraft.time || eventDraft.endDate < eventDraft.startDate) {
+    if (!eventDraft.startDate || !eventDraft.time) {
       setEventEditorError(t.invalidSchedule);
       return;
     }
@@ -567,7 +567,6 @@ export default function IdsClient() {
         body: JSON.stringify({
           event_type: eventModal.key,
           start_date: eventDraft.startDate,
-          end_date: eventDraft.endDate,
           time: eventDraft.time,
           timezone: "server",
           recurrence: eventDraft.recurrence,
@@ -785,13 +784,11 @@ export default function IdsClient() {
                               <article className={"ids-event-card ids-event-card--" + definition.key}
                                 style={{ gridColumn: (columns.start + 1) + " / " + (columns.end + 2) }}>
                                 <div className="ids-event-card__copy">
+                                  {isAdmin && eventStorageReady ? <div className="ids-event-card__admin"><IconButton icon={<SvgIcon name="edit-3" size="xs" />} label={t.editEvent + ": " + title} title={t.editEvent} size="sm" onClick={() => openEventEditor(definition, row)} /></div> : null}
                                   <strong className="ids-event-card__title">{title}</strong>
                                   <span className="ids-event-card__time">{formatEventTime(occurrence.starts_at, language)} {t.timeSuffix}</span>
                                 </div>
-                                {isAdmin && eventStorageReady ? (
-                                  <IconButton icon={<SvgIcon name="edit-3" size="sm" />} label={t.editEvent + ": " + title}
-                                    title={t.editEvent} size="sm" onClick={() => openEventEditor(definition, row)} />
-                                ) : null}
+
                               </article>
                             ) : (
                               <div className="ids-event-unscheduled" style={{ gridColumn: "1 / -1" }}>
@@ -884,8 +881,6 @@ export default function IdsClient() {
           <form id="ids-event-editor-form" className="ids-event-editor" onSubmit={saveEvent}>
             <TextField label={t.startDate} type="date" value={eventDraft.startDate}
               onChange={(event) => setEventDraft((value) => ({ ...value, startDate: event.target.value, endDate: value.endDate < event.target.value ? event.target.value : value.endDate }))} required />
-            <TextField label={t.endDate} type="date" min={eventDraft.startDate} value={eventDraft.endDate}
-              onChange={(event) => setEventDraft((value) => ({ ...value, endDate: event.target.value }))} required />
             <TextField label={t.eventTime + " · " + t.timeSuffix} type="time" value={eventDraft.time}
               onChange={(event) => setEventDraft((value) => ({ ...value, time: event.target.value }))} required />
             <TextField as="select" label={t.recurrence} value={eventDraft.recurrence}
@@ -893,6 +888,7 @@ export default function IdsClient() {
               <option value="none">{t.once}</option>
               <option value="weekly">{t.weekly}</option>
               <option value="biweekly">{t.biweekly}</option>
+              <option value="every3days">{t.every3days}</option>
             </TextField>
             {eventEditorError ? <p className="ids-form-alert" role="alert">{eventEditorError}</p> : null}
           </form>
