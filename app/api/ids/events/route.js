@@ -30,7 +30,7 @@ function validDate(value) {
 function localDateTimeToIso(dateValue, timeValue, timezone) {
   const [year, month, day] = dateValue.split("-").map(Number);
   const [hour, minute] = timeValue.split(":").map(Number);
-  const offsetHours = timezone === "server" ? -2 : 7;
+  const offsetHours = -2;
   return new Date(Date.UTC(year, month - 1, day, hour, minute) - offsetHours * 60 * 60 * 1000).toISOString();
 }
 
@@ -148,7 +148,7 @@ export async function POST(request) {
     if (!EVENT_TYPES.includes(eventType)) return error("Unsupported event type.");
     if (!validDate(startDate) || !validDate(endDate) || endDate < startDate) return error("Invalid event date range.");
     if (typeof time !== "string" || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return error("Invalid event time.");
-    if (!["wib", "server"].includes(timezone)) return error("Invalid event time zone.");
+    if (timezone !== "server") return error("All event schedules must use Server Time.");
     if (!RECURRENCES.includes(recurrence)) return error("Invalid recurrence setting.");
 
     const startsAt = localDateTimeToIso(startDate, time, timezone);
