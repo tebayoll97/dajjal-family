@@ -300,3 +300,24 @@
   .ids-member-name.is-long .ids-member-name-text{font-size:.5rem}
   .ids-admin-card--attendance-tools{grid-column:1}
 }
+
+/* IDS cumulative ranking */
+.ids-leaderboard-card,.ids-point-history-card{padding:var(--df-space-3);min-width:0}
+.ids-leaderboard-heading{display:flex;justify-content:space-between;padding:0 var(--df-space-2) var(--df-space-2);color:var(--df-text-muted);font-size:.68rem;font-weight:800;letter-spacing:.09em}
+.ids-leaderboard-podium{display:grid;gap:.5rem;margin-bottom:.5rem}
+.ids-leaderboard-row{display:grid;grid-template-columns:2rem 2.4rem minmax(0,1fr) auto;align-items:center;gap:.65rem;min-width:0;padding:.65rem;border:1px solid var(--df-border);border-radius:var(--df-radius-lg);background:var(--df-surface)}
+.ids-leaderboard-row.top-1{border:1.5px solid #d6a94b;background:linear-gradient(100deg,rgba(214,169,75,.15),var(--df-surface))}
+.ids-leaderboard-row.top-2{border:1.5px solid #aebbc8;background:linear-gradient(100deg,rgba(174,187,200,.14),var(--df-surface))}
+.ids-leaderboard-row.top-3{border:1.5px solid #bd805b;background:linear-gradient(100deg,rgba(189,128,91,.14),var(--df-surface))}
+.ids-leaderboard-position{display:grid;place-items:center;color:var(--df-text-muted);font-weight:900;font-size:.82rem}
+.ids-leaderboard-row.top-1 .ids-leaderboard-position{color:#d6a94b}.ids-leaderboard-row.top-2 .ids-leaderboard-position{color:#aebbc8}.ids-leaderboard-row.top-3 .ids-leaderboard-position{color:#bd805b}
+.ids-leaderboard-avatar{display:grid;place-items:center;width:2.35rem;height:2.35rem;overflow:hidden;border-radius:50%;background:var(--df-surface-raised);color:var(--df-text-muted)}
+.ids-leaderboard-avatar img{width:100%;height:100%;object-fit:cover}
+.ids-leaderboard-name{display:grid;gap:.15rem;min-width:0;overflow-wrap:anywhere;font-size:.88rem;font-weight:750}.ids-leaderboard-name small,.ids-leaderboard-points small{color:var(--df-text-muted);font-size:.65rem;font-weight:650}
+.ids-leaderboard-points{white-space:nowrap;font-size:.88rem;font-variant-numeric:tabular-nums}
+.ids-leaderboard-scroll{display:grid;gap:.4rem;max-height:32rem;overflow-y:auto;overscroll-behavior:contain;padding-right:.15rem;scrollbar-width:thin}
+.ids-leaderboard-footer{display:flex;align-items:center;justify-content:space-between;margin-top:.65rem;color:var(--df-text-muted);font-size:.75rem}
+.ids-history-heading{margin-top:var(--df-space-4)}
+.ids-point-source-tabs,.ids-point-period-tabs{display:flex;gap:.35rem;overflow-x:auto;scrollbar-width:none}.ids-point-source-tabs button,.ids-point-period-tabs button{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:2.45rem;padding:.45rem .75rem;border:1px solid var(--df-border);border-radius:var(--df-radius-md);background:var(--df-surface);color:var(--df-text-muted);font:inherit;font-size:.8rem;font-weight:700;white-space:nowrap}.ids-point-source-tabs button.is-active,.ids-point-period-tabs button.is-active{border-color:var(--df-accent);background:var(--df-surface-raised);color:var(--df-text)}
+.ids-point-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(8rem,.8fr);gap:.65rem;align-items:center;margin:var(--df-space-3) 0}.ids-point-history-list{display:grid;gap:.35rem;max-height:26rem;overflow-y:auto}.ids-point-history-row{display:flex;justify-content:space-between;align-items:center;gap:.75rem;padding:.7rem .2rem;border-bottom:1px solid var(--df-border)}.ids-point-history-row>div{display:grid;gap:.2rem;min-width:0}.ids-point-history-row strong{font-size:.82rem;overflow-wrap:anywhere}.ids-point-history-row span{color:var(--df-text-muted);font-size:.7rem}.ids-point-history-row>b{white-space:nowrap;font-size:.82rem;color:var(--df-success)}.ids-point-history-row>b.is-negative{color:var(--df-danger)}.ids-point-rules-note{color:var(--df-text-muted);font-size:.75rem;line-height:1.5}
+@media(max-width:420px){.ids-leaderboard-row{grid-template-columns:1.5rem 2.1rem minmax(0,1fr) auto;gap:.45rem;padding:.55rem}.ids-leaderboard-avatar{width:2.05rem;height:2.05rem}.ids-point-filters{grid-template-columns:1fr}.ids-point-period-tabs button{flex:1}}
