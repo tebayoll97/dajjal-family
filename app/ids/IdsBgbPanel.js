@@ -20,8 +20,8 @@ function formatServerTime(value, language) {
   return new Intl.DateTimeFormat(language === "en" ? "en-GB" : "id-ID", { timeZone: ZONE, dateStyle: "medium", timeStyle: "short" }).format(new Date(value)) + (language === "en" ? " Server Time" : " Waktu Server");
 }
 const labels = {
-  id: { title:"Riwayat Pertandingan BGB", register:"Daftarkan Pemain", date:"Tanggal & waktu (Time Server)", team:"Tim", opponent:"Aliansi lawan", opponentPlaceholder:"Nama aliansi lawan", submit:"DAFTARKAN", participating:"Ikut", absent:"Tidak", empty:"Belum ada pertandingan yang terdaftar.", edit:"Edit Partisipasi", result:"Edit Hasil", win:"Menang", loss:"Kalah", save:"Simpan perubahan", cancel:"Batal", teamA:"TIM A", teamB:"TIM B", own:"IDS", vs:"VS", completed:"Selesai", scheduled:"Terdaftar", noStatus:"Belum ditentukan", adminOnly:"Daftar peserta hanya dapat diubah admin." },
-  en: { title:"BGB Match History", register:"Register Players", date:"Date & time (Server Time)", team:"Team", opponent:"Opponent alliance", opponentPlaceholder:"Opponent alliance name", submit:"REGISTER", participating:"Participating", absent:"Not participating", empty:"No BGB matches registered yet.", edit:"Edit Participation", result:"Edit Result", win:"Win", loss:"Loss", save:"Save changes", cancel:"Cancel", teamA:"TEAM A", teamB:"TEAM B", own:"IDS", vs:"VS", completed:"Completed", scheduled:"Registered", noStatus:"Not set", adminOnly:"Only admins can edit participants." },
+  id: { title:"Riwayat Pertandingan BGB", register:"Daftarkan Pemain", date:"Tanggal & waktu (Time Server)", team:"Tim", opponent:"Aliansi lawan", opponentPlaceholder:"Nama aliansi lawan", submit:"DAFTARKAN", participating:"Ikut", absent:"Tidak", empty:"Belum ada riwayat pertandingan.", edit:"Edit Partisipasi", result:"Edit Hasil", win:"Menang", loss:"Kalah", save:"Simpan perubahan", cancel:"Batal", teamA:"TIM A", teamB:"TIM B", own:"IDS", vs:"VS", completed:"Selesai", scheduled:"Terdaftar", noStatus:"Belum ditentukan", adminOnly:"Daftar peserta hanya dapat diubah admin." },
+  en: { title:"BGB Match History", register:"Register Players", date:"Date & time (Server Time)", team:"Team", opponent:"Opponent alliance", opponentPlaceholder:"Opponent alliance name", submit:"REGISTER", participating:"Participating", absent:"Not participating", empty:"No match history yet.", edit:"Edit Participation", result:"Edit Result", win:"Win", loss:"Loss", save:"Save changes", cancel:"Cancel", teamA:"TEAM A", teamB:"TEAM B", own:"IDS", vs:"VS", completed:"Completed", scheduled:"Registered", noStatus:"Not set", adminOnly:"Only admins can edit participants." },
 };
 
 export default function IdsBgbPanel({ accessToken = "", language = "id" }) {
@@ -71,10 +71,13 @@ export default function IdsBgbPanel({ accessToken = "", language = "id" }) {
     setEditing(match);
     setEditStatuses(Object.fromEntries(match.participants.map((p)=>[p.member_id,p.participation_status || ""])));
   }
-  const teamMatches = (key) => data.matches.filter((match)=>match.team_key===key);
+  const teamMatches = (key) => {
+    const matches = data.matches.filter((match)=>match.team_key===key);
+    const currentMatch = matches.find((match)=>match.status!=="completed");
+    return currentMatch ? [currentMatch] : matches.filter((match)=>match.status==="completed");
+  };
 
   return <section className="ids-bgb-management">
-    <div className="ids-section-heading"><div><h2>{t.title}</h2></div></div>
     {error ? <p className="ids-form-alert" role="alert">{error}</p> : null}
     {notice ? <p className="ids-form-success" role="status">{notice}</p> : null}
     {data.isAdmin ? <div className="ids-bgb-admin-actions"><Button onClick={()=>{setShowForm((v)=>!v);setStatuses({});setMatchAt(serverInputValue());}}><SvgIcon name="plus" size="sm"/>{t.register}</Button></div> : null}
@@ -98,7 +101,7 @@ export default function IdsBgbPanel({ accessToken = "", language = "id" }) {
     </Card> : null}
     {loading ? <div className="ids-feedback-loading">Loading...</div> : <>
       <div className="ids-bgb-team-tabs" role="tablist" aria-label={en ? "BGB team history" : "Riwayat tim BGB"}>
-        {["A","B"].map((key)=><button key={key} type="button" role="tab" aria-selected={activeHistoryTeam===key} className={activeHistoryTeam===key?"is-active":""} onClick={()=>setActiveHistoryTeam(key)}>{activeHistoryTeam==="A"?t.teamA:t.teamB}<span>{teamMatches(activeHistoryTeam).length}</span></button>)}
+        {["A","B"].map((key)=><button key={key} type="button" role="tab" aria-selected={activeHistoryTeam===key} className={activeHistoryTeam===key?"is-active":""} onClick={()=>setActiveHistoryTeam(key)}>{key==="A"?t.teamA:t.teamB}<span>{teamMatches(key).length}</span></button>)}
       </div>
       <Card className="ids-bgb-team-history" key={activeHistoryTeam}>
       {teamMatches(activeHistoryTeam).length ? teamMatches(activeHistoryTeam).map((match)=><article className="ids-bgb-match" key={match.id}>
