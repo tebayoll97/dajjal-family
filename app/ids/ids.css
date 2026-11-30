@@ -321,3 +321,13 @@
 .ids-point-source-tabs,.ids-point-period-tabs{display:flex;gap:.35rem;overflow-x:auto;scrollbar-width:none}.ids-point-source-tabs button,.ids-point-period-tabs button{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:2.45rem;padding:.45rem .75rem;border:1px solid var(--df-border);border-radius:var(--df-radius-md);background:var(--df-surface);color:var(--df-text-muted);font:inherit;font-size:.8rem;font-weight:700;white-space:nowrap}.ids-point-source-tabs button.is-active,.ids-point-period-tabs button.is-active{border-color:var(--df-accent);background:var(--df-surface-raised);color:var(--df-text)}
 .ids-point-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(8rem,.8fr);gap:.65rem;align-items:center;margin:var(--df-space-3) 0}.ids-point-history-list{display:grid;gap:.35rem;max-height:26rem;overflow-y:auto}.ids-point-history-row{display:flex;justify-content:space-between;align-items:center;gap:.75rem;padding:.7rem .2rem;border-bottom:1px solid var(--df-border)}.ids-point-history-row>div{display:grid;gap:.2rem;min-width:0}.ids-point-history-row strong{font-size:.82rem;overflow-wrap:anywhere}.ids-point-history-row span{color:var(--df-text-muted);font-size:.7rem}.ids-point-history-row>b{white-space:nowrap;font-size:.82rem;color:var(--df-success)}.ids-point-history-row>b.is-negative{color:var(--df-danger)}.ids-point-rules-note{color:var(--df-text-muted);font-size:.75rem;line-height:1.5}
 @media(max-width:420px){.ids-leaderboard-row{grid-template-columns:1.5rem 2.1rem minmax(0,1fr) auto;gap:.45rem;padding:.55rem}.ids-leaderboard-avatar{width:2.05rem;height:2.05rem}.ids-point-filters{grid-template-columns:1fr}.ids-point-period-tabs button{flex:1}}
+
+.ids-point-rules{display:grid;gap:var(--df-space-3);margin-top:var(--df-space-5)}
+.ids-point-rule-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem}
+.ids-point-rule-grid article{min-width:0;padding:.85rem;border:1px solid var(--df-border);border-radius:var(--df-radius-lg);background:var(--df-surface)}
+.ids-point-rule-grid header{display:flex;align-items:center;gap:.5rem;color:var(--df-text);font-size:.82rem}
+.ids-point-rule-grid header svg{color:var(--df-accent)}
+.ids-point-rule-grid p{color:var(--df-text);font-size:.75rem;line-height:1.55}
+.ids-point-rule-grid small{display:block;color:var(--df-text-muted);font-size:.7rem;line-height:1.5}
+.ids-point-history-row em{color:var(--df-text-muted);font-size:.68rem;font-style:normal}
+@media(max-width:620px){.ids-point-rule-grid{grid-template-columns:1fr}}
