@@ -364,3 +364,10 @@
 .ids-bgb-match-person b.is-present{color:var(--df-success,var(--df-accent))}
 .ids-bgb-match-person b.is-absent{color:var(--df-danger,#d65a5a)}
 @media(max-width:560px){.ids-bgb-participant{align-items:flex-start;flex-direction:column}.ids-bgb-match-participants{grid-template-columns:1fr}.ids-bgb-match header{flex-direction:column}.ids-bgb-vs-row{grid-template-columns:auto auto minmax(0,1fr)}}
+
+
+/* BGB team history tabs */
+.ids-bgb-team-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem;padding:.3rem;border:1px solid var(--df-border);border-radius:var(--df-radius-lg);background:var(--df-surface)}
+.ids-bgb-team-tabs button{display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:2.65rem;padding:.5rem .75rem;border:1px solid transparent;border-radius:var(--df-radius-md);background:transparent;color:var(--df-text-muted);font:inherit;font-size:.82rem;font-weight:800;cursor:pointer}
+.ids-bgb-team-tabs button.is-active{border-color:var(--df-accent);background:var(--df-surface-raised);color:var(--df-text)}
+.ids-bgb-team-tabs button span{display:inline-grid;place-items:center;min-width:1.35rem;height:1.35rem;padding:0 .3rem;border-radius:99px;background:var(--df-border);font-size:.68rem}
