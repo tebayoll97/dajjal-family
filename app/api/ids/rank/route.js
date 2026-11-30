@@ -33,11 +33,12 @@ export async function GET(request) {
     const source = url.searchParams.get("source");
     const period = url.searchParams.get("period") || "all";
     const value = url.searchParams.get("value");
-    const [{ data: members, error: memberError }, { data: transactions, error: transactionError }] = await Promise.all([
+    const [{ data: members, error: memberError }, { data: transactions, error: transactionError }, { data: bgbMatches, error: matchError }] = await Promise.all([
       supabaseAdmin.from("df_alliance_members").select("id,nickname,avatar_url,alliance_rank,status").eq("alliance_id", alliance.id),
       supabaseAdmin.from("df_member_point_transactions").select("id,member_id,points_delta,reason,source_key,event_date,week_start,week_end,source_rank,source_score,source_ref,created_at,member:df_alliance_members(nickname),bgb_match:df_bgb_matches(match_at,team_key,opponent_name)").eq("alliance_id", alliance.id).order("created_at", { ascending: false }).limit(3000),
+      supabaseAdmin.from("df_bgb_matches").select("id,match_at,team_key,opponent_name,result,status").eq("alliance_id", alliance.id).order("match_at", { ascending: false }).limit(300),
     ]);
-    if (memberError || transactionError) return fail("Unable to load IDS ranking.", 500);
+    if (memberError || transactionError || matchError) return fail("Unable to load IDS ranking.", 500);
     const allTransactions = transactions || [];
     const totals = new Map();
     for (const item of allTransactions) totals.set(item.member_id, (totals.get(item.member_id) || 0) + Number(item.points_delta || 0));
@@ -49,7 +50,7 @@ export async function GET(request) {
     if (period === "date" && value) history = history.filter((item) => item.event_date === value);
     if (period === "month" && value) history = history.filter((item) => (item.event_date || "").startsWith(value));
     if (period === "year" && value) history = history.filter((item) => (item.event_date || "").startsWith(value));
-    return json({ ranking, history: history.slice(0, 500), sources: SOURCES });
+    return json({ ranking, history: history.slice(0, 500), bgbMatches: bgbMatches || [], sources: SOURCES });
   } catch (error) {
     console.error("IDS ranking GET failed:", error);
     return fail("Unable to load IDS ranking.", 500);
