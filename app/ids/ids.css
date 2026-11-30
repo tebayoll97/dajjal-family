@@ -401,3 +401,19 @@
 .ids-bgb-register-mark{display:grid;place-items:center;width:2.8rem;height:2.8rem;flex:0 0 2.8rem;border:1px solid var(--df-border);border-radius:var(--df-radius-lg);background:var(--df-primary-soft);color:var(--df-primary)}
 .ids-bgb-register-heading h2{margin:0;color:var(--df-text);font-size:1.12rem;font-weight:850;line-height:1.2}
 .ids-bgb-register-heading p{margin:.25rem 0 0;color:var(--df-text-muted);font-size:.75rem;line-height:1.4}
+
+
+/* BGB team and match-history navigation, result confirmation dialog */
+.ids-bgb-panel-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem;padding:.3rem;border:1px solid var(--df-border);border-radius:var(--df-radius-lg);background:var(--df-surface)}
+.ids-bgb-panel-tabs button{min-height:2.7rem;padding:.5rem .75rem;border:1px solid transparent;border-radius:var(--df-radius-md);background:transparent;color:var(--df-text-muted);font:inherit;font-size:.82rem;font-weight:800;cursor:pointer}
+.ids-bgb-panel-tabs button.is-active{border-color:var(--df-accent);background:var(--df-surface-raised);color:var(--df-text)}
+.ids-bgb-history-list{display:grid;gap:var(--df-space-3);min-width:0}
+.ids-bgb-result-dialog{display:grid;gap:var(--df-space-3);width:min(92vw,30rem);max-height:min(88dvh,42rem);overflow:auto;padding:1.1rem;border:1px solid var(--df-border);border-radius:var(--df-radius-xl);background:var(--df-surface);color:var(--df-text);box-shadow:var(--df-shadow-xl,0 24px 80px #0008)}
+.ids-bgb-dialog-backdrop{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:1rem;background:rgba(8,5,9,.76);backdrop-filter:blur(4px)}
+.ids-bgb-dialog-question{margin:0;color:var(--df-text-secondary);font-size:.88rem;font-weight:700}
+.ids-bgb-result-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
+.ids-bgb-confirm-box{display:grid;gap:.55rem;padding:.85rem;border:1px solid var(--df-border-strong);border-radius:var(--df-radius-lg);background:var(--df-surface-raised)}
+.ids-bgb-confirm-box>strong{font-size:.9rem}
+.ids-bgb-confirm-box p{margin:0;color:var(--df-text-secondary);font-size:.82rem;line-height:1.5}
+.ids-bgb-confirm-box .ids-bgb-form-actions{padding-top:.5rem}
+@media(max-width:560px){.ids-bgb-result-dialog{width:min(96vw,30rem);padding:.9rem}.ids-bgb-panel-tabs button{min-height:2.55rem}}
