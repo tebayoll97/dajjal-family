@@ -281,14 +281,24 @@ export async function POST(request) {
       const memberId = typeof body.member_id === "string" ? body.member_id : "";
       const positionKey = body.position_key;
       const assignmentType = body.assignment_type;
-      if (!memberId || !["war","recruiter","muse","butler"].includes(positionKey) || !["lead","assistant"].includes(assignmentType)) return fail("Invalid position assignment.");
+      if (!memberId) return fail("Member is required.");
       const { data: member } = await supabaseAdmin.from("df_alliance_members").select("id,alliance_rank").eq("id", memberId).eq("alliance_id", alliance.id).eq("status","active").maybeSingle();
       if (!member) return fail("Active member not found.", 404);
       if (member.alliance_rank !== "R4") return fail("Only R4 members can hold special positions.", 403);
-      const { error } = await supabaseAdmin.from("df_alliance_position_assignments").upsert({
+      if (positionKey === null || positionKey === "") {
+        const { error } = await supabaseAdmin.from("df_alliance_position_assignments").delete().eq("alliance_id", alliance.id).eq("member_id", memberId);
+        if (error) return fail("Unable to clear position assignment.", 500);
+        return json({ success: true, cleared: true });
+      }
+      if (!["war","recruiter","muse","butler"].includes(positionKey) || !["lead","assistant"].includes(assignmentType)) return fail("Invalid position assignment.");
+      await supabaseAdmin.from("df_alliance_position_assignments").delete().eq("alliance_id", alliance.id).eq("member_id", memberId);
+      const { error } = await supabaseAdmin.from("df_alliance_position_assignments").insert({
         alliance_id: alliance.id, member_id: memberId, position_key: positionKey, assignment_type: assignmentType, updated_at: new Date().toISOString(),
-      }, { onConflict: "alliance_id,position_key,assignment_type" });
-      if (error) return fail("Unable to assign position.", 500);
+      });
+      if (error) {
+        if (error.code === "23505") return fail("This position is already assigned to another member.", 409);
+        return fail("Unable to assign position.", 500);
+      }
       return json({ success: true });
     }
 
