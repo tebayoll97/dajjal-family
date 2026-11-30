@@ -248,6 +248,55 @@
   .ids-roster-edit-dialog{width:min(94vw,30rem)}
 }
 @media(max-width:380px){
-  .ids-member-grid{grid-template-columns:minmax(0,1fr)}
+  .ids-member-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ids-member-identity{gap:.4rem;padding:.45rem 1.85rem .45rem .45rem;min-height:4rem}
+  .ids-member-avatar{flex-basis:1.8rem;width:1.8rem;height:1.8rem}
+  .ids-member-name-text{font-size:.6rem}
+  .ids-member-name.is-medium .ids-member-name-text{font-size:.56rem}
+  .ids-member-name.is-long .ids-member-name-text{font-size:.52rem}
   .ids-admin-inline-fields{grid-template-columns:minmax(0,1fr)}
+}
+
+/* Final compact two-column roster and unified player editor. */
+.ids-member-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:var(--df-space-2)}
+.ids-member-identity{display:flex;position:relative;align-items:center;gap:.55rem;min-height:4.35rem;padding:.55rem 2rem .55rem .6rem;min-width:0}
+.ids-member-avatar{display:grid;flex:0 0 2.35rem;width:2.35rem;height:2.35rem;place-items:center;overflow:hidden;border-radius:50%}
+.ids-member-avatar img{display:block;width:100%;height:100%;object-fit:cover}
+.ids-member-details{display:flex;flex:1 1 auto;flex-direction:column;justify-content:center;gap:.35rem;min-width:0}
+.ids-member-name{display:flex;align-items:center;gap:.25rem;min-width:0;max-width:100%;white-space:normal}
+.ids-member-name-text{display:block;min-width:0;overflow-wrap:anywhere;line-height:1.15}
+.ids-member-hq{display:flex;align-items:center;gap:.25rem}
+.ids-rank-heading{display:flex;align-items:center;gap:var(--df-space-2);min-width:0}
+.ids-rank-count{margin-left:auto;color:var(--df-text-muted);font-size:var(--df-text-sm);font-weight:var(--df-weight-semibold);white-space:nowrap}
+.ids-roster-avatar-field{display:grid;gap:.45rem;min-width:0}
+.ids-roster-avatar-field>label{font-size:var(--df-text-sm);font-weight:var(--df-weight-semibold);color:var(--df-text)}
+.ids-roster-avatar-field input[type=file]{width:100%;min-width:0;color:var(--df-text-secondary);font-size:var(--df-text-xs)}
+.ids-roster-avatar-preview{display:flex;align-items:center;gap:.75rem;min-width:0;padding:.6rem;border:1px dashed var(--df-border-strong);border-radius:var(--df-radius-md);background:var(--df-surface-raised);color:var(--df-text-muted);font-size:var(--df-text-xs)}
+.ids-roster-avatar-preview img{width:3rem;height:3rem;flex:0 0 3rem;object-fit:cover;border-radius:50%;border:1px solid var(--df-border)}
+.ids-roster-avatar-preview span{min-width:0;overflow-wrap:anywhere}
+.ids-roster-edit-points{display:grid;gap:var(--df-space-2);padding:var(--df-space-3);border:1px solid var(--df-border);border-radius:var(--df-radius-md);background:var(--df-surface-raised)}
+.ids-roster-edit-points h3{margin:0;font-size:var(--df-text-sm);color:var(--df-text)}
+.ids-roster-edit-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem}
+.ids-roster-edit-actions__spacer{flex:1 1 auto}
+.ids-admin-card--attendance-tools{grid-column:1/-1}
+.ids-admin-help{margin:0;color:var(--df-text-muted);font-size:var(--df-text-xs);line-height:1.5}
+@media(max-width:760px){
+  .ids-member-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+  .ids-member-identity{min-height:4rem;gap:.45rem;padding:.45rem 1.85rem .45rem .5rem}
+  .ids-member-avatar{flex-basis:2rem;width:2rem;height:2rem}
+  .ids-member-name-text{font-size:.64rem}
+  .ids-member-name.is-medium .ids-member-name-text{font-size:.59rem}
+  .ids-member-name.is-long .ids-member-name-text{font-size:.54rem}
+  .ids-roster-edit-button{top:.3rem;right:.3rem;width:1.35rem;height:1.35rem}
+  .ids-roster-edit-dialog{width:min(94vw,30rem)}
+  .ids-admin-card--attendance-tools{grid-column:1}
+}
+@media(max-width:380px){
+  .ids-member-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ids-member-identity{min-height:3.8rem;gap:.35rem;padding:.4rem 1.7rem .4rem .4rem}
+  .ids-member-avatar{flex-basis:1.7rem;width:1.7rem;height:1.7rem}
+  .ids-member-name-text{font-size:.58rem}
+  .ids-member-name.is-medium .ids-member-name-text{font-size:.54rem}
+  .ids-member-name.is-long .ids-member-name-text{font-size:.5rem}
+  .ids-admin-card--attendance-tools{grid-column:1}
 }
