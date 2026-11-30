@@ -233,3 +233,13 @@
 /* Shared audio preview layout; native controls remain browser-managed. */
 .ui-audio-player{display:grid;gap:var(--df-audio-player-gap);width:100%;max-width:100%;min-width:0}
 .ui-audio-player__control{display:block;width:100%;max-width:100%;min-width:0}
+
+
+/* Three-destination bottom dock: side actions flank the centered default action. */
+.ui-bottom-navigation.is-three-item{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ui-accordion{display:grid;gap:var(--df-space-2);min-width:0}
+.ui-accordion-panel{display:grid;grid-template-rows:0fr;padding:0;transition:grid-template-rows var(--df-accordion-motion-duration) var(--df-motion-standard)}
+.ui-accordion-panel[data-open="true"]{grid-template-rows:1fr}
+.ui-accordion-panel-inner{min-height:0;overflow:hidden;padding:0 var(--df-space-4) var(--df-space-4)}
+@media(max-width:639px){.ui-accordion-panel-inner{padding-inline:var(--df-space-3)}}
+@media(prefers-reduced-motion:reduce){.ui-accordion-panel{transition:none}}

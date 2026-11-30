@@ -194,3 +194,8 @@
 .ui-audio-player__label{color:var(--df-audio-player-label);font-size:var(--df-type-mobile-small);font-weight:var(--df-weight-semibold);line-height:var(--df-type-caption-leading)}
 .ui-audio-player__empty{margin:0;color:var(--df-text-muted);font-size:var(--df-type-mobile-small);line-height:var(--df-leading-normal)}
 @media(min-width:768px){.ui-audio-player__label,.ui-audio-player__empty{font-size:var(--df-text-sm)}}
+
+
+/* Shared accordion heading and disclosure text roles. */
+.ui-accordion-trigger{font-family:var(--df-font-sans);font-size:var(--df-text-sm);line-height:var(--df-leading-normal)}
+.ui-accordion-panel{font-size:var(--df-type-body-size);line-height:var(--df-leading-relaxed)}

@@ -394,3 +394,7 @@
  --df-audio-player-label:var(--df-text-secondary);
 }
 @media(max-width:639px){:root{--df-audio-player-padding:var(--df-space-2)}}
+
+
+/* Shared smooth accordion disclosure geometry. */
+:root{--df-accordion-panel-gap:var(--df-space-3);--df-accordion-indicator-size:var(--df-icon-size-md);--df-accordion-motion-duration:var(--df-duration-normal)}

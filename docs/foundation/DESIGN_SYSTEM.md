@@ -690,3 +690,15 @@ The shared UI inventory now includes `AudioPlayer` at `app/components/ui/AudioPl
 - Audio player surface, border, radius, spacing, typography, responsive width, and focus behavior are mapped through semantic tokens and the four global foundation CSS files.
 - The same production component is previewed in Component Workbench section 14 with a local silent sample; the preview does not request remote media.
 - Browser-native codec and control presentation differences remain platform-dependent and require real-device QA.
+
+
+## IDS Alliance page and shared interaction refinements — 2026-11-30
+
+- Public alliance page routes: /id/ids and /en/ids (internal App Router route /ids). The page uses the active global theme preset and shared semantic UI primitives.
+- The three-item fixed bottom dock uses the shared BottomNavigation component: Info Event on the left, Members as the centered default action, and Feedback on the right. Existing four-side-item consumers retain their original five-column layout.
+- Shared Accordion keeps its existing API and gains an animated in-flow panel, an SVG chevron indicator, keyboard-operable trigger, aria-expanded, region relationships, and reduced-motion support. Panel content remains mounted for smooth transitions and is made inert/hidden from assistive technology while closed.
+- IDS alliance roster presents the four special positions and R5–R1 hierarchy. Only member names visible in the supplied game reference are prefilled; other rank rosters remain explicitly unpopulated rather than inventing members. Member portraits use the shared SVG user fallback.
+- The public Feedback form accepts name (1–16 characters), server (1–3 digits, 1–999), and message (1–1,000 characters). It displays 10 newest messages initially and loads subsequent messages in batches of 10.
+- Feedback records are served through server-only routes. Browser roles receive no direct table privileges. Admin-only deletion is authorized on every request with the existing verifyAdmin() guard and requires confirmation in the UI.
+- Feedback submission uses an atomic server-side RPC with a one-minute cooldown per normalized name/server pair. No raw IP address or IP-derived identifier is stored.
+- Production migration 20261130100000_create_df_ids_feedback is additive and non-destructive. Verify the migration, RLS, grants, and advisor results before treating database work as complete.

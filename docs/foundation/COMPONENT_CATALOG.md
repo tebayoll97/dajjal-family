@@ -778,3 +778,19 @@ RangeSlider is a controlled numeric range input. Props: `label`, `value`, `onCha
 - **Responsive behavior:** full-width, min-width-safe native controls; compact padding on small screens; native control hit areas and keyboard behavior remain browser-managed.
 - **Limitations:** playback codec support is determined by the browser. Consumers own source URL lifecycle, localized labels, error handling, and explicit download actions. Native control appearance may differ between browsers and operating systems.
 - **Workbench:** the production component is previewed in section 14 using a small local silent WAV data URI; no remote media request is made by the preview.
+
+
+## Accordion — animated disclosure refinement
+
+- Source: app/components/ui/Accordion.js; existing export/API retained.
+- Behavior: supports single or multiple open sections, defaultOpen, semantic button triggers, aria-expanded, controlled region IDs, and a shared SVG chevron. Panels animate through CSS grid-row interpolation; content remains mounted to support smooth close/open transitions.
+- Accessibility: closed panels use aria-hidden and inert; keyboard activation uses the native button; focus-visible and reduced-motion states are provided.
+- Tokens: --df-accordion-panel-gap, --df-accordion-indicator-size, --df-accordion-motion-duration, plus global surface, border, typography, spacing, and focus tokens.
+- Responsive: panels stay in document flow and shrink naturally on mobile; content may use its own responsive grid. No horizontal overflow is introduced by the component.
+
+## BottomNavigation — three-destination center action
+
+- Source: app/components/ui/BottomNavigation.js; existing API retained.
+- When exactly two side items and a centerAction are supplied, the component renders a three-column dock with one item on each side of the centered action.
+- Existing consumers with up to four side items retain the original five-column composition and center notch.
+- Consumers remain responsible for localized labels, active state, and page-content clearance above the fixed dock.

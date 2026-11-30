@@ -33,6 +33,11 @@ const iconPaths = {
   "eye-off": <><path d="m3 3 18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a16 16 0 0 1-3 3.8M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7a9 9 0 0 0 3-.5"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></>,
   "arrow-up": <><path d="M12 19V5m-6 6 6-6 6 6"/></>,
   "arrow-down": <><path d="M12 5v14m-6-6 6 6 6-6"/></>,
+  swords: <><path d="m14.5 5.5 4-4 2 2-4 4"/><path d="m3.5 20.5 4-4"/><path d="m5 4 15 15"/><path d="M4 3 3 7l4 1"/><path d="m20 21 1-4-4-1"/><path d="m7 17 10-10"/></>,
+  "user-plus": <><circle cx="9" cy="8" r="4"/><path d="M2.5 21a6.5 6.5 0 0 1 13 0M19 8v6m-3-3h6"/></>,
+  crown: <><path d="m3 8 4.5 4L12 5l4.5 7L21 8l-2 12H5L3 8Z"/><path d="M5 16h14"/></>,
+  camera: <><path d="M4 7h3l1.5-2h7L17 7h3a1 1 0 0 1 1 1v11H3V8a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.5"/></>,
+  "message-square": <><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-9.5A7.5 7.5 0 0 1 10.5 4H12a8 8 0 0 1 8 7.5Z"/><path d="M8 11h8m-8 4h5"/></>,
   trash: <><path d="M3 6h18M8 6V4h8v2m3 0-1 15H6L5 6"/><path d="M10 11v6m4-6v6"/></>,
 };
 export default function SvgIcon({ name, size = "var(--df-icon-size-md)", strokeWidth = "var(--df-icon-stroke)", className = "", label }) {
