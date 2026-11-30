@@ -11,15 +11,15 @@ import "./ids.css";
 import IdsAdminPanel from "./IdsAdminPanel";
 
 const positions = [
-  { key: "war", icon: "swords", id: "Dewa Perang", en: "War Chief", member: "daddyisback" },
-  { key: "recruiter", icon: "user-plus", id: "Perekrut", en: "Recruiter", member: "Kosong", memberEn: "Vacant" },
-  { key: "muse", icon: "crown", id: "Dewi", en: "Muse", member: "-MF-" },
-  { key: "butler", icon: "camera", id: "Butler", en: "Butler", member: "LostMan" },
+  { key: "war", icon: "swords", id: "Dewa Perang", en: "War Chief", member: "daddyisback", assistant: "" },
+  { key: "recruiter", icon: "user-plus", id: "Perekrut", en: "Recruiter", member: "Kosong", memberEn: "Vacant", assistant: "" },
+  { key: "muse", icon: "crown", id: "Dewi", en: "Muse", member: "-MF-", assistant: "" },
+  { key: "butler", icon: "camera", id: "Butler", en: "Butler", member: "LostMan", assistant: "" },
 ];
 
 const ranks = [
-  { value: "r5", rank: "R5", title: "LostMaster", members: ["† Dajjal · †"] },
-  { value: "r4", rank: "R4", title: "HighRegent", members: ["LostMan", "-MF-", "daddyisback", "Fiona x", "DrakenT"] },
+  { value: "r5", rank: "R5", title: "LostMaster", members: [{ name: "† Dajjal · †", gender: null, hq: null }] },
+  { value: "r4", rank: "R4", title: "HighRegent", members: [{ name: "LostMan", gender: "male", hq: 9 }, { name: "-MF-", gender: "female", hq: null }, { name: "daddyisback", gender: "male", hq: null }, { name: "Fiona x", gender: "female", hq: null }, { name: "DrakenT", gender: "male", hq: null }] },
   { value: "r3", rank: "R3", title: "RoyalBlood", members: [] },
   { value: "r2", rank: "R2", title: "TheRascals", members: [] },
   { value: "r1", rank: "R1", title: "LostFamily", members: [] },
@@ -481,7 +481,7 @@ export default function IdsClient() {
     ),
     content: rank.members.length ? (
       <div className="ids-member-grid">
-        {rank.members.map((member) => <MemberIdentity key={member} name={member} language={language} />)}
+        {rank.members.map((member) => <MemberIdentity key={member.name} member={member} language={language} />)}
       </div>
     ) : (
       <EmptyState className="ids-roster-empty" icon={<SvgIcon name="users" size="xl" />}
@@ -520,7 +520,7 @@ export default function IdsClient() {
                 <Card className="ids-position-card" key={position.key}>
                   <span className="ids-position-icon"><SvgIcon name={position.icon} size="1.25rem" /></span>
                   <span className="ids-position-label">{language === "id" ? position.id : position.en}</span>
-                  <strong>{language === "en" && position.memberEn ? position.memberEn : position.member}</strong>
+                  <strong>{language === "en" && position.memberEn ? position.memberEn : position.member}</strong>\n                  <span className="ids-position-assistant">{position.assistant ? (language === "en" ? "Co-" : "Asisten") + ": " + position.assistant : (language === "en" ? "Assistant vacant" : "Asisten kosong")}</span>
                 </Card>
               ))}
             </div>
