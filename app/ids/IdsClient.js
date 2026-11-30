@@ -774,34 +774,29 @@ export default function IdsClient() {
                     <div className="ids-calendar-lanes">
                       {eventDefinitions.map((definition) => {
                         const row = eventRows.find((item) => item.event_type === definition.key);
-                        const occurrence = row?.occurrences?.[0] || null;
-                        const columns = occurrence ? occurrenceColumns(occurrence, weekInfo.days, language) : null;
+                        const occurrences = (row?.occurrences || []).map((occurrence) => ({ occurrence, columns: occurrenceColumns(occurrence, weekInfo.days, language) })).filter((item) => item.columns);
                         const title = language === "en" ? definition.en : definition.id;
                         const isScheduled = Boolean(row?.schedule);
                         return (
                           <div className="ids-calendar-lane" key={definition.key}>
-                            {occurrence && columns ? (
-                              <article className={"ids-event-card ids-event-card--" + definition.key}
+                            {occurrences.length ? occurrences.map(({ occurrence, columns }) => (
+                              <article key={occurrence.id} className={"ids-event-card ids-event-card--" + definition.key}
                                 style={{ gridColumn: (columns.start + 1) + " / " + (columns.end + 2) }}>
                                 <div className="ids-event-card__copy">
                                   {isAdmin && eventStorageReady ? <div className="ids-event-card__admin"><IconButton icon={<SvgIcon name="edit-3" size="xs" />} label={t.editEvent + ": " + title} title={t.editEvent} size="sm" onClick={() => openEventEditor(definition, row)} /></div> : null}
                                   <strong className="ids-event-card__title">{title}</strong>
                                   <span className="ids-event-card__time">{formatEventTime(occurrence.starts_at, language)} {t.timeSuffix}</span>
                                 </div>
-
                               </article>
-                            ) : (
+                            )) : (
                               <div className="ids-event-unscheduled" style={{ gridColumn: "1 / -1" }}>
                                 <div className="ids-event-card__copy">
+                                  {isAdmin && eventStorageReady ? <div className="ids-event-card__admin"><IconButton icon={<SvgIcon name="edit-3" size="xs" />} label={t.editEvent + ": " + title} title={t.editEvent} size="sm" onClick={() => openEventEditor(definition, row)} /></div> : null}
                                   <strong className="ids-event-card__title">{title}</strong>
                                   <span className="ids-event-empty-label">
                                     {isScheduled ? t.scheduledElsewhere + ": " + formatEventDate(row.schedule.starts_at, language) : t.noSchedule}
                                   </span>
                                 </div>
-                                {isAdmin && eventStorageReady ? (
-                                  <IconButton icon={<SvgIcon name="edit-3" size="sm" />} label={t.editEvent + ": " + title}
-                                    title={t.editEvent} size="sm" onClick={() => openEventEditor(definition, row)} />
-                                ) : null}
                               </div>
                             )}
                           </div>
