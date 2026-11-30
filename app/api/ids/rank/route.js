@@ -35,7 +35,7 @@ export async function GET(request) {
     const value = url.searchParams.get("value");
     const [{ data: members, error: memberError }, { data: transactions, error: transactionError }] = await Promise.all([
       supabaseAdmin.from("df_alliance_members").select("id,nickname,avatar_url,alliance_rank,status").eq("alliance_id", alliance.id),
-      supabaseAdmin.from("df_member_point_transactions").select("id,member_id,points_delta,reason,source_key,event_date,week_start,week_end,source_rank,source_score,created_at").eq("alliance_id", alliance.id).order("created_at", { ascending: false }).limit(3000),
+      supabaseAdmin.from("df_member_point_transactions").select("id,member_id,points_delta,reason,source_key,event_date,week_start,week_end,source_rank,source_score,created_at,member:df_alliance_members(nickname)").eq("alliance_id", alliance.id).order("created_at", { ascending: false }).limit(3000),
     ]);
     if (memberError || transactionError) return fail("Unable to load IDS ranking.", 500);
     const allTransactions = transactions || [];
