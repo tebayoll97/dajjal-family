@@ -251,7 +251,6 @@ export default function IdsClient() {
     <main className="ids-page">
       <header className="ids-hero">
         <div className="ids-brand">
-          <span className="ids-brand-mark" aria-hidden="true"><SvgIcon name="shield" size="2rem" /></span>
           <div className="ids-brand-copy">
             <p className="ids-eyebrow">DAJJAL FAMILY · DARKWAR SURVIVAL</p>
             <h1>ALIANSI IDS</h1>
