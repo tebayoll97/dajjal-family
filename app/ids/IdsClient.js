@@ -9,6 +9,7 @@ import {
 } from "@/app/components/ui";
 import "./ids.css";
 import IdsAdminPanel from "./IdsAdminPanel";
+import IdsRankPanel from "./IdsRankPanel";
 
 const positions = [
   { key: "war", icon: "swords", id: "Dewa Perang", en: "War Chief" },
@@ -639,6 +640,7 @@ export default function IdsClient() {
     { key: "events", label: t.info, icon: <SvgIcon name="calendar" size="lg" />, active: activeTab === "events", onClick: () => navigateToTab("events") },
     { key: "members", label: t.members, icon: <SvgIcon name="users" size="lg" />, active: activeTab === "members", onClick: () => navigateToTab("members") },
     { key: "feedback", label: t.feedback, icon: <SvgIcon name="message-square" size="lg" />, active: activeTab === "feedback", onClick: () => navigateToTab("feedback") },
+    { key: "rank", label: "Rank", icon: <SvgIcon name="trophy" size="lg" />, active: activeTab === "rank", onClick: () => navigateToTab("rank") },
   ];
 
   return (
@@ -732,6 +734,8 @@ export default function IdsClient() {
           </section>
         ) : null}
 
+
+        {activeTab === "rank" ? <IdsRankPanel /> : null}
 
         {activeTab === "events" ? (
           <section className="ids-section ids-events-section" aria-labelledby="ids-events-heading">
