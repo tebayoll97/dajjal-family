@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Alert, Badge, Button, Card, TextField, EditorialByline, ContributorCard, Avatar, AdminPanel, SvgIcon } from "../components/ui";
+import { Alert, Badge, Button, Card, TextField, EditorialByline, ContributorCard, Avatar, AdminPanel, Accordion, SvgIcon } from "../components/ui";
 import ComponentWorkbench from "./ComponentWorkbench";
 import EditorialEditor from "../components/blog/EditorialEditor";
 import EditorialContentRenderer from "../components/blog/EditorialContentRenderer";
@@ -306,6 +306,16 @@ export default function DesignSystemClient() {
           </div>
           <p className={styles.demoNote}>AdminPanel is a presentation-only primitive. Authorization, data access, validation and state remain owned by each page. The production implementation is used by Admin Central Storage.</p>
         </Section>
+      <Section id="22" title="ACCORDION" headingId="accordion-heading" description="Reusable expandable content panels with accessible closed-state behavior" open={!!expanded["22"]} onToggle={() => toggle("22")}>
+        <Card className="ui-stack" style={{padding:"var(--df-space-4)"}}>
+          <p className={styles.demoLabel}>LIVE REUSABLE ACCORDION</p>
+          <Accordion className="df-accordion-showcase" ariaLabel="Accordion component preview" items={[
+            {value:"first",title:<span className="ui-accordion-demo-title"><Badge variant="warning">01</Badge> Panel pertama</span>,content:<p className="ui-text-body">Konten panel hanya tampil setelah judul dibuka. Gunakan untuk rincian, aturan, dan informasi bertingkat.</p>},
+            {value:"second",title:<span className="ui-accordion-demo-title"><Badge variant="info">02</Badge> Panel kedua</span>,content:<p className="ui-text-body">Panel mendukung konten React dan tetap menggunakan token warna, border, radius, serta tipografi global.</p>}
+          ]}/>
+          <p className={styles.demoNote}>Komponen <code>Accordion</code> tersedia dari <code>app/components/ui</code>. Panel tertutup dikeluarkan dari layout, memiliki aria-hidden dan inert, serta trigger dapat dioperasikan dengan keyboard.</p>
+        </Card>
+      </Section>
       <footer className={styles.footer}>Internal QA route · noindex · not a production approval.</footer>
       {showTop && <button type="button" className={styles.backTop} onClick={() => window.scrollTo({top:0,behavior:"smooth"})} aria-label="Back to top">↑ <span>TOP</span></button>}
     </main>
