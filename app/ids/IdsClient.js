@@ -274,6 +274,11 @@ export default function IdsClient() {
   const [rosterEditDraft, setRosterEditDraft] = useState({ nickname: "", gender: "", hq_level: "", rank: "" });
   const [rosterEditSaving, setRosterEditSaving] = useState(false);
   const [rosterEditError, setRosterEditError] = useState("");
+  const [rosterEditAvatar, setRosterEditAvatar] = useState(null);
+  const [rosterEditUploading, setRosterEditUploading] = useState(false);
+  const [rosterEditPoints, setRosterEditPoints] = useState("");
+  const [rosterEditReason, setRosterEditReason] = useState("");
+  const [rosterEditPosition, setRosterEditPosition] = useState("");
   const [weekOffset, setWeekOffset] = useState(0);
   const [bgbTab, setBgbTab] = useState("A");
   const [eventRows, setEventRows] = useState([]);
@@ -374,6 +379,11 @@ export default function IdsClient() {
   const openRosterEditor = useCallback((member) => {
     setEditingRosterMember(member);
     setRosterEditDraft({ nickname: member.nickname || "", gender: member.gender || "", hq_level: member.hq_level ? String(member.hq_level) : "", rank: member.alliance_rank || "R1" });
+    const assignment = rosterPositions.find((item) => item.member_id === member.id);
+    setRosterEditPosition(assignment ? assignment.position_key + ":" + assignment.assignment_type : "");
+    setRosterEditAvatar(null);
+    setRosterEditPoints("");
+    setRosterEditReason("");
     setRosterEditError("");
   }, []);
 
@@ -382,8 +392,17 @@ export default function IdsClient() {
     if (!editingRosterMember) return;
     const nickname = rosterEditDraft.nickname.trim();
     const hq = rosterEditDraft.hq_level === "" ? null : Number(rosterEditDraft.hq_level);
+    const points = rosterEditPoints === "" ? 0 : Number(rosterEditPoints);
     if (!nickname || nickname.length > 40 || (hq !== null && (!Number.isInteger(hq) || hq < 1 || hq > 50))) {
       setRosterEditError(language === "id" ? "Periksa nickname dan level HQ." : "Check the nickname and HQ level.");
+      return;
+    }
+    if (!Number.isInteger(points) || Math.abs(points) > 100000 || (points !== 0 && !rosterEditReason.trim())) {
+      setRosterEditError(language === "id" ? "Poin harus bilangan bulat dan alasan wajib diisi." : "Points must be a whole number and a reason is required.");
+      return;
+    }
+    if (rosterEditAvatar && (!["image/jpeg","image/png","image/webp"].includes(rosterEditAvatar.type) || rosterEditAvatar.size > 5 * 1024 * 1024)) {
+      setRosterEditError(language === "id" ? "Avatar harus JPG, PNG, atau WebP maksimal 5 MB." : "Avatar must be JPG, PNG, or WebP up to 5 MB.");
       return;
     }
     setRosterEditSaving(true);
@@ -396,10 +415,56 @@ export default function IdsClient() {
       const profile = await fetch("/api/ids/manage", { method: "POST", headers, body: JSON.stringify({ action: "edit_profile", member_id: editingRosterMember.id, gender: rosterEditDraft.gender || null, hq_level: hq }) });
       const profileResult = await profile.json().catch(() => ({}));
       if (!profile.ok) throw new Error(profileResult.error || "Unable to update profile.");
+      if (points !== 0) {
+        const pointsResponse = await fetch("/api/ids/manage", { method: "POST", headers, body: JSON.stringify({ action: "manual_points", member_id: editingRosterMember.id, points, reason: rosterEditReason.trim() }) });
+        const pointsResult = await pointsResponse.json().catch(() => ({}));
+        if (!pointsResponse.ok) throw new Error(pointsResult.error || "Unable to add points.");
+      }
+      if (rosterEditDraft.rank === "R4") {
+        const [positionKey, assignmentType] = rosterEditPosition ? rosterEditPosition.split(":") : ["", ""];
+        const positionResponse = await fetch("/api/ids/manage", { method: "POST", headers, body: JSON.stringify({ action: "assign_position", member_id: editingRosterMember.id, position_key: positionKey || null, assignment_type: assignmentType || null }) });
+        const positionResult = await positionResponse.json().catch(() => ({}));
+        if (!positionResponse.ok) throw new Error(positionResult.error || "Unable to update special position.");
+      }
+      if (rosterEditAvatar) {
+        setRosterEditUploading(true);
+        const uploadBody = new FormData();
+        uploadBody.append("member_id", editingRosterMember.id);
+        uploadBody.append("avatar", rosterEditAvatar);
+        const uploadResponse = await fetch("/api/ids/avatar", { method: "POST", headers: { Authorization: "Bearer " + accessToken }, body: uploadBody });
+        const uploadResult = await uploadResponse.json().catch(() => ({}));
+        if (!uploadResponse.ok) throw new Error(uploadResult.error || "Avatar upload failed.");
+      }
       setEditingRosterMember(null);
+      setRosterEditAvatar(null);
+      setRosterEditPoints("");
+      setRosterEditReason("");
       await loadRoster();
     } catch (cause) {
       setRosterEditError(cause?.message || (language === "id" ? "Perubahan tidak dapat disimpan." : "Changes could not be saved."));
+    } finally {
+      setRosterEditSaving(false);
+      setRosterEditUploading(false);
+    }
+  }
+
+  async function kickRosterMember() {
+    if (!editingRosterMember || !accessToken) return;
+    if (!window.confirm((language === "id" ? "Keluarkan " : "Remove ") + editingRosterMember.nickname + "?")) return;
+    setRosterEditSaving(true);
+    setRosterEditError("");
+    try {
+      const response = await fetch("/api/ids/manage", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + accessToken },
+        body: JSON.stringify({ action: "kick_member", member_id: editingRosterMember.id }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Unable to remove member.");
+      setEditingRosterMember(null);
+      await loadRoster();
+    } catch (cause) {
+      setRosterEditError(cause?.message || "Unable to remove member.");
     } finally {
       setRosterEditSaving(false);
     }
