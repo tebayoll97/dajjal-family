@@ -95,3 +95,20 @@
 @media(prefers-reduced-motion:reduce){.ids-calendar-scroll{scroll-behavior:auto}}
 
 .ids-calendar-error{display:grid;justify-items:start;gap:var(--df-space-2);min-width:0}
+
+
+/* IDS admin roster and quick attendance */
+.ids-admin-panel{display:grid;gap:var(--df-space-4,1rem);margin-top:var(--df-space-5,1.25rem)}
+.ids-admin-card{display:grid;gap:var(--df-space-3,.75rem)}
+.ids-admin-card h3{margin:0;font:inherit;font-weight:var(--df-font-weight-semibold,600)}
+.ids-admin-form{display:grid;gap:var(--df-space-3,.75rem)}
+.ids-admin-inline-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--df-space-3,.75rem)}
+.ids-admin-list-heading,.ids-admin-member-row{display:flex;align-items:center;justify-content:space-between;gap:var(--df-space-3,.75rem)}
+.ids-admin-list-heading span{font-variant-numeric:tabular-nums;color:var(--df-text-secondary)}
+.ids-admin-member-list{display:grid;gap:var(--df-space-2,.5rem)}
+.ids-admin-member-row{padding:var(--df-space-3,.75rem) 0;border-top:1px solid var(--df-border-subtle)}
+.ids-admin-member-copy{display:grid;gap:.15rem;min-width:0}
+.ids-admin-member-copy strong{overflow-wrap:anywhere}
+.ids-admin-member-copy span,.ids-admin-empty{color:var(--df-text-secondary);font-size:var(--df-text-xs,.75rem)}
+.ids-admin-attendance-actions{display:flex;flex-wrap:wrap;gap:.35rem}
+@media(max-width:480px){.ids-admin-inline-fields{grid-template-columns:1fr}.ids-admin-member-row{align-items:flex-start;flex-direction:column}.ids-admin-attendance-actions{width:100%}.ids-admin-attendance-actions>*{flex:1}}
