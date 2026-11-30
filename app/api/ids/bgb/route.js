@@ -37,11 +37,11 @@ async function syncMatchPoints(match, participants, actorId) {
 
 export async function GET(request) {
   try {
-    const [{ data: ownAlliance, error: allianceError }, { data: members, error: memberError }] = await Promise.all([
-      alliance(),
-      supabaseAdmin.from("df_alliance_members").select("id,nickname,alliance_rank,avatar_url,status").eq("alliance_id", ownAlliance.id).eq("status", "active"),
-    ]);
-    if (allianceError || !ownAlliance || memberError) return fail("Unable to load BGB data.", 500);
+    const { data: ownAlliance, error: allianceError } = await alliance();
+    if (allianceError || !ownAlliance) return fail("Unable to load IDS alliance.", 500);
+    const { data: members, error: memberError } = await supabaseAdmin.from("df_alliance_members")
+      .select("id,nickname,alliance_rank,avatar_url,status").eq("alliance_id", ownAlliance.id).eq("status", "active");
+    if (memberError) return fail("Unable to load IDS members.", 500);
     const { data: matches, error } = await supabaseAdmin.from("df_bgb_matches")
       .select("id,alliance_id,match_at,team_key,opponent_name,result,status,completed_at,created_at,participants:df_bgb_match_participants(id,member_id,nickname_snapshot,rank_snapshot,participation_status)")
       .eq("alliance_id", ownAlliance.id).order("match_at", { ascending: false }).limit(100);
