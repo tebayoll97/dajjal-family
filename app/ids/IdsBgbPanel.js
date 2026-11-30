@@ -11,7 +11,7 @@ function serverDateInputValue() {
   return p.year + "-" + p.month + "-" + p.day;
 }
 function serverInputToIso(value, time) {
-  const [y,m,d] = date.split("-").map(Number);
+  const [y,m,d] = value.split("-").map(Number);
   const [h,min] = time.split(":").map(Number);
   return new Date(Date.UTC(y,m-1,d,h,min) + 2 * 60 * 60 * 1000).toISOString();
 }
