@@ -456,3 +456,14 @@
 .ids-point-delete-selection button{min-height:2.4rem;padding:.45rem .8rem;border:1px solid var(--df-danger);border-radius:var(--df-radius-md);background:var(--df-danger);color:#fff;font:inherit;font-size:.78rem;font-weight:800}
 .ids-point-delete-selection button:disabled{opacity:.45}
 .ids-bgb-panel-tabs{display:none!important}
+
+/* Compact calendar event cards; keep the admin edit affordance inside the card header. */
+.ids-event-card,.ids-event-unscheduled{position:relative;align-items:flex-start;min-height:2.35rem;margin:.25rem .15rem;padding:.35rem .45rem;gap:.25rem}
+.ids-event-card__copy{width:100%;gap:.15rem;padding-top:.05rem}
+.ids-event-card__admin{display:flex;justify-content:flex-end;align-items:center;height:1.1rem;margin:-.1rem -.15rem 0 0}
+.ids-event-card__admin .ui-icon-button{width:1.35rem;height:1.35rem;min-width:1.35rem;min-height:1.35rem;padding:.12rem}
+.ids-event-card__admin svg{width:.7rem;height:.7rem}
+.ids-event-card__title{font-size:.72rem;line-height:1.15;font-weight:750}
+.ids-event-card__time,.ids-event-empty-label{font-size:.62rem;line-height:1.2}
+.ids-event-card>.ui-icon-button,.ids-event-unscheduled>.ui-icon-button{display:none}
+@media(max-width:760px){.ids-event-card,.ids-event-unscheduled{min-height:2rem;margin:.2rem .1rem;padding:.28rem .32rem}.ids-event-card__title{font-size:.62rem;line-height:1.1}.ids-event-card__time,.ids-event-empty-label{font-size:.55rem}.ids-event-card__admin{height:.95rem}.ids-event-card__admin .ui-icon-button{width:1.15rem;height:1.15rem;min-width:1.15rem;min-height:1.15rem}}
