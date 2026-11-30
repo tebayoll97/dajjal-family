@@ -33,9 +33,8 @@ export async function GET() {
         .order("nickname", { ascending: true }),
       supabaseAdmin
         .from("df_alliance_position_assignments")
-        .select("id,position_key,assignment_type,member_id,member:df_alliance_members!inner(id,nickname,alliance_rank,status)")
-        .eq("alliance_id", alliance.id)
-        .eq("member.status", "active"),
+        .select("id,position_key,assignment_type,member_id")
+        .eq("alliance_id", alliance.id),
     ]);
 
     const error = membersResult?.error || positionsResult?.error;
@@ -44,14 +43,16 @@ export async function GET() {
       return json({ error: "Unable to load IDS members." }, 500);
     }
 
-    const positions = (positionsResult?.data || []).filter((item) =>
-      item.member?.status === "active" && item.member?.alliance_rank === "R4"
-    );
+    const activeMembers = membersResult?.data || [];
+    const membersById = new Map(activeMembers.map((member) => [member.id, member]));
+    const positions = (positionsResult?.data || [])
+      .map((assignment) => ({ ...assignment, member: membersById.get(assignment.member_id) || null }))
+      .filter((item) => item.member?.alliance_rank === "R4");
 
     return json({
       storageReady: true,
       alliance: { slug: alliance.slug, name: alliance.name },
-      members: membersResult?.data || [],
+      members: activeMembers,
       positions,
     });
   } catch (cause) {
