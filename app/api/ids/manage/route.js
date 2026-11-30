@@ -44,9 +44,9 @@ export async function GET(request) {
 
     const url = new URL(request.url);
     const occurrenceId = url.searchParams.get("occurrence_id");
-    const [membersResult, eventsResult, occurrencesResult] = await Promise.all([
+    const [membersResult, eventsResult, occurrencesResult, positionsResult] = await Promise.all([
       supabaseAdmin.from("df_alliance_members")
-        .select("id,nickname,game_uid,alliance_rank,status,created_at")
+        .select("id,nickname,game_uid,alliance_rank,status,gender,hq_level,avatar_url,created_at")
         .eq("alliance_id", alliance.id).order("alliance_rank", { ascending: false })
         .order("nickname", { ascending: true }),
       supabaseAdmin.from("df_alliance_events")
@@ -58,7 +58,7 @@ export async function GET(request) {
         .order("starts_at", { ascending: false }).limit(40),
     ]);
 
-    const error = membersResult.error || eventsResult.error || occurrencesResult.error;
+    const error = membersResult.error || eventsResult.error || occurrencesResult.error || positionsResult.error;
     if (error) {
       console.error("IDS management data read failed:", error);
       return fail("Unable to load member and event data.", 500);
@@ -133,7 +133,7 @@ export async function POST(request) {
         .insert({
           alliance_id: alliance.id, nickname, game_uid: gameUid || null,
           alliance_rank: rank, status: "active",
-        }).select("id,nickname,game_uid,alliance_rank,status").single();
+        }).select("id,nickname,game_uid,alliance_rank,status,gender,hq_level,avatar_url").single();
       if (error) {
         if (error.code === "23505") return fail("A member with this name or UID already exists.", 409);
         console.error("IDS member create failed:", error);
@@ -162,7 +162,7 @@ export async function POST(request) {
       patch.updated_at = new Date().toISOString();
       const { data, error } = await supabaseAdmin.from("df_alliance_members")
         .update(patch).eq("id", memberId).eq("alliance_id", alliance.id)
-        .select("id,nickname,game_uid,alliance_rank,status").maybeSingle();
+        .select("id,nickname,game_uid,alliance_rank,status,gender,hq_level,avatar_url").maybeSingle();
       if (error || !data) {
         console.error("IDS member update failed:", error);
         return fail("Unable to update member.", error ? 500 : 404);
@@ -220,6 +220,72 @@ export async function POST(request) {
         return fail("Unable to save attendance.", 500);
       }
       return json({ success: true, attendance: data?.[0] || null });
+    }
+
+    if (body?.action === "edit_profile") {
+      const memberId = typeof body.member_id === "string" ? body.member_id : "";
+      const patch = {};
+      if (body.gender !== undefined) {
+        if (![null, "male", "female"].includes(body.gender)) return fail("Invalid gender.");
+        patch.gender = body.gender;
+      }
+      if (body.hq_level !== undefined) {
+        const level = body.hq_level === null || body.hq_level === "" ? null : Number(body.hq_level);
+        if (level !== null && (!Number.isInteger(level) || level < 1 || level > 50)) return fail("Invalid HQ level.");
+        patch.hq_level = level;
+      }
+      if (body.avatar_url !== undefined) {
+        if (body.avatar_url !== null && (typeof body.avatar_url !== "string" || body.avatar_url.length > 2048 || !/^https:\/\//i.test(body.avatar_url))) return fail("Invalid avatar URL.");
+        patch.avatar_url = body.avatar_url;
+      }
+      if (!memberId || !Object.keys(patch).length) return fail("No profile changes supplied.");
+      patch.updated_at = new Date().toISOString();
+      const { data, error } = await supabaseAdmin.from("df_alliance_members").update(patch)
+        .eq("id", memberId).eq("alliance_id", alliance.id)
+        .select("id,nickname,alliance_rank,gender,hq_level,avatar_url").maybeSingle();
+      if (error || !data) return fail("Unable to update player profile.", error ? 500 : 404);
+      return json({ success: true, member: data });
+    }
+
+    if (body?.action === "kick_member") {
+      const memberId = typeof body.member_id === "string" ? body.member_id : "";
+      if (!memberId) return fail("Member is required.");
+      const { data, error } = await supabaseAdmin.from("df_alliance_members")
+        .update({ status: "inactive", updated_at: new Date().toISOString() })
+        .eq("id", memberId).eq("alliance_id", alliance.id)
+        .select("id").maybeSingle();
+      if (error || !data) return fail("Unable to remove member.", error ? 500 : 404);
+      await supabaseAdmin.from("df_alliance_position_assignments").delete().eq("member_id", memberId).eq("alliance_id", alliance.id);
+      return json({ success: true });
+    }
+
+    if (body?.action === "manual_points") {
+      const memberId = typeof body.member_id === "string" ? body.member_id : "";
+      const points = Number(body.points);
+      const reason = typeof body.reason === "string" ? body.reason.trim() : "";
+      if (!memberId || !Number.isInteger(points) || points === 0 || Math.abs(points) > 100000 || !reason || reason.length > 120) return fail("Invalid manual point transaction.");
+      const { data: member } = await supabaseAdmin.from("df_alliance_members").select("id").eq("id", memberId).eq("alliance_id", alliance.id).maybeSingle();
+      if (!member) return fail("Member not found.", 404);
+      const { error } = await supabaseAdmin.from("df_member_point_transactions").insert({
+        alliance_id: alliance.id, member_id: memberId, points_delta: points, reason, created_by: auth.user.id,
+      });
+      if (error) return fail("Unable to add manual points.", 500);
+      return json({ success: true });
+    }
+
+    if (body?.action === "assign_position") {
+      const memberId = typeof body.member_id === "string" ? body.member_id : "";
+      const positionKey = body.position_key;
+      const assignmentType = body.assignment_type;
+      if (!memberId || !["war","recruiter","muse","butler"].includes(positionKey) || !["lead","assistant"].includes(assignmentType)) return fail("Invalid position assignment.");
+      const { data: member } = await supabaseAdmin.from("df_alliance_members").select("id,alliance_rank").eq("id", memberId).eq("alliance_id", alliance.id).eq("status","active").maybeSingle();
+      if (!member) return fail("Active member not found.", 404);
+      if (member.alliance_rank !== "R4" && member.alliance_rank !== "R5") return fail("Only R4/R5 members can hold special positions.", 403);
+      const { error } = await supabaseAdmin.from("df_alliance_position_assignments").upsert({
+        alliance_id: alliance.id, member_id: memberId, position_key: positionKey, assignment_type: assignmentType, updated_at: new Date().toISOString(),
+      }, { onConflict: "alliance_id,position_key,assignment_type" });
+      if (error) return fail("Unable to assign position.", 500);
+      return json({ success: true });
     }
 
     return fail("Unsupported management action.");
