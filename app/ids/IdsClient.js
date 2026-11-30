@@ -562,13 +562,19 @@ export default function IdsClient() {
               <div><p className="ids-eyebrow">{language === "id" ? "IDENTITAS ALIANSI" : "ALLIANCE IDENTITY"}</p><h2 id="ids-positions-heading">{t.positions}</h2></div>
             </div>
             <div className="ids-position-grid">
-              {positions.map((position) => { const assignment = rosterPositions.filter((item) => item.position_key === position.key); const lead = assignment.find((item) => item.assignment_type === "lead")?.member?.nickname; const assistant = assignment.find((item) => item.assignment_type === "assistant")?.member?.nickname; return (
-                <Card className="ids-position-card" key={position.key}>
-                  <span className="ids-position-icon"><SvgIcon name={position.icon} size="1.25rem" /></span>
-                  <span className="ids-position-label">{language === "id" ? position.id : position.en}</span>
-                  <strong>{language === "en" && position.memberEn ? position.memberEn : position.member}</strong>\n                  <span className="ids-position-assistant">{position.assistant ? (language === "en" ? "Co-" : "Asisten") + ": " + position.assistant : (language === "en" ? "Assistant vacant" : "Asisten kosong")}</span>
-                </Card>
-              ))}
+              {positions.map((position) => {
+                const assignment = rosterPositions.filter((item) => item.position_key === position.key);
+                const lead = assignment.find((item) => item.assignment_type === "lead")?.member?.nickname;
+                const assistant = assignment.find((item) => item.assignment_type === "assistant")?.member?.nickname;
+                return (
+                  <Card className="ids-position-card" key={position.key}>
+                    <span className="ids-position-icon"><SvgIcon name={position.icon} size="1.25rem" /></span>
+                    <span className="ids-position-label">{language === "id" ? position.id : position.en}</span>
+                    <strong>{lead || (language === "en" ? "Vacant" : "Kosong")}</strong>
+                    <span className="ids-position-assistant">{assistant ? (language === "en" ? "Co: " : "Asisten: ") + assistant : (language === "en" ? "Assistant vacant" : "Asisten kosong")}</span>
+                  </Card>
+                );
+              })}
             </div>
             <div className="ids-section-heading ids-structure-heading">
               <div><p className="ids-eyebrow">{language === "id" ? "HIERARKI" : "HIERARCHY"}</p><h2>{t.structure}</h2></div>
