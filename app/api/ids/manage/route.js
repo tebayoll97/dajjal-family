@@ -56,6 +56,9 @@ export async function GET(request) {
         .select("id,event_id,starts_at,ends_at,status,event:df_alliance_events!inner(id,event_key,title,default_points,alliance_id)")
         .eq("event.alliance_id", alliance.id)
         .order("starts_at", { ascending: false }).limit(40),
+      supabaseAdmin.from("df_alliance_position_assignments")
+        .select("id,member_id,position_key,assignment_type,member:df_alliance_members(nickname,alliance_rank)")
+        .eq("alliance_id", alliance.id),
     ]);
 
     const error = membersResult.error || eventsResult.error || occurrencesResult.error || positionsResult.error;
