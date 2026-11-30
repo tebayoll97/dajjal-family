@@ -23,7 +23,7 @@ export default function IdsAdminPanel({ accessToken = "", language = "id", onRos
     edit:"Edit pemain", gender:"Gender", male:"Laki-laki", female:"Perempuan", unknown:"Belum diatur", hq:"Level HQ / WT", profile:"Simpan profil", move:"Pindah role", kick:"Kick pemain", manual:"Tambah poin manual", reason:"Alasan", addPoints:"Tambahkan poin", position:"Posisi khusus", lead:"Pemegang posisi", assistant:"Asisten / Co-", assign:"Tetapkan posisi", drive:"Upload avatar menunggu koneksi Google Drive.",
   };
   const [data,setData]=useState({members:[],events:[],occurrences:[],attendance:[],positions:[]});
-  const [selectedOccurrence,setSelectedOccurrence]=useState("");
+  const [selectedOccurrence,setSelectedOccurrence]=useState(""); const [selectedMemberId,setSelectedMemberId]=useState("");
   const [nickname,setNickname]=useState(""); const [gameUid,setGameUid]=useState(""); const [rank,setRank]=useState("R1");
   const [eventId,setEventId]=useState(""); const [date,setDate]=useState(new Date().toISOString().slice(0,10)); const [time,setTime]=useState("19:00"); const [points,setPoints]=useState("0");
   const [loading,setLoading]=useState(true); const [saving,setSaving]=useState(false); const [error,setError]=useState(""); const [notice,setNotice]=useState("");
@@ -35,7 +35,7 @@ export default function IdsAdminPanel({ accessToken = "", language = "id", onRos
   const refresh=useCallback(async()=>{setLoading(true);setError("");try{const result=await request();setData(result);if(!selectedOccurrence&&result.occurrences?.[0])setSelectedOccurrence(result.occurrences[0].id);}catch{setError(copy.failed);}finally{setLoading(false);}},[request,copy.failed,selectedOccurrence]);
   useEffect(()=>{if(accessToken)refresh();},[accessToken,refresh]);
   const attendanceMap=useMemo(()=>new Map(data.attendance.map(row=>[row.member_id,row])),[data.attendance]);
-  const members=[...data.members].filter(m=>m.status==="active").sort((a,b)=>RANKS.indexOf(a.alliance_rank)-RANKS.indexOf(b.alliance_rank)||b.total_points-a.total_points||a.nickname.localeCompare(b.nickname));
+  const members=[...data.members].filter(m=>m.status==="active").sort((a,b)=>RANKS.indexOf(a.alliance_rank)-RANKS.indexOf(b.alliance_rank)||b.total_points-a.total_points||a.nickname.localeCompare(b.nickname)); const selectedMember=members.find(member=>member.id===selectedMemberId)||members[0]||null;
   async function submit(action){setSaving(true);setError("");setNotice("");try{await request(action);setNotice(copy.saved);await refresh();await onRosterChange?.();}catch(cause){setError(cause?.message||copy.failed);}finally{setSaving(false);}}
   async function addMember(e){e.preventDefault();if(!nickname.trim())return;await submit({action:"create_member",nickname:nickname.trim(),game_uid:gameUid.trim(),rank});setNickname("");setGameUid("");}
   async function createOccurrence(e){e.preventDefault();if(!eventId||!date||!time)return;const startsAt=new Date(date+"T"+time+":00+07:00").toISOString();const selected=data.events.find(row=>row.id===eventId);const endsAt=selected?.duration_minutes?new Date(Date.parse(startsAt)+selected.duration_minutes*60000).toISOString():null;await submit({action:"create_occurrence",event_id:eventId,starts_at:startsAt,ends_at:endsAt});}
@@ -58,16 +58,17 @@ export default function IdsAdminPanel({ accessToken = "", language = "id", onRos
       <Button type="submit" variant="secondary" wide disabled={saving||!eventId} loading={saving}>{copy.create}</Button>
     </form>
     {data.occurrences.length?<><TextField as="select" label={copy.choose} value={selectedOccurrence} onChange={e=>setSelectedOccurrence(e.target.value)}>{data.occurrences.map(row=><option key={row.id} value={row.id}>{row.event?.title||"Event"} · {new Date(row.starts_at).toLocaleString(en?"en-GB":"id-ID")}</option>)}</TextField><TextField type="number" label={copy.points} min="0" max="100000" value={points} onChange={e=>setPoints(e.target.value)}/></>:<p className="ids-admin-empty">{copy.noSessions}</p>}</Card>
-    <Card className="ids-admin-card ids-admin-card--members"><div className="ids-admin-list-heading"><h3>{copy.members}</h3><span>{members.length}</span></div>
-      {loading?<p role="status">{copy.loading}</p>:members.length?<div className="ids-admin-member-list">{members.map(member=>{const attendance=attendanceMap.get(member.id);return <article className="ids-admin-member-row ids-admin-member-row--managed" key={member.id}>
-        <div className="ids-admin-member-copy"><strong>{member.nickname}</strong><span>{member.alliance_rank} · {Number(member.total_points||0).toLocaleString(en?"en-US":"id-ID")} pts</span></div>
-        {selectedOccurrence?<div className="ids-admin-attendance-actions"><Button size="sm" variant={attendance?.attendance_status==="present"?"primary":"secondary"} disabled={saving} onClick={()=>mark(member,true)}>{copy.present}</Button><Button size="sm" variant={attendance?.attendance_status==="absent"?"danger":"ghost"} disabled={saving} onClick={()=>mark(member,false)}>{copy.absent}</Button></div>:null}
-        <details className="ids-admin-actions"><summary>{en?"More actions":"Aksi lainnya"}</summary><div className="ids-admin-edit__body">
-          {(member.alliance_rank==="R4"||member.alliance_rank==="R5")?<form className="ids-admin-form" onSubmit={e=>assignPosition(member,e)}><TextField as="select" name="position_key" label={copy.position}>{POSITIONS.map(p=><option key={p.key} value={p.key}>{p.label}</option>)}</TextField><TextField as="select" name="assignment_type" label={copy.position}><option value="lead">{copy.lead}</option><option value="assistant">{copy.assistant}</option></TextField><Button size="sm" type="submit" variant="secondary" disabled={saving}>{copy.assign}</Button></form>:null}
-          <form className="ids-admin-form" onSubmit={e=>addManual(member,e)}><TextField name="manual_points" type="number" label={copy.manual} required/><TextField name="reason" label={copy.reason} required/><Button size="sm" type="submit" variant="secondary" disabled={saving}>{copy.addPoints}</Button></form>
-          <p className="ids-admin-drive-note">{copy.drive}</p><Button size="sm" variant="danger" disabled={saving} onClick={()=>kick(member)}>{copy.kick}</Button>
-        </div></details>
-      </article>;})}</div>:<EmptyState title={copy.empty} icon={<SvgIcon name="users" size="xl"/>}/>}
-    </Card>
+    {data.occurrences.length && members.length ? <Card className="ids-admin-card ids-admin-card--attendance-tools">
+      <h3>{en?"Quick attendance":"Absensi cepat"}</h3>
+      <TextField as="select" label={en?"Select member":"Pilih anggota"} value={selectedMember?.id||""} onChange={e=>setSelectedMemberId(e.target.value)}>
+        {members.map(member=><option key={member.id} value={member.id}>{member.nickname} · {member.alliance_rank}</option>)}
+      </TextField>
+      {selectedMember && selectedOccurrence ? <div className="ids-admin-attendance-actions">
+        <Button size="sm" variant={attendanceMap.get(selectedMember.id)?.attendance_status==="present"?"primary":"secondary"} disabled={saving} onClick={()=>mark(selectedMember,true)}>{copy.present}</Button>
+        <Button size="sm" variant={attendanceMap.get(selectedMember.id)?.attendance_status==="absent"?"danger":"ghost"} disabled={saving} onClick={()=>mark(selectedMember,false)}>{copy.absent}</Button>
+      </div> : null}
+      <p className="ids-admin-help">{en?"Member management is available from the pencil icon on each roster card.":"Pengelolaan anggota tersedia melalui ikon pensil pada setiap card roster."}</p>
+    </Card> : null}
+rd>
   </section>;
 }
