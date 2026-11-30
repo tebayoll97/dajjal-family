@@ -567,7 +567,7 @@ export default function IdsClient() {
         title={language === "id" ? "Daftar belum tersedia" : "Roster not available"}
         description={rosterError || t.emptyRoster} />
     ),
-  })), [language, t, ranks, rosterLoading, rosterError]);
+  })), [language, t, ranks, rosterLoading, rosterError, isAdmin, openRosterEditor]);
 
   const navItems = [
     { key: "events", label: t.info, icon: <SvgIcon name="calendar" size="lg" />, active: activeTab === "events", onClick: () => navigateToTab("events") },
