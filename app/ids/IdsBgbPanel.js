@@ -81,8 +81,9 @@ export default function IdsBgbPanel({ accessToken = "", language = "id" }) {
   return <section className="ids-bgb-management">
     {error ? <p className="ids-form-alert" role="alert">{error}</p> : null}
     {notice ? <p className="ids-form-success" role="status">{notice}</p> : null}
-    {data.isAdmin ? <div className="ids-bgb-admin-actions"><Button onClick={()=>{setShowForm((v)=>!v);setStatuses({});setMatchDate(serverDateInputValue());setMatchTime("");}}><SvgIcon name="plus" size="sm"/>{t.register}</Button></div> : null}
+    {data.isAdmin && !showForm ? <div className="ids-bgb-admin-actions"><Button onClick={()=>{setShowForm((v)=>!v);setStatuses({});setMatchDate(serverDateInputValue());setMatchTime("");}}><SvgIcon name="plus" size="sm"/>{t.register}</Button></div> : null}
     {showForm && data.isAdmin ? <Card className="ids-bgb-register-card">
+      <div className="ids-bgb-register-heading"><span className="ids-bgb-register-mark"><SvgIcon name="users" size="lg"/></span><div><h2>{t.register}</h2><p>{en?"Set up the current BGB match":"Atur pertandingan BGB saat ini"}</p></div></div>
       <form onSubmit={(event)=>{event.preventDefault();send({action:"create_match",match_at:serverInputToIso(matchDate,matchTime),team_key:team,opponent_name:opponent,participants:data.members.filter((m)=>statuses[m.id]).map((m)=>({member_id:m.id,participation_status:statuses[m.id]}))}).then((ok)=>{if(ok){setOpponent("");setStatuses({});}});}}>
         <div className="ids-bgb-date-time"><label className="ids-bgb-field"><span>{t.date}</span><input type="date" value={matchDate} onChange={(e)=>setMatchDate(e.target.value)} autoFocus required/></label><label className="ids-bgb-field"><span>{en?"Time (Server Time)":"Waktu (Time Server)"}</span><input type="time" value={matchTime} onChange={(e)=>setMatchTime(e.target.value)} required/></label></div>
         <label className="ids-bgb-field"><span>{t.team}</span><select value={team} onChange={(e)=>setTeam(e.target.value)}><option value="A">{t.teamA}</option><option value="B">{t.teamB}</option></select></label>
