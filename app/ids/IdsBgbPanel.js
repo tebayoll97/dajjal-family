@@ -111,7 +111,7 @@ export default function IdsBgbPanel({ accessToken = "", language = "id" }) {
         <div className="ids-bgb-match-participants">{match.participants.map((p)=><div className="ids-bgb-match-person" key={p.id}><span>{p.nickname_snapshot}<small>{p.rank_snapshot}</small></span><b className={p.participation_status==="participating"?"is-present":p.participation_status==="not_participating"?"is-absent":""}>{p.participation_status==="participating"?t.participating:p.participation_status==="not_participating"?t.absent:t.noStatus}</b></div>)}</div>
         {data.isAdmin ? <div className="ids-bgb-match-actions"><Button size="sm" variant="secondary" onClick={()=>openEdit(match)}>{t.edit}</Button><><Button size="sm" variant="secondary" onClick={()=>send({action:"edit_result",match_id:match.id,result:"win"})}>{t.result}: {t.win}</Button><Button size="sm" variant="secondary" onClick={()=>send({action:"edit_result",match_id:match.id,result:"loss"})}>{t.result}: {t.loss}</Button></></div> : null}
       </article>) : <EmptyState title={activeHistoryTeam==="A"?t.teamA:t.teamB} description={t.empty} icon={<SvgIcon name="users" size="xl"/>}/>}
-    </Card></>}
+    </Card></>)}
     {editing && data.isAdmin && !showForm ? <Card className="ids-bgb-edit-card"><h3>{t.edit} · {editing.opponent_name}</h3>
       <div className="ids-bgb-participant-list">{editing.participants.map((p)=><div className="ids-bgb-participant" key={p.id}>
         <div><strong>{p.nickname_snapshot}</strong><small>{p.rank_snapshot}</small></div>
