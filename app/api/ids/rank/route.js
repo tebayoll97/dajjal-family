@@ -51,7 +51,8 @@ export async function GET(request) {
     if (period === "date" && value) history = history.filter((item) => item.event_date === value);
     if (period === "month" && value) history = history.filter((item) => (item.event_date || "").startsWith(value));
     if (period === "year" && value) history = history.filter((item) => (item.event_date || "").startsWith(value));
-    return json({ ranking, history: history.slice(0, 500), bgbMatches: bgbMatches || [], sources: SOURCES, isAdmin: Boolean(auth.authorized) });
+    const availableDates = Object.fromEntries(SOURCES.map((key) => [key, [...new Set(allTransactions.filter((item) => item.source_key === key && item.event_date).map((item) => item.event_date))].sort().reverse()]));
+    return json({ ranking, history: history.slice(0, 500), bgbMatches: bgbMatches || [], availableDates, sources: SOURCES, isAdmin: Boolean(auth.authorized) });
   } catch (error) {
     console.error("IDS ranking GET failed:", error);
     return fail("Unable to load IDS ranking.", 500);
@@ -63,19 +64,19 @@ export async function POST(request) {
   if (!auth.authorized) return fail("Unauthorized.", 401);
   try {
     const body = await request.json();
-    if (body.action === "delete_transaction") {
-      const transactionId = typeof body.transaction_id === "string" ? body.transaction_id : "";
-      if (!transactionId) return fail("Transaction is required.");
+    if (body.action === "delete_transactions") {
+      const transactionIds = Array.isArray(body.transaction_ids) ? [...new Set(body.transaction_ids.filter((id) => typeof id === "string" && id.trim()))] : [];
+      if (!transactionIds.length || transactionIds.length > 500) return fail("Select between 1 and 500 transactions.");
       const { data: alliance, error: allianceError } = await getAlliance();
       if (allianceError || !alliance) return fail("IDS alliance unavailable.", 500);
-      const { data: transaction, error: transactionError } = await supabaseAdmin.from("df_member_point_transactions")
-        .select("id").eq("id", transactionId).eq("alliance_id", alliance.id).maybeSingle();
-      if (transactionError) return fail("Unable to verify point transaction.", 500);
-      if (!transaction) return fail("Point transaction not found.", 404);
+      const { data: transactions, error: transactionError } = await supabaseAdmin.from("df_member_point_transactions")
+        .select("id").eq("alliance_id", alliance.id).in("id", transactionIds);
+      if (transactionError) return fail("Unable to verify point transactions.", 500);
+      if (!transactions?.length || transactions.length !== transactionIds.length) return fail("Some point transactions were not found.", 404);
       const { error: deleteError } = await supabaseAdmin.from("df_member_point_transactions")
-        .delete().eq("id", transaction.id).eq("alliance_id", alliance.id);
-      if (deleteError) return fail("Unable to delete point transaction.", 500);
-      return json({ success: true, deleted_id: transaction.id });
+        .delete().eq("alliance_id", alliance.id).in("id", transactionIds);
+      if (deleteError) return fail("Unable to delete point transactions.", 500);
+      return json({ success: true, deleted_count: transactionIds.length });
     }
     const source = body.source_key;
     const eventDate = body.event_date;
