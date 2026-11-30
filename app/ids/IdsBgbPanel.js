@@ -78,7 +78,7 @@ export default function IdsBgbPanel({ accessToken = "", language = "id" }) {
     {notice ? <p className="ids-form-success" role="status">{notice}</p> : null}
     {data.isAdmin ? <div className="ids-bgb-admin-actions"><Button onClick={()=>{setShowForm((v)=>!v);setStatuses({});setMatchAt(serverInputValue());}}><SvgIcon name="plus" size="sm"/>{t.register}</Button></div> : null}
     {showForm && data.isAdmin ? <Card className="ids-bgb-register-card">
-      <form onSubmit={(event)=>{event.preventDefault();send({action:"create_match",match_at:serverInputToIso(matchAt),team_key:team,opponent_name:opponent,participants:data.members.map((m)=>({member_id:m.id,participation_status:statuses[m.id] || null}))}).then((ok)=>{if(ok){setOpponent("");setStatuses({});}});}}>
+      <form onSubmit={(event)=>{event.preventDefault();send({action:"create_match",match_at:serverInputToIso(matchAt),team_key:team,opponent_name:opponent,participants:data.members.filter((m)=>statuses[m.id]).map((m)=>({member_id:m.id,participation_status:statuses[m.id]}))}).then((ok)=>{if(ok){setOpponent("");setStatuses({});}});}}>
         <label className="ids-bgb-field"><span>{t.date}</span><input type="datetime-local" value={matchAt} onChange={(e)=>setMatchAt(e.target.value)} required/></label>
         <label className="ids-bgb-field"><span>{t.team}</span><select value={team} onChange={(e)=>setTeam(e.target.value)}><option value="A">{t.teamA}</option><option value="B">{t.teamB}</option></select></label>
         <div className="ids-bgb-vs-row"><strong>{t.own}</strong><span>{t.vs}</span><input value={opponent} onChange={(e)=>setOpponent(e.target.value.slice(0,80))} placeholder={t.opponentPlaceholder} maxLength={80} required/></div>
@@ -92,7 +92,7 @@ export default function IdsBgbPanel({ accessToken = "", language = "id" }) {
             </div>
           </div>)}
         </div>
-        <div className="ids-bgb-form-actions"><Button type="submit" disabled={saving||!opponent.trim()} loading={saving}>{t.submit}</Button><Button type="button" variant="ghost" onClick={()=>setShowForm(false)}>{t.cancel}</Button></div>
+        <div className="ids-bgb-form-actions"><Button type="submit" disabled={saving||!opponent.trim()||!Object.values(statuses).some(Boolean)} loading={saving}>{t.submit}</Button><Button type="button" variant="ghost" onClick={()=>setShowForm(false)}>{t.cancel}</Button></div>
       </form>
     </Card> : null}
     {loading ? <div className="ids-feedback-loading">Loading...</div> : ["A","B"].map((key)=><Card className="ids-bgb-team-history" key={key}>
