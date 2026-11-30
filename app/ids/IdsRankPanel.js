@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Badge, Button, Card, EmptyState, SvgIcon, Tabs, TextField } from "@/app/components/ui";
+import { Badge, Button, Card, EmptyState, SvgIcon } from "@/app/components/ui";
 
 const sourceTabs = [
   { value: "bgb", label: "BGB", icon: "swords" },
@@ -33,8 +33,7 @@ export default function IdsRankPanel() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [source, setSource] = useState("bgb");
-  const [period, setPeriod] = useState("month");
-  const [value, setValue] = useState(new Date().toISOString().slice(0,7));
+  const [weekValue, setWeekValue] = useState("");
   const [bgbTeam, setBgbTeam] = useState("A");
   const [bgbMatchId, setBgbMatchId] = useState("");
   const [deleteMode, setDeleteMode] = useState(false);
@@ -74,13 +73,11 @@ export default function IdsRankPanel() {
   const history = useMemo(() => (data.history || []).filter((row) => {
     if (row.source_key !== source) return false;
     if (source === "bgb") return Boolean(selectedBgbMatchId) && row.source_ref === selectedBgbMatchId;
-    if (period === "date") return row.event_date === value;
-    if (period === "month") return (row.event_date || "").startsWith(value);
-    if (period === "year") return (row.event_date || "").startsWith(value);
-    return true;
-  }), [data.history, source, period, value, selectedBgbMatchId]);
+    if (!weekValue) return true;
+    return row.week_start === weekValue;
+  }), [data.history, source, weekValue, selectedBgbMatchId]);
   const formatMatchTime = (match) => new Intl.DateTimeFormat("id-ID", { timeZone: "Etc/GMT+2", dateStyle: "medium", timeStyle: "short" }).format(new Date(match.match_at)) + " · " + match.opponent_name;
-  const availableDates = data.availableDates?.[source] || [...new Set((data.history || []).filter((row) => row.source_key === source && row.event_date).map((row) => row.event_date))].sort().reverse();
+  const availableWeeks = data.availableWeeks?.[source] || [...new Map((data.history || []).filter((row) => row.source_key === source && row.week_start).map((row) => [row.week_start, { week_start: row.week_start, week_end: row.week_end }])).values()].sort((a,b)=>b.week_start.localeCompare(a.week_start));
 
   return (
     <section className="ids-section ids-rank-section" aria-labelledby="ids-ranking-title">
@@ -121,10 +118,12 @@ export default function IdsRankPanel() {
           </div>
         ) : (
           <div className="ids-point-filters">
-            <div className="ids-point-period-tabs">
-              {[["date","Tanggal"],["month","Bulan"],["year","Tahun"]].map(([key,label]) => <button type="button" key={key} className={period === key ? "is-active" : ""} onClick={() => { setPeriod(key); setValue(key === "year" ? new Date().getFullYear().toString() : key === "month" ? new Date().toISOString().slice(0,7) : new Date().toISOString().slice(0,10)); }}>{label}</button>)}
-            </div>
-            {period === "date" ? <select className="ids-point-date-select" aria-label="Pilih tanggal transaksi" value={value} onChange={(event) => setValue(event.target.value)}><option value="">Semua tanggal</option>{availableDates.map((date) => <option key={date} value={date}>{dateLabel(date)}</option>)}</select> : <TextField aria-label="Filter periode" type={period === "year" ? "number" : "month"} value={value} onChange={(event) => setValue(event.target.value)} /> }
+            <label className="ids-point-date-select"><span>Pekan perolehan poin</span>
+              <select aria-label="Pilih pekan perolehan poin" value={weekValue} onChange={(event) => setWeekValue(event.target.value)}>
+                <option value="">Semua pekan</option>
+                {availableWeeks.map((week) => <option key={week.week_start} value={week.week_start}>{dateLabel(week.week_start)} – {dateLabel(week.week_end || week.week_start)}</option>)}
+              </select>
+            </label>
           </div>
         )}
         {loading ? <div className="ids-feedback-loading">Memuat riwayat...</div> : history.length ? (
