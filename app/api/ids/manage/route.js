@@ -53,7 +53,7 @@ export async function GET(request) {
         .select("id,event_key,title,default_points,duration_minutes,recurrence,is_active,config")
         .eq("alliance_id", alliance.id).eq("is_active", true).order("title"),
       supabaseAdmin.from("df_event_occurrences")
-        .select("id,event_id,starts_at,ends_at,status,event:df_alliance_events!inner(id,event_key,title,default_points)")
+        .select("id,event_id,starts_at,ends_at,status,event:df_alliance_events!inner(id,event_key,title,default_points,alliance_id)")
         .eq("event.alliance_id", alliance.id)
         .order("starts_at", { ascending: false }).limit(40),
     ]);
