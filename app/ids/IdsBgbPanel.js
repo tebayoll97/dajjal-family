@@ -24,8 +24,8 @@ function formatServerTime(value, language) {
   return new Intl.DateTimeFormat(language === "en" ? "en-GB" : "id-ID", { timeZone: ZONE, dateStyle: "medium", timeStyle: "short" }).format(new Date(value)) + (language === "en" ? " Server Time" : " Waktu Server");
 }
 const labels = {
-  id: { register:"Daftarkan Pemain", date:"Tanggal pertandingan", team:"Tim", opponentPlaceholder:"Nama aliansi lawan", submit:"DAFTARKAN", participating:"Ikut", absent:"Tidak", empty:"Belum ada riwayat pertandingan.", edit:"Edit Partisipasi", result:"Hasil Pertandingan", win:"Menang", loss:"Kalah", save:"Simpan perubahan", cancel:"Batal", teamA:"TIM A", teamB:"TIM B", own:"IDS", vs:"VS", completed:"Selesai", scheduled:"Terdaftar", noStatus:"Belum ditentukan", teamsPanel:"Tim BGB", historyPanel:"Riwayat", chooseResult:"Pilih hasil pertandingan", confirmTitle:"Konfirmasi hasil pertandingan", confirmQuestion:"Simpan hasil pertandingan ini?", yes:"Ya", no:"Tidak", teamRosterEmpty:"Belum ada daftar peserta untuk tim ini.", formEditTitle:"Perbarui partisipasi pemain" },
-  en: { register:"Register Players", date:"Match date", team:"Team", opponentPlaceholder:"Opponent alliance name", submit:"REGISTER", participating:"Participating", absent:"Not participating", empty:"No match history yet.", edit:"Edit Participation", result:"Match Result", win:"Win", loss:"Loss", save:"Save changes", cancel:"Cancel", teamA:"TEAM A", teamB:"TEAM B", own:"IDS", vs:"VS", completed:"Completed", scheduled:"Registered", noStatus:"Not set", teamsPanel:"BGB Teams", historyPanel:"History", chooseResult:"Choose match result", confirmTitle:"Confirm match result", confirmQuestion:"Save this match result?", yes:"Yes", no:"No", teamRosterEmpty:"No registered players for this team yet.", formEditTitle:"Update player participation" },
+  id: { register:"Daftarkan Pemain", date:"Tanggal pertandingan", team:"Tim", opponentPlaceholder:"Nama aliansi lawan", submit:"DAFTARKAN", participating:"Utama", reserve:"Cadangan", empty:"Belum ada riwayat pertandingan.", edit:"Edit Partisipasi", result:"Hasil Pertandingan", win:"Menang", loss:"Kalah", save:"Simpan perubahan", cancel:"Batal", teamA:"TIM A", teamB:"TIM B", own:"IDS", vs:"VS", completed:"Selesai", scheduled:"Terdaftar", noStatus:"Belum ditentukan", teamsPanel:"Tim BGB", historyPanel:"Riwayat", chooseResult:"Pilih hasil pertandingan", confirmTitle:"Konfirmasi hasil pertandingan", confirmQuestion:"Simpan hasil pertandingan ini?", yes:"Ya", no:"Tidak", teamRosterEmpty:"Belum ada daftar peserta untuk tim ini.", formEditTitle:"Perbarui partisipasi pemain" },
+  en: { register:"Register Players", date:"Match date", team:"Team", opponentPlaceholder:"Opponent alliance name", submit:"REGISTER", participating:"Main", reserve:"Reserve", empty:"No match history yet.", edit:"Edit Participation", result:"Match Result", win:"Win", loss:"Loss", save:"Save changes", cancel:"Cancel", teamA:"TEAM A", teamB:"TEAM B", own:"IDS", vs:"VS", completed:"Completed", scheduled:"Registered", noStatus:"Not set", teamsPanel:"BGB Teams", historyPanel:"History", chooseResult:"Choose match result", confirmTitle:"Confirm match result", confirmQuestion:"Save this match result?", yes:"Yes", no:"No", teamRosterEmpty:"No registered players for this team yet.", formEditTitle:"Update player participation" },
 };
 
 export default function IdsBgbPanel({ accessToken = "", language = "id" }) {
@@ -91,14 +91,11 @@ export default function IdsBgbPanel({ accessToken = "", language = "id" }) {
     .sort((a,b)=>new Date(b.match_at)-new Date(a.match_at));
   const latestTeamMatch = (key) => teamMatches(key)[0] || null;
   const visibleTeamMatch = (key) => { const matches = teamMatches(key); return matches.find((match) => match.status !== "completed") || matches.find((match) => match.status === "completed") || null; };
-  const formMembers = editing
-    ? [...editing.participants].sort((a,b)=>(rankOrder[a.rank_snapshot] ?? 9)-(rankOrder[b.rank_snapshot] ?? 9) || a.nickname_snapshot.localeCompare(b.nickname_snapshot))
-      .map((p)=>({id:p.member_id,nickname:p.nickname_snapshot,alliance_rank:p.rank_snapshot}))
-    : data.members;
+  const formMembers = data.members;
 
   async function submitForm(event) {
     event.preventDefault();
-    const participants = formMembers.filter((m)=>statuses[m.id]).map((m)=>({member_id:m.id,participation_status:statuses[m.id]}));
+    const participants = formMembers.map((m)=>({member_id:m.id,participation_status:statuses[m.id] || null}));
     if (editing) {
       await send({action:"edit_participation",match_id:editing.id,participants}, "teams");
     } else {
@@ -126,13 +123,13 @@ export default function IdsBgbPanel({ accessToken = "", language = "id" }) {
         <div className="ids-bgb-participant-list">
           {formMembers.map((member)=><div className="ids-bgb-participant" key={member.id}>
             <div><strong>{member.nickname}</strong><small>{member.alliance_rank}</small></div>
-            <div className="ids-bgb-radio-group">
-              <label><input type="radio" name={"participant-"+member.id} checked={statuses[member.id]==="participating"} onChange={()=>setStatuses((s)=>({...s,[member.id]:"participating"}))}/>{t.participating}</label>
-              <label><input type="radio" name={"participant-"+member.id} checked={statuses[member.id]==="not_participating"} onChange={()=>setStatuses((s)=>({...s,[member.id]:"not_participating"}))}/>{t.absent}</label>
+            <div className="ids-bgb-radio-group ids-bgb-checkbox-group">
+              <label><input type="checkbox" checked={statuses[member.id]==="utama"} onChange={()=>setStatuses((s)=>({...s,[member.id]:s[member.id]==="utama"?"":"utama"}))}/>{t.participating}</label>
+              <label><input type="checkbox" checked={statuses[member.id]==="cadangan"} onChange={()=>setStatuses((s)=>({...s,[member.id]:s[member.id]==="cadangan"?"":"cadangan"}))}/>{t.reserve}</label>
             </div>
           </div>)}
         </div>
-        <div className="ids-bgb-form-actions"><Button type="submit" disabled={saving||!matchDate||!matchTime||!opponent.trim()||!Object.values(statuses).some(Boolean)} loading={saving}>{editing?t.save:t.submit}</Button><Button type="button" variant="ghost" onClick={()=>{setShowForm(false);setEditing(null);}} disabled={saving}>{t.cancel}</Button></div>
+        <div className="ids-bgb-form-actions"><Button type="submit" disabled={saving||!matchDate||!matchTime||!opponent.trim()||(!editing && !Object.values(statuses).some(Boolean))} loading={saving}>{editing?t.save:t.submit}</Button><Button type="button" variant="ghost" onClick={()=>{setShowForm(false);setEditing(null);}} disabled={saving}>{t.cancel}</Button></div>
       </form>
     </Card> : null}
 
