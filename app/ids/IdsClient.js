@@ -619,6 +619,7 @@ export default function IdsClient() {
       <span className="ids-rank-heading">
         <Badge variant="warning">{rank.rank}</Badge>
         <strong>{rank.title}</strong>
+        <span className="ids-rank-count">({rank.members.length})</span>
       </span>
     ),
     content: rosterLoading ? (
@@ -702,10 +703,29 @@ export default function IdsClient() {
                 <TextField as="select" label={language === "id" ? "Role / Rank" : "Rank"} value={rosterEditDraft.rank} onChange={(event) => setRosterEditDraft((value) => ({ ...value, rank: event.target.value }))}>
                   {rankDefinitions.slice().reverse().map((item) => <option key={item.rank} value={item.rank}>{item.rank} · {item.title}</option>)}
                 </TextField>
+                <div className="ids-roster-avatar-field">
+                  <label htmlFor="ids-roster-avatar">{language === "id" ? "Avatar pemain" : "Player avatar"}</label>
+                  <div className="ids-roster-avatar-preview">
+                    {rosterEditAvatar ? <img src={URL.createObjectURL(rosterEditAvatar)} alt="" /> : editingRosterMember?.avatar_url ? <img src={editingRosterMember.avatar_url} alt="" /> : <SvgIcon name="user" size="xl" />}
+                    <span>{rosterEditAvatar?.name || (language === "id" ? "Pilih JPG, PNG, WebP · maks. 5 MB" : "Choose JPG, PNG, WebP · max 5 MB")}</span>
+                  </div>
+                  <input id="ids-roster-avatar" type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setRosterEditAvatar(event.target.files?.[0] || null)} />
+                </div>
+                {rosterEditDraft.rank === "R4" ? <TextField as="select" label={language === "id" ? "Posisi khusus / Co" : "Special position / Co"} value={rosterEditPosition} onChange={(event) => setRosterEditPosition(event.target.value)}>
+                  <option value="">{language === "id" ? "Tidak ada posisi" : "No position"}</option>
+                  {positions.flatMap((position) => [{ value: position.key + ":lead", label: (language === "id" ? position.id : position.en) }, { value: position.key + ":assistant", label: (language === "id" ? position.id : position.en) + " · Co" }]).map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                </TextField> : null}
+                <div className="ids-roster-edit-points">
+                  <h3>{language === "id" ? "Poin manual" : "Manual points"}</h3>
+                  <TextField type="number" label={language === "id" ? "Jumlah poin (+ / -)" : "Points (+ / -)"} value={rosterEditPoints} onChange={(event) => setRosterEditPoints(event.target.value)} />
+                  <TextField label={language === "id" ? "Alasan poin" : "Points reason"} value={rosterEditReason} onChange={(event) => setRosterEditReason(event.target.value)} maxLength={120} />
+                </div>
                 {rosterEditError ? <p className="ids-form-alert" role="alert">{rosterEditError}</p> : null}
                 <div className="ids-roster-edit-actions">
+                  <Button type="button" variant="danger" onClick={kickRosterMember} disabled={rosterEditSaving}>{language === "id" ? "Kick anggota" : "Remove member"}</Button>
+                  <span className="ids-roster-edit-actions__spacer" />
                   <Button type="button" variant="ghost" onClick={() => setEditingRosterMember(null)} disabled={rosterEditSaving}>{language === "id" ? "Batal" : "Cancel"}</Button>
-                  <Button type="submit" disabled={rosterEditSaving || !accessToken} loading={rosterEditSaving}>{language === "id" ? "Simpan perubahan" : "Save changes"}</Button>
+                  <Button type="submit" disabled={rosterEditSaving || !accessToken} loading={rosterEditSaving}>{rosterEditUploading ? (language === "id" ? "Mengunggah avatar..." : "Uploading avatar...") : (language === "id" ? "Simpan perubahan" : "Save changes")}</Button>
                 </div>
               </form>
             </Dialog>
