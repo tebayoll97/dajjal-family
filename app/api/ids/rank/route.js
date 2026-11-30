@@ -51,8 +51,11 @@ export async function GET(request) {
     if (period === "date" && value) history = history.filter((item) => item.event_date === value);
     if (period === "month" && value) history = history.filter((item) => (item.event_date || "").startsWith(value));
     if (period === "year" && value) history = history.filter((item) => (item.event_date || "").startsWith(value));
-    const availableDates = Object.fromEntries(SOURCES.map((key) => [key, [...new Set(allTransactions.filter((item) => item.source_key === key && item.event_date).map((item) => item.event_date))].sort().reverse()]));
-    return json({ ranking, history: history.slice(0, 500), bgbMatches: bgbMatches || [], availableDates, sources: SOURCES, isAdmin: Boolean(auth.authorized) });
+    const availableWeeks = Object.fromEntries(SOURCES.map((key) => [key, [...new Map(allTransactions
+      .filter((item) => item.source_key === key && item.week_start)
+      .map((item) => [item.week_start, { week_start: item.week_start, week_end: item.week_end }]))
+      .values()].sort((a, b) => b.week_start.localeCompare(a.week_start))]));
+    return json({ ranking, history: history.slice(0, 500), bgbMatches: bgbMatches || [], availableWeeks, sources: SOURCES, isAdmin: Boolean(auth.authorized) });
   } catch (error) {
     console.error("IDS ranking GET failed:", error);
     return fail("Unable to load IDS ranking.", 500);
