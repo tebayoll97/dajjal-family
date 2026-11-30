@@ -280,7 +280,7 @@ export async function POST(request) {
       if (!memberId || !["war","recruiter","muse","butler"].includes(positionKey) || !["lead","assistant"].includes(assignmentType)) return fail("Invalid position assignment.");
       const { data: member } = await supabaseAdmin.from("df_alliance_members").select("id,alliance_rank").eq("id", memberId).eq("alliance_id", alliance.id).eq("status","active").maybeSingle();
       if (!member) return fail("Active member not found.", 404);
-      if (member.alliance_rank !== "R4" && member.alliance_rank !== "R5") return fail("Only R4/R5 members can hold special positions.", 403);
+      if (member.alliance_rank !== "R4") return fail("Only R4 members can hold special positions.", 403);
       const { error } = await supabaseAdmin.from("df_alliance_position_assignments").upsert({
         alliance_id: alliance.id, member_id: memberId, position_key: positionKey, assignment_type: assignmentType, updated_at: new Date().toISOString(),
       }, { onConflict: "alliance_id,position_key,assignment_type" });
