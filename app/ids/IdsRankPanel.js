@@ -29,12 +29,14 @@ function RankMember({ member, index }) {
 }
 
 export default function IdsRankPanel() {
-  const [data, setData] = useState({ ranking: [], history: [] });
+  const [data, setData] = useState({ ranking: [], history: [], bgbMatches: [] });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [source, setSource] = useState("bgb");
   const [period, setPeriod] = useState("month");
   const [value, setValue] = useState(new Date().toISOString().slice(0,7));
+  const [bgbTeam, setBgbTeam] = useState("A");
+  const [bgbMatchId, setBgbMatchId] = useState("");
 
   const load = async () => {
     setLoading(true); setError("");
@@ -48,13 +50,17 @@ export default function IdsRankPanel() {
   };
 
   useEffect(() => { load(); }, []);
+  const teamMatches = useMemo(() => (data.bgbMatches || []).filter((match) => match.team_key === bgbTeam), [data.bgbMatches, bgbTeam]);
+  const selectedBgbMatchId = teamMatches.some((match) => match.id === bgbMatchId) ? bgbMatchId : (teamMatches[0]?.id || "");
   const history = useMemo(() => (data.history || []).filter((row) => {
     if (row.source_key !== source) return false;
+    if (source === "bgb") return Boolean(selectedBgbMatchId) && row.source_ref === selectedBgbMatchId;
     if (period === "date") return row.event_date === value;
     if (period === "month") return (row.event_date || "").startsWith(value);
     if (period === "year") return (row.event_date || "").startsWith(value);
     return true;
-  }), [data.history, source, period, value]);
+  }), [data.history, source, period, value, selectedBgbMatchId]);
+  const formatMatchTime = (match) => new Intl.DateTimeFormat("id-ID", { timeZone: "Etc/GMT+2", dateStyle: "medium", timeStyle: "short" }).format(new Date(match.match_at)) + " · " + match.opponent_name;
   const tabs = sourceTabs.map((tab) => ({ value: tab.value, label: tab.label, content: null }));
 
   return (
@@ -83,12 +89,25 @@ export default function IdsRankPanel() {
         <div className="ids-point-source-tabs">
           {sourceTabs.map((tab) => <button type="button" key={tab.value} className={source === tab.value ? "is-active" : ""} onClick={() => setSource(tab.value)}><SvgIcon name={tab.icon} size="1rem" />{tab.label}</button>)}
         </div>
-        <div className="ids-point-filters">
-          <div className="ids-point-period-tabs">
-            {[["date","Tanggal"],["month","Bulan"],["year","Tahun"]].map(([key,label]) => <button type="button" key={key} className={period === key ? "is-active" : ""} onClick={() => { setPeriod(key); setValue(key === "year" ? new Date().getFullYear().toString() : key === "month" ? new Date().toISOString().slice(0,7) : new Date().toISOString().slice(0,10)); }}>{label}</button>)}
+        {source === "bgb" ? (
+          <div className="ids-bgb-ledger-filters">
+            <div className="ids-bgb-team-tabs" role="tablist" aria-label="Pilih tim BGB">
+              {[["A","Tim A"],["B","Tim B"]].map(([team,label]) => <button type="button" role="tab" aria-selected={bgbTeam === team} key={team} className={bgbTeam === team ? "is-active" : ""} onClick={() => { setBgbTeam(team); setBgbMatchId(""); }}>{label}</button>)}
+            </div>
+            <label className="ids-bgb-match-select"><span>Waktu pertandingan · Tim {bgbTeam}</span>
+              <select aria-label={"Pilih waktu pertandingan Tim " + bgbTeam} value={selectedBgbMatchId} onChange={(event) => setBgbMatchId(event.target.value)}>
+                {teamMatches.length ? teamMatches.map((match) => <option key={match.id} value={match.id}>{formatMatchTime(match)}</option>) : <option value="">Belum ada pertandingan terdaftar</option>}
+              </select>
+            </label>
           </div>
-          <TextField aria-label="Filter periode" type={period === "year" ? "number" : period === "month" ? "month" : "date"} value={value} onChange={(event) => setValue(event.target.value)} />
-        </div>
+        ) : (
+          <div className="ids-point-filters">
+            <div className="ids-point-period-tabs">
+              {[["date","Tanggal"],["month","Bulan"],["year","Tahun"]].map(([key,label]) => <button type="button" key={key} className={period === key ? "is-active" : ""} onClick={() => { setPeriod(key); setValue(key === "year" ? new Date().getFullYear().toString() : key === "month" ? new Date().toISOString().slice(0,7) : new Date().toISOString().slice(0,10)); }}>{label}</button>)}
+            </div>
+            <TextField aria-label="Filter periode" type={period === "year" ? "number" : period === "month" ? "month" : "date"} value={value} onChange={(event) => setValue(event.target.value)} />
+          </div>
+        )}
         {loading ? <div className="ids-feedback-loading">Memuat riwayat...</div> : history.length ? (
           <div className="ids-point-history-list">{history.map((row) => <div className="ids-point-history-row" key={row.id}><div><strong>{row.member?.nickname || row.reason}</strong><em>{row.reason}</em><span>{row.source_key === "bgb" && row.bgb_match?.match_at ? new Intl.DateTimeFormat("id-ID", { timeZone: "Etc/GMT+2", dateStyle: "medium", timeStyle: "short" }).format(new Date(row.bgb_match.match_at)) + " · Waktu Server" : dateLabel(row.event_date)}{row.bgb_match ? " · Team " + row.bgb_match.team_key + " vs " + row.bgb_match.opponent_name : ""}{row.source_rank ? " · Rank " + row.source_rank : ""}{row.source_score != null ? " · Nilai " + numberFormat.format(row.source_score) : ""}</span></div><b className={row.points_delta < 0 ? "is-negative" : ""}>{row.points_delta > 0 ? "+" : ""}{numberFormat.format(row.points_delta)} pts</b></div>)}</div>
         ) : <EmptyState title="Belum ada riwayat" description="Belum ada transaksi pada kategori dan periode ini." icon={<SvgIcon name="calendar" size="xl" />} />}
