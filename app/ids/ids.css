@@ -442,3 +442,17 @@
 .ids-point-delete-confirm{border-color:var(--df-danger)!important;background:var(--df-danger);color:#fff}
 .ids-point-delete-actions button:disabled,.ids-point-delete-button:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:420px){.ids-point-history-row{gap:.4rem}.ids-point-delete-button{flex-basis:2rem;width:2rem;height:2rem}}
+
+/* IDS rank: one admin delete entry point and selectable point-history rows */
+.ids-leaderboard-heading-actions{display:flex;align-items:center;gap:.65rem}
+.ids-rank-delete-toggle{display:grid;place-items:center;width:2rem;height:2rem;padding:0;border:1px solid var(--df-border);border-radius:var(--df-radius-md);background:var(--df-surface);color:var(--df-danger);cursor:pointer}
+.ids-rank-delete-toggle.is-active{border-color:var(--df-danger);background:color-mix(in srgb,var(--df-danger) 12%,var(--df-surface))}
+.ids-rank-delete-toggle svg{width:1.1rem;height:1.1rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ids-point-date-select{width:100%;min-height:2.65rem;padding:.55rem .7rem;border:1px solid var(--df-border);border-radius:var(--df-radius-md);background:var(--df-surface);color:var(--df-text);font:inherit;font-size:.82rem}
+.ids-point-history-check{width:1.1rem;height:1.1rem;flex:0 0 1.1rem;accent-color:var(--df-accent)}
+.ids-point-history-row.is-selected{background:color-mix(in srgb,var(--df-primary-soft) 40%,transparent)}
+.ids-point-delete-selection{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.7rem 0}
+.ids-point-delete-selection span{color:var(--df-text-muted);font-size:.78rem}
+.ids-point-delete-selection button{min-height:2.4rem;padding:.45rem .8rem;border:1px solid var(--df-danger);border-radius:var(--df-radius-md);background:var(--df-danger);color:#fff;font:inherit;font-size:.78rem;font-weight:800}
+.ids-point-delete-selection button:disabled{opacity:.45}
+.ids-bgb-panel-tabs{display:none!important}
