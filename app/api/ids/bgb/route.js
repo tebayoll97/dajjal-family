@@ -39,7 +39,7 @@ export async function GET(request) {
   try {
     const [{ data: ownAlliance, error: allianceError }, { data: members, error: memberError }] = await Promise.all([
       alliance(),
-      supabaseAdmin.from("df_alliance_members").select("id,nickname,alliance_rank,avatar_url,status").eq("status", "active"),
+      supabaseAdmin.from("df_alliance_members").select("id,nickname,alliance_rank,avatar_url,status").eq("alliance_id", ownAlliance.id).eq("status", "active"),
     ]);
     if (allianceError || !ownAlliance || memberError) return fail("Unable to load BGB data.", 500);
     const { data: matches, error } = await supabaseAdmin.from("df_bgb_matches")
