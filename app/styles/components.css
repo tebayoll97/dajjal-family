@@ -532,3 +532,12 @@
 .ui-bottom-navigation.is-equal .ui-bottom-navigation-item{min-height:var(--df-bottom-nav-item-height);margin:0;border-radius:0;background:transparent;box-shadow:none;transform:none}
 .ui-bottom-navigation.is-equal .ui-bottom-navigation-item:hover{background:var(--df-primary-soft)}
 .ui-bottom-navigation.is-equal .ui-bottom-navigation-item[aria-current="page"],.ui-bottom-navigation.is-equal .ui-bottom-navigation-item[aria-pressed="true"]{color:var(--df-bottom-nav-accent,var(--df-primary))}
+
+/* Accordion panel visibility is explicit so closed content never leaks into layout. */
+.ui-accordion-panel[aria-hidden="true"]{display:none!important}
+.ui-accordion-panel[aria-hidden="false"]{display:block}
+.ui-accordion-item{overflow:hidden}
+.ui-accordion-trigger{transition:background var(--df-duration-fast) var(--df-motion-standard),color var(--df-duration-fast) var(--df-motion-standard)}
+.ui-accordion-trigger[aria-expanded="true"]{background:var(--df-primary-soft);color:var(--df-text)}
+.ui-accordion-panel-inner{min-width:0}
+@media(prefers-reduced-motion:reduce){.ui-accordion-trigger{transition:none}}
