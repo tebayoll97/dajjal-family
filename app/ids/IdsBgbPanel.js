@@ -5,13 +5,12 @@ import { Button, Card, EmptyState, SvgIcon } from "@/app/components/ui";
 
 const ZONE = "Etc/GMT+2";
 const rankOrder = { R5: 0, R4: 1, R3: 2, R2: 3, R1: 4 };
-function serverInputValue() {
-  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: ZONE, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date());
+function serverDateInputValue() {
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: ZONE, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
   const p = Object.fromEntries(parts.map((x) => [x.type, x.value]));
-  return p.year + "-" + p.month + "-" + p.day + "T" + p.hour + ":" + p.minute;
+  return p.year + "-" + p.month + "-" + p.day;
 }
-function serverInputToIso(value) {
-  const [date, time] = value.split("T");
+function serverInputToIso(value, time) {
   const [y,m,d] = date.split("-").map(Number);
   const [h,min] = time.split(":").map(Number);
   return new Date(Date.UTC(y,m-1,d,h,min) + 2 * 60 * 60 * 1000).toISOString();
@@ -20,8 +19,8 @@ function formatServerTime(value, language) {
   return new Intl.DateTimeFormat(language === "en" ? "en-GB" : "id-ID", { timeZone: ZONE, dateStyle: "medium", timeStyle: "short" }).format(new Date(value)) + (language === "en" ? " Server Time" : " Waktu Server");
 }
 const labels = {
-  id: { title:"Riwayat Pertandingan BGB", register:"Daftarkan Pemain", date:"Tanggal & waktu (Time Server)", team:"Tim", opponent:"Aliansi lawan", opponentPlaceholder:"Nama aliansi lawan", submit:"DAFTARKAN", participating:"Ikut", absent:"Tidak", empty:"Belum ada riwayat pertandingan.", edit:"Edit Partisipasi", result:"Edit Hasil", win:"Menang", loss:"Kalah", save:"Simpan perubahan", cancel:"Batal", teamA:"TIM A", teamB:"TIM B", own:"IDS", vs:"VS", completed:"Selesai", scheduled:"Terdaftar", noStatus:"Belum ditentukan", adminOnly:"Daftar peserta hanya dapat diubah admin." },
-  en: { title:"BGB Match History", register:"Register Players", date:"Date & time (Server Time)", team:"Team", opponent:"Opponent alliance", opponentPlaceholder:"Opponent alliance name", submit:"REGISTER", participating:"Participating", absent:"Not participating", empty:"No match history yet.", edit:"Edit Participation", result:"Edit Result", win:"Win", loss:"Loss", save:"Save changes", cancel:"Cancel", teamA:"TEAM A", teamB:"TEAM B", own:"IDS", vs:"VS", completed:"Completed", scheduled:"Registered", noStatus:"Not set", adminOnly:"Only admins can edit participants." },
+  id: { title:"Riwayat Pertandingan BGB", register:"Daftarkan Pemain", date:"Tanggal pertandingan", team:"Tim", opponent:"Aliansi lawan", opponentPlaceholder:"Nama aliansi lawan", submit:"DAFTARKAN", participating:"Ikut", absent:"Tidak", empty:"Belum ada riwayat pertandingan.", edit:"Edit Partisipasi", result:"Edit Hasil", win:"Menang", loss:"Kalah", save:"Simpan perubahan", cancel:"Batal", teamA:"TIM A", teamB:"TIM B", own:"IDS", vs:"VS", completed:"Selesai", scheduled:"Terdaftar", noStatus:"Belum ditentukan", adminOnly:"Daftar peserta hanya dapat diubah admin." },
+  en: { title:"BGB Match History", register:"Register Players", date:"Match date", team:"Team", opponent:"Opponent alliance", opponentPlaceholder:"Opponent alliance name", submit:"REGISTER", participating:"Participating", absent:"Not participating", empty:"No match history yet.", edit:"Edit Participation", result:"Edit Result", win:"Win", loss:"Loss", save:"Save changes", cancel:"Cancel", teamA:"TEAM A", teamB:"TEAM B", own:"IDS", vs:"VS", completed:"Completed", scheduled:"Registered", noStatus:"Not set", adminOnly:"Only admins can edit participants." },
 };
 
 export default function IdsBgbPanel({ accessToken = "", language = "id" }) {
@@ -33,7 +32,8 @@ export default function IdsBgbPanel({ accessToken = "", language = "id" }) {
   const [error,setError] = useState("");
   const [notice,setNotice] = useState("");
   const [showForm,setShowForm] = useState(false);
-  const [matchAt,setMatchAt] = useState(serverInputValue);
+  const [matchDate,setMatchDate] = useState(serverDateInputValue);
+  const [matchTime,setMatchTime] = useState("");
   const [team,setTeam] = useState("A");
   const [activeHistoryTeam,setActiveHistoryTeam] = useState("A");
   const [opponent,setOpponent] = useState("");
@@ -81,10 +81,10 @@ export default function IdsBgbPanel({ accessToken = "", language = "id" }) {
   return <section className="ids-bgb-management">
     {error ? <p className="ids-form-alert" role="alert">{error}</p> : null}
     {notice ? <p className="ids-form-success" role="status">{notice}</p> : null}
-    {data.isAdmin ? <div className="ids-bgb-admin-actions"><Button onClick={()=>{setShowForm((v)=>!v);setStatuses({});setMatchAt(serverInputValue());}}><SvgIcon name="plus" size="sm"/>{t.register}</Button></div> : null}
+    {data.isAdmin ? <div className="ids-bgb-admin-actions"><Button onClick={()=>{setShowForm((v)=>!v);setStatuses({});setMatchDate(serverDateInputValue());setMatchTime("");}}><SvgIcon name="plus" size="sm"/>{t.register}</Button></div> : null}
     {showForm && data.isAdmin ? <Card className="ids-bgb-register-card">
-      <form onSubmit={(event)=>{event.preventDefault();send({action:"create_match",match_at:serverInputToIso(matchAt),team_key:team,opponent_name:opponent,participants:data.members.filter((m)=>statuses[m.id]).map((m)=>({member_id:m.id,participation_status:statuses[m.id]}))}).then((ok)=>{if(ok){setOpponent("");setStatuses({});}});}}>
-        <label className="ids-bgb-field"><span>{t.date}</span><input type="datetime-local" value={matchAt} onChange={(e)=>setMatchAt(e.target.value)} required/></label>
+      <form onSubmit={(event)=>{event.preventDefault();send({action:"create_match",match_at:serverInputToIso(matchDate,matchTime),team_key:team,opponent_name:opponent,participants:data.members.filter((m)=>statuses[m.id]).map((m)=>({member_id:m.id,participation_status:statuses[m.id]}))}).then((ok)=>{if(ok){setOpponent("");setStatuses({});}});}}>
+        <div className="ids-bgb-date-time"><label className="ids-bgb-field"><span>{t.date}</span><input type="date" value={matchDate} onChange={(e)=>setMatchDate(e.target.value)} autoFocus required/></label><label className="ids-bgb-field"><span>{en?"Time (Server Time)":"Waktu (Time Server)"}</span><input type="time" value={matchTime} onChange={(e)=>setMatchTime(e.target.value)} required/></label></div>
         <label className="ids-bgb-field"><span>{t.team}</span><select value={team} onChange={(e)=>setTeam(e.target.value)}><option value="A">{t.teamA}</option><option value="B">{t.teamB}</option></select></label>
         <div className="ids-bgb-vs-row"><strong>{t.own}</strong><span>{t.vs}</span><input value={opponent} onChange={(e)=>setOpponent(e.target.value.slice(0,80))} placeholder={t.opponentPlaceholder} maxLength={80} required/></div>
         <h3>{en?"Alliance members":"Anggota aliansi"}</h3>
@@ -97,10 +97,10 @@ export default function IdsBgbPanel({ accessToken = "", language = "id" }) {
             </div>
           </div>)}
         </div>
-        <div className="ids-bgb-form-actions"><Button type="submit" disabled={saving||!opponent.trim()||!Object.values(statuses).some(Boolean)} loading={saving}>{t.submit}</Button><Button type="button" variant="ghost" onClick={()=>setShowForm(false)}>{t.cancel}</Button></div>
+        <div className="ids-bgb-form-actions"><Button type="submit" disabled={saving||!matchDate||!matchTime||!opponent.trim()||!Object.values(statuses).some(Boolean)} loading={saving}>{t.submit}</Button><Button type="button" variant="ghost" onClick={()=>setShowForm(false)}>{t.cancel}</Button></div>
       </form>
     </Card> : null}
-    {loading ? <div className="ids-feedback-loading">Loading...</div> : <>
+    {!showForm && (loading ? <div className="ids-feedback-loading">Loading...</div> : <>
       <div className="ids-bgb-team-tabs" role="tablist" aria-label={en ? "BGB team history" : "Riwayat tim BGB"}>
         {["A","B"].map((key)=><button key={key} type="button" role="tab" aria-selected={activeHistoryTeam===key} className={activeHistoryTeam===key?"is-active":""} onClick={()=>setActiveHistoryTeam(key)}>{key==="A"?t.teamA:t.teamB}<span>{teamMatches(key).length}</span></button>)}
       </div>
@@ -111,7 +111,7 @@ export default function IdsBgbPanel({ accessToken = "", language = "id" }) {
         {data.isAdmin ? <div className="ids-bgb-match-actions"><Button size="sm" variant="secondary" onClick={()=>openEdit(match)}>{t.edit}</Button><><Button size="sm" variant="secondary" onClick={()=>send({action:"edit_result",match_id:match.id,result:"win"})}>{t.result}: {t.win}</Button><Button size="sm" variant="secondary" onClick={()=>send({action:"edit_result",match_id:match.id,result:"loss"})}>{t.result}: {t.loss}</Button></></div> : null}
       </article>) : <EmptyState title={activeHistoryTeam==="A"?t.teamA:t.teamB} description={t.empty} icon={<SvgIcon name="users" size="xl"/>}/>}
     </Card></>}
-    {editing && data.isAdmin ? <Card className="ids-bgb-edit-card"><h3>{t.edit} · {editing.opponent_name}</h3>
+    {editing && data.isAdmin && !showForm ? <Card className="ids-bgb-edit-card"><h3>{t.edit} · {editing.opponent_name}</h3>
       <div className="ids-bgb-participant-list">{editing.participants.map((p)=><div className="ids-bgb-participant" key={p.id}>
         <div><strong>{p.nickname_snapshot}</strong><small>{p.rank_snapshot}</small></div>
         <div className="ids-bgb-radio-group">
