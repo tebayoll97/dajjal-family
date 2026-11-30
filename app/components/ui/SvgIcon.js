@@ -46,6 +46,7 @@ const iconPaths = {
   house: <><path d="m3 10 9-7 9 7"/><path d="M5 9v12h14V9M9 21v-7h6v7"/></>,
   mars: <><circle cx="10" cy="14" r="5"/><path d="m14 10 6-6m-5 0h5v5"/></>,
   venus: <><circle cx="12" cy="8" r="5"/><path d="M12 13v8m-4-4h8"/></>,
+  "hq-building": <><path d="M4 21V7l8-4 8 4v14"/><path d="M2 21h20M8 10h1m6 0h1M8 14h1m6 0h1M10 21v-4h4v4"/></>,
   pencil: <><path d="m15 5 4 4M4 20l4-.8L20 7a2.1 2.1 0 0 0-3-3L5 16l-1 4Z"/></>,
 };
 export default function SvgIcon({ name, size = "var(--df-icon-size-md)", strokeWidth = "var(--df-icon-stroke)", className = "", label }) {
