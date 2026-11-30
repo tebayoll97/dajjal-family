@@ -208,27 +208,7 @@ export async function POST(request) {
       return json({ success: true, occurrence: data }, 201);
     }
 
-    if (body?.action === "mark_attendance") {
-      const occurrenceId = typeof body.occurrence_id === "string" ? body.occurrence_id : "";
-      const memberId = typeof body.member_id === "string" ? body.member_id : "";
-      const present = body.present === true;
-      const points = Number(body.points);
-      if (!occurrenceId || !memberId || !Number.isInteger(points) || points < 0 || points > 100000) {
-        return fail("Invalid attendance data.");
-      }
-      const { data, error } = await supabaseAdmin.rpc("df_set_event_attendance", {
-        p_occurrence_id: occurrenceId,
-        p_member_id: memberId,
-        p_present: present,
-        p_points: points,
-        p_actor: auth.user.id,
-      });
-      if (error) {
-        console.error("IDS attendance update failed:", error);
-        return fail("Unable to save attendance.", 500);
-      }
-      return json({ success: true, attendance: data?.[0] || null });
-    }
+    if (body?.action === "mark_attendance") return fail("Quick attendance has been retired. Use BGB match participation.", 410);
 
     if (body?.action === "edit_profile") {
       const memberId = typeof body.member_id === "string" ? body.member_id : "";
