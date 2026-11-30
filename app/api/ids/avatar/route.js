@@ -49,7 +49,7 @@ export async function POST(request) {
       .eq("id", memberId).eq("alliance_id", alliance.id).maybeSingle();
     if (memberError || !member) return json({ error: "Player not found." }, 404);
 
-    const objectPath = `${FOLDER}/${memberId}.${extension}`;
+    const objectPath = `${FOLDER}/${memberId}-${crypto.randomUUID()}.${extension}`;
     const bytes = await file.arrayBuffer();
     const { error: uploadError } = await supabaseAdmin.storage.from(BUCKET).upload(objectPath, bytes, {
       contentType: file.type,
