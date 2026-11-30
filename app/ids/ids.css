@@ -145,3 +145,31 @@
 .ids-member-avatar{overflow:hidden}
 .ids-member-avatar img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
 .ids-member-details{display:grid;gap:.2rem;min-width:0}
+
+/* IDS roster polish: R5 leader, compact identity and adaptive nicknames. */
+.ids-position-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.ids-r5-position{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;align-items:center;justify-items:start;column-gap:var(--df-space-2);text-align:left}
+.ids-r5-position .ids-position-icon{grid-row:1/3}
+.ids-r5-position .ids-position-label{align-self:end}
+.ids-r5-position>strong{grid-column:2;justify-self:start;overflow-wrap:anywhere}
+.ids-r5-position .ids-position-assistant{grid-column:2}
+.ids-member-identity{grid-template-columns:2.25rem minmax(0,1fr);min-width:0}
+.ids-member-details{min-width:0;overflow:hidden}
+.ids-member-name{display:flex;align-items:center;justify-content:flex-start;gap:.25rem;min-width:0;max-width:100%;overflow:hidden;white-space:normal}
+.ids-member-name-text{display:block;min-width:0;max-width:100%;font-size:.75rem;line-height:1.12;font-weight:700;overflow-wrap:anywhere;word-break:normal}
+.ids-member-name.is-medium .ids-member-name-text{font-size:.6875rem}
+.ids-member-name.is-long .ids-member-name-text{font-size:.625rem;letter-spacing:-.015em}
+.ids-gender-male,.ids-gender-female{order:-1;flex:0 0 .8rem}
+.ids-member-hq{display:flex;align-items:center;gap:.22rem;color:var(--df-text-secondary);font-size:.6rem;line-height:1}
+.ids-member-hq .ui-icon{color:var(--df-text-muted);width:.72rem!important;height:.72rem!important}
+.ids-hq-level{min-width:.95rem;height:.95rem;border-radius:.25rem;font-size:.58rem}
+.ids-member-caption{display:none!important}
+@media(max-width:760px){
+  .ids-position-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .ids-r5-position{grid-column:1/-1;grid-template-columns:auto minmax(0,1fr);padding:var(--df-space-2) var(--df-space-3)}
+  .ids-member-identity{grid-template-columns:1.75rem minmax(0,1fr);column-gap:var(--df-space-2);padding:var(--df-space-2)}
+  .ids-member-name-text{font-size:.6875rem}
+  .ids-member-name.is-medium .ids-member-name-text{font-size:.625rem}
+  .ids-member-name.is-long .ids-member-name-text{font-size:.5625rem}
+  .ids-member-hq{font-size:.55rem}
+}
