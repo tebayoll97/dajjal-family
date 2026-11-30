@@ -371,11 +371,11 @@ export default function IdsClient() {
 
   useEffect(() => { loadRoster(); }, [loadRoster]);
 
-  function openRosterEditor(member) {
+  const openRosterEditor = useCallback((member) => {
     setEditingRosterMember(member);
     setRosterEditDraft({ nickname: member.nickname || "", gender: member.gender || "", hq_level: member.hq_level ? String(member.hq_level) : "", rank: member.alliance_rank || "R1" });
     setRosterEditError("");
-  }
+  }, []);
 
   async function saveRosterEditor(event) {
     event.preventDefault();
