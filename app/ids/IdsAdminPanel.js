@@ -52,22 +52,6 @@ export default function IdsAdminPanel({ accessToken = "", language = "id", onRos
       <TextField as="select" label={copy.rank} value={rank} onChange={e=>setRank(e.target.value)}>{RANKS.map(v=><option key={v}>{v}</option>)}</TextField>
       <Button type="submit" wide disabled={saving||!accessToken} loading={saving}>{copy.save}</Button>
     </form></Card>
-    <Card className="ids-admin-card ids-admin-card--attendance"><h3>{copy.attendance}</h3><form className="ids-admin-form" onSubmit={createOccurrence}>
-      <TextField as="select" label={copy.event} value={eventId} onChange={e=>setEventId(e.target.value)} required><option value="">—</option>{data.events.map(row=><option key={row.id} value={row.id}>{row.title}</option>)}</TextField>
-      <div className="ids-admin-inline-fields"><TextField type="date" label={copy.date} value={date} onChange={e=>setDate(e.target.value)} required/><TextField type="time" label={copy.time} value={time} onChange={e=>setTime(e.target.value)} required/></div>
-      <Button type="submit" variant="secondary" wide disabled={saving||!eventId} loading={saving}>{copy.create}</Button>
-    </form>
-    {data.occurrences.length?<><TextField as="select" label={copy.choose} value={selectedOccurrence} onChange={e=>setSelectedOccurrence(e.target.value)}>{data.occurrences.map(row=><option key={row.id} value={row.id}>{row.event?.title||"Event"} · {new Date(row.starts_at).toLocaleString(en?"en-GB":"id-ID")}</option>)}</TextField><TextField type="number" label={copy.points} min="0" max="100000" value={points} onChange={e=>setPoints(e.target.value)}/></>:<p className="ids-admin-empty">{copy.noSessions}</p>}</Card>
-    {data.occurrences.length && members.length ? <Card className="ids-admin-card ids-admin-card--attendance-tools">
-      <h3>{en?"Quick attendance":"Absensi cepat"}</h3>
-      <TextField as="select" label={en?"Select member":"Pilih anggota"} value={selectedMember?.id||""} onChange={e=>setSelectedMemberId(e.target.value)}>
-        {members.map(member=><option key={member.id} value={member.id}>{member.nickname} · {member.alliance_rank}</option>)}
-      </TextField>
-      {selectedMember && selectedOccurrence ? <div className="ids-admin-attendance-actions">
-        <Button size="sm" variant={attendanceMap.get(selectedMember.id)?.attendance_status==="present"?"primary":"secondary"} disabled={saving} onClick={()=>mark(selectedMember,true)}>{copy.present}</Button>
-        <Button size="sm" variant={attendanceMap.get(selectedMember.id)?.attendance_status==="absent"?"danger":"ghost"} disabled={saving} onClick={()=>mark(selectedMember,false)}>{copy.absent}</Button>
-      </div> : null}
-      <p className="ids-admin-help">{en?"Member management is available from the pencil icon on each roster card.":"Pengelolaan anggota tersedia melalui ikon pensil pada setiap card roster."}</p>
-    </Card> : null}
+
   </section>;
 }
