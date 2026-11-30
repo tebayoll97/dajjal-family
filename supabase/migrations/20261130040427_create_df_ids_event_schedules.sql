@@ -18,11 +18,12 @@ create table if not exists public.df_ids_event_schedules (
       'zombie_siege_r2',
       'bgb',
       'capital_war',
-      'svs'
+      'svs',
+      'mutant_beast'
     )
   ),
   constraint df_ids_event_schedules_recurrence_check check (
-    recurrence in ('none', 'weekly', 'biweekly')
+    recurrence in ('none', 'weekly', 'biweekly', 'every3days')
   ),
   constraint df_ids_event_schedules_dates_check check (
     ends_at is null or ends_at >= starts_at
