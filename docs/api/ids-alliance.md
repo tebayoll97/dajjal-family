@@ -27,3 +27,17 @@ The first page release contains only member names visible in the supplied game s
 - Zombie Siege Round 1 and Round 2 default to a biweekly recurrence; administrators may adjust recurrence in the editor. Event bars can span multiple calendar dates through start_date/end_date.
 - Storage: public.df_ids_event_schedules. RLS enabled, no direct anon/authenticated table privileges, and all reads/writes are mediated by server routes using the server-only service-role client. Admin actor and timestamps are recorded on each schedule row.
 - The SQL migration is additive and is committed at supabase/migrations/20261130040427_create_df_ids_event_schedules.sql. It has not been applied to production because production schema changes require separate owner approval.
+
+
+## Multi-alliance roster and quick attendance foundation
+
+- The additive schema migration `20261130150000_create_multi_alliance_attendance_points.sql` defines shared server, alliance, member, event, occurrence, attendance, and point-ledger tables. The first seeded tenant is IDS on Darkwar Survival Server 278. No member names or attendance records are seeded.
+- Each member belongs to one alliance in the current model. In-game rank is constrained to R1–R5. Historical alliance transfers are intentionally out of scope.
+- Event attendance is marked by an authorized administrator from the existing roster; members do not self-register for attendance.
+- One attendance row is allowed per member per event occurrence. `df_set_event_attendance` atomically upserts attendance and its associated point-ledger entry; marking absent removes the linked award, preventing duplicate or stale points.
+- Member totals are derived from `df_member_point_transactions`; the client sorts members by rank and then descending total points. A separate all-ranks leaderboard is deferred.
+- `GET /api/ids/manage?occurrence_id=<UUID>` is admin-only and returns IDS roster, event definitions, recent occurrences, totals, and attendance for the selected occurrence.
+- `POST /api/ids/manage` is admin-only. Supported actions: `create_member`, `update_member`, `create_occurrence`, and `mark_attendance`. All database access uses the server-only service-role client after `verifyAdmin()`.
+- BGB event configuration is seeded as metadata: voting Monday/Tuesday at server times 02:00, 10:00, 19:00; team registration Wednesday/Thursday; closes Friday; event Sunday; each team supports 20 main and 10 reserve slots. Dedicated voting/team-assignment UI is a later implementation step.
+- RLS is enabled on every new table; browser roles have no direct table privileges. The attendance RPC is executable only by `service_role`.
+- Production database migration is not applied yet. The migration is committed to source; production schema approval remains a separate gate. The IDS admin panel stays unavailable until the schema is present.
