@@ -11,10 +11,10 @@ import "./ids.css";
 import IdsAdminPanel from "./IdsAdminPanel";
 
 const positions = [
-  { key: "war", icon: "swords", id: "Dewa Perang", en: "War Chief", member: "daddyisback", assistant: "" },
-  { key: "recruiter", icon: "user-plus", id: "Perekrut", en: "Recruiter", member: "Kosong", memberEn: "Vacant", assistant: "" },
-  { key: "muse", icon: "crown", id: "Dewi", en: "Muse", member: "-MF-", assistant: "" },
-  { key: "butler", icon: "camera", id: "Butler", en: "Butler", member: "LostMan", assistant: "" },
+  { key: "war", icon: "swords", id: "Dewa Perang", en: "War Chief" },
+  { key: "recruiter", icon: "user-plus", id: "Perekrut", en: "Recruiter" },
+  { key: "muse", icon: "crown", id: "Dewi", en: "Muse" },
+  { key: "butler", icon: "camera", id: "Butler", en: "Butler" },
 ];
 
 const rankDefinitions = [
@@ -217,8 +217,8 @@ function MemberIdentity({ member, language }) {
       <span className="ids-member-details">
         <span className="ids-member-name">
           {name}
-          {member?.gender === "male" ? <SvgIcon name="mars" size="xs" className="ids-gender-male" /> : null}
-          {member?.gender === "female" ? <SvgIcon name="venus" size="xs" className="ids-gender-female" /> : null}
+          {member?.gender === "male" ? <SvgIcon name="mars" size="0.75rem" className="ids-gender-male" /> : null}
+          {member?.gender === "female" ? <SvgIcon name="venus" size="0.75rem" className="ids-gender-female" /> : null}
         </span>
         {member?.hq_level ? <span className="ids-member-hq">HQ <b className="ids-hq-level">{member.hq_level}</b></span> : null}
         <span className="ids-member-caption">{language === "id" ? "Anggota IDS" : "IDS Member"}</span>
