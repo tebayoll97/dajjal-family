@@ -17,13 +17,35 @@ function dateLabel(value) {
 }
 
 function RankMember({ member, index }) {
-  const tier = index < 3 ? "top-" + (index + 1) : "";
   return (
-    <div className={"ids-leaderboard-row " + tier}>
-      <span className="ids-leaderboard-position">{index < 3 ? <SvgIcon name="medal" size="1.1rem" /> : String(index + 1).padStart(2, "0")}</span>
+    <div className="ids-leaderboard-row">
+      <span className="ids-leaderboard-position">{String(index + 1).padStart(2, "0")}</span>
       <span className="ids-leaderboard-avatar">{member.avatar_url ? <img src={member.avatar_url} alt="" loading="lazy" /> : <SvgIcon name="user" size="1rem" />}</span>
       <span className="ids-leaderboard-name">{member.nickname}<small>{member.alliance_rank}</small></span>
       <strong className="ids-leaderboard-points">{numberFormat.format(member.total_points)} <small>PTS</small></strong>
+    </div>
+  );
+}
+
+function RankPodium({ ranking = [] }) {
+  const podium = [
+    { place: 2, member: ranking[1], label: "RUNNER UP", medal: "SILVER" },
+    { place: 1, member: ranking[0], label: "CHAMPION", medal: "GOLD" },
+    { place: 3, member: ranking[2], label: "THIRD PLACE", medal: "BRONZE" },
+  ].filter((item) => item.member);
+  return (
+    <div className="ids-leaderboard-podium" aria-label="Podium tiga peringkat teratas">
+      {podium.map(({ place, member, label, medal }) => (
+        <article className={"ids-podium-card ids-podium-" + place} key={member.id}>
+          <div className="ids-podium-medal">{place === 1 ? <SvgIcon name="crown" size="1.15rem" /> : <SvgIcon name="medal" size="1.05rem" />}</div>
+          <span className="ids-podium-avatar">{member.avatar_url ? <img src={member.avatar_url} alt="" loading="lazy" /> : <SvgIcon name="user" size="1.2rem" />}</span>
+          <span className="ids-podium-tier">{medal}</span>
+          <strong className="ids-podium-name">{member.nickname}</strong>
+          <small className="ids-podium-role">{member.alliance_rank || "Member"}</small>
+          <strong className="ids-podium-points">{numberFormat.format(member.total_points)} <small>PTS</small></strong>
+          <div className="ids-podium-base"><b>{place}</b><span>{label}</span></div>
+        </article>
+      ))}
     </div>
   );
 }
@@ -89,7 +111,7 @@ export default function IdsRankPanel() {
         <div className="ids-leaderboard-heading"><span>RANKING MEMBER</span><span className="ids-leaderboard-heading-actions"><span>TOTAL POINTS</span>{data.isAdmin ? <button type="button" className={"ids-rank-delete-toggle" + (deleteMode ? " is-active" : "")} aria-label={deleteMode ? "Batalkan mode hapus" : "Pilih riwayat untuk dihapus"} title={deleteMode ? "Batalkan hapus" : "Hapus riwayat poin"} onClick={() => { setDeleteMode((v) => !v); setSelectedIds([]); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-.9 14H5.9L5 6m4 4v6m6-6v6"/></svg></button> : null}</span></div>
         {loading ? <div className="ids-feedback-loading">Memuat ranking...</div> : error ? <p className="ids-form-alert" role="alert">{error}</p> : data.ranking.length ? (
           <>
-            <div className="ids-leaderboard-podium">{data.ranking.slice(0,3).map((member,index) => <RankMember key={member.id} member={member} index={index} />)}</div>
+            <RankPodium ranking={data.ranking.slice(0, 3)} />
             <div className="ids-leaderboard-scroll" aria-label="Daftar ranking anggota lainnya">
               {data.ranking.slice(3).map((member,index) => <RankMember key={member.id} member={member} index={index+3} />)}
             </div>
@@ -144,9 +166,9 @@ export default function IdsRankPanel() {
       <div className="ids-point-rules">
         <div className="ids-section-heading"><div><p className="ids-eyebrow">POINT SYSTEM</p><h2>Aturan Perolehan Poin</h2></div></div>
         <Accordion className="ids-point-rules-accordion" ariaLabel="Rincian aturan perolehan poin" items={[
-          { value: "donation", title: <span className="ids-point-rule-title"><SvgIcon name="hand-coins" size="1.1rem" /> Donasi · Mingguan</span>, content: <div className="ids-point-rule-content"><p>Poin mingguan ditentukan dari peringkat donasi. Peringkat lebih tinggi memperoleh poin lebih besar.</p><div className="ids-point-rule-table"><div><strong>Peringkat</strong><strong>Poin</strong></div><div><span>1</span><b>100</b></div><div><span>2</span><b>90</b></div><div><span>3</span><b>80</b></div><div><span>4–5</span><b>70</b></div><div><span>6–10</span><b>60</b></div><div><span>11–20</span><b>50</b></div><div><span>21–50</span><b>40</b></div><div><span>51–100</span><b>30</b></div></div><ul><li>Donasi di bawah 5.000 memperoleh 10 poin.</li><li>Donasi 0 memperoleh 0 poin.</li><li>Perhitungan mengikuti pekan yang dipilih pada dropdown.</li></ul></div> },
-          { value: "vs", title: <span className="ids-point-rule-title"><SvgIcon name="trophy" size="1.1rem" /> Poin VS · Mingguan</span>, content: <div className="ids-point-rule-content"><p>Poin VS dihitung berdasarkan peringkat mingguan dan nilai skor yang tercatat.</p><div className="ids-point-rule-table"><div><strong>Peringkat</strong><strong>Poin</strong></div><div><span>1</span><b>100</b></div><div><span>2</span><b>90</b></div><div><span>3</span><b>80</b></div><div><span>4–5</span><b>70</b></div><div><span>6–10</span><b>60</b></div><div><span>11–20</span><b>50</b></div><div><span>21–50</span><b>40</b></div><div><span>51–100</span><b>30</b></div></div><ul><li>Skor 12.000.000 ke atas: tambahan 20 poin.</li><li>Skor 6.000.000–11.999.999: tambahan 10 poin.</li><li>Skor di bawah 6.000.000: tambahan 0 poin.</li><li>Perhitungan mengikuti pekan yang dipilih pada dropdown.</li></ul></div> },
-          { value: "bgb", title: <span className="ids-point-rule-title"><SvgIcon name="swords" size="1.1rem" /> BGB · Per pertandingan</span>, content: <div className="ids-point-rule-content"><p>Poin BGB dihitung setiap pertandingan yang telah diselesaikan. Poin kehadiran dan poin peringkat digabungkan.</p><div className="ids-point-rule-table"><div><strong>Status</strong><strong>Poin</strong></div><div><span>Utama / hadir</span><b>+100</b></div><div><span>Tidak hadir</span><b>−50</b></div></div><p className="ids-point-rule-note">Poin peringkat BGB yang tercatat ditambahkan ke poin kehadiran:</p><div className="ids-point-rule-table"><div><strong>Peringkat</strong><strong>Poin tambahan</strong></div><div><span>1–3</span><b>100 / 90 / 80</b></div><div><span>4–5</span><b>70</b></div><div><span>6–10</span><b>50</b></div><div><span>11–20</span><b>40</b></div><div><span>21–30</span><b>20</b></div></div><p>Contoh: peserta hadir dengan peringkat 4 memperoleh total 170 poin (100 + 70).</p></div> }
+          { value: "donation", title: <span className="ids-point-rule-title"><SvgIcon name="hand-coins" size="1.1rem" /> Donasi Mingguan</span>, content: <div className="ids-point-rule-content"><p>Setiap pekan, anggota mendapat poin sesuai posisi pada peringkat donasi. Semakin tinggi posisi, semakin besar poin yang diterima.</p><div className="ids-point-rule-table"><div><strong>01 · Posisi</strong><strong>Poin</strong></div><div><span>Juara 1</span><b>100</b></div><div><span>Posisi 2</span><b>90</b></div><div><span>Posisi 3</span><b>80</b></div><div><span>Posisi 4–5</span><b>70</b></div><div><span>Posisi 6–10</span><b>60</b></div><div><span>Posisi 11–20</span><b>50</b></div><div><span>Posisi 21–50</span><b>40</b></div><div><span>Posisi 51–100</span><b>30</b></div></div><div className="ids-point-rule-callout"><span className="ids-point-rule-number">02</span><div><strong>Donasi di bawah 5.000</strong><p>Mendapat 10 poin. Jika donasi 0, anggota mendapat 0 poin.</p></div></div><div className="ids-point-rule-callout"><span className="ids-point-rule-number">03</span><div><strong>Periode penilaian</strong><p>Poin dihitung dari data pada pekan yang dipilih di filter riwayat.</p></div></div></div> },
+          { value: "vs", title: <span className="ids-point-rule-title"><SvgIcon name="trophy" size="1.1rem" /> Poin VS Mingguan</span>, content: <div className="ids-point-rule-content"><p>Poin VS terdiri dari poin peringkat mingguan dan bonus berdasarkan skor VS anggota.</p><div className="ids-point-rule-table"><div><strong>01 · Posisi</strong><strong>Poin dasar</strong></div><div><span>Juara 1</span><b>100</b></div><div><span>Posisi 2</span><b>90</b></div><div><span>Posisi 3</span><b>80</b></div><div><span>Posisi 4–5</span><b>70</b></div><div><span>Posisi 6–10</span><b>60</b></div><div><span>Posisi 11–20</span><b>50</b></div><div><span>Posisi 21–50</span><b>40</b></div><div><span>Posisi 51–100</span><b>30</b></div></div><div className="ids-point-rule-callout"><span className="ids-point-rule-number">02</span><div><strong>Bonus skor VS</strong><p>Skor 12.000.000 atau lebih: +20 poin. Skor 6.000.000 sampai 11.999.999: +10 poin. Skor di bawah 6.000.000: tidak mendapat bonus.</p></div></div><div className="ids-point-rule-callout"><span className="ids-point-rule-number">03</span><div><strong>Periode penilaian</strong><p>Peringkat dan bonus mengikuti pekan yang dipilih pada filter.</p></div></div></div> },
+          { value: "bgb", title: <span className="ids-point-rule-title"><SvgIcon name="swords" size="1.1rem" /> BGB per Pertandingan</span>, content: <div className="ids-point-rule-content"><p>Poin BGB dihitung untuk setiap pertandingan. Total poin merupakan gabungan poin kehadiran dan poin tambahan dari peringkat.</p><div className="ids-point-rule-table"><div><strong>01 · Kehadiran</strong><strong>Poin</strong></div><div><span>Utama / hadir</span><b>+100</b></div><div><span>Tidak hadir</span><b>−50</b></div></div><div className="ids-point-rule-callout"><span className="ids-point-rule-number">02</span><div><strong>Bonus peringkat pertandingan</strong><p>Posisi 1 mendapat +100, posisi 2 +90, posisi 3 +80, posisi 4–5 +70, posisi 6–10 +50, posisi 11–20 +40, dan posisi 21–30 +20 poin.</p></div></div><div className="ids-point-rule-callout"><span className="ids-point-rule-number">03</span><div><strong>Contoh perhitungan</strong><p>Anggota hadir dan berada di posisi 4 mendapat 170 poin: 100 poin kehadiran + 70 poin peringkat.</p></div></div></div> }
         ]} />
         <p className="ids-point-rules-note">Seluruh poin bersifat akumulatif. Setiap transaksi dan hasil OCR tersimpan sebagai riwayat yang dapat ditelusuri.</p>
       </div>
