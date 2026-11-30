@@ -171,6 +171,10 @@ export async function POST(request) {
         console.error("IDS member update failed:", error);
         return fail("Unable to update member.", error ? 500 : 404);
       }
+      if (data.alliance_rank !== "R4") {
+        await supabaseAdmin.from("df_alliance_position_assignments")
+          .delete().eq("member_id", memberId).eq("alliance_id", alliance.id);
+      }
       return json({ success: true, member: data });
     }
 
