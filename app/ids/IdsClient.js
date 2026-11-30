@@ -207,7 +207,7 @@ const copy = {
   },
 };
 
-function MemberIdentity({ member }) {
+function MemberIdentity({ member, isAdmin = false, onEdit }) {
   const name = member?.nickname || "Unknown";
   const nameSize = name.length > 14 ? "is-long" : name.length > 10 ? "is-medium" : "";
   return (
@@ -223,6 +223,7 @@ function MemberIdentity({ member }) {
         </span>
         {member?.hq_level ? <span className="ids-member-hq"><SvgIcon name="hq-building" size="0.8rem" /><b className="ids-hq-level">{member.hq_level}</b></span> : null}
       </span>
+      {isAdmin ? <button type="button" className="ids-roster-edit-button" aria-label={"Edit " + name} title={"Edit " + name} onClick={() => onEdit?.(member)}><SvgIcon name="pencil" size="0.75rem" /></button> : null}
     </div>
   );
 }
@@ -269,6 +270,10 @@ export default function IdsClient() {
   const [rosterPositions, setRosterPositions] = useState([]);
   const [rosterLoading, setRosterLoading] = useState(true);
   const [rosterError, setRosterError] = useState("");
+  const [editingRosterMember, setEditingRosterMember] = useState(null);
+  const [rosterEditDraft, setRosterEditDraft] = useState({ nickname: "", gender: "", hq_level: "", rank: "" });
+  const [rosterEditSaving, setRosterEditSaving] = useState(false);
+  const [rosterEditError, setRosterEditError] = useState("");
   const [weekOffset, setWeekOffset] = useState(0);
   const [bgbTab, setBgbTab] = useState("A");
   const [eventRows, setEventRows] = useState([]);
@@ -365,6 +370,40 @@ export default function IdsClient() {
   }, [language]);
 
   useEffect(() => { loadRoster(); }, [loadRoster]);
+
+  function openRosterEditor(member) {
+    setEditingRosterMember(member);
+    setRosterEditDraft({ nickname: member.nickname || "", gender: member.gender || "", hq_level: member.hq_level ? String(member.hq_level) : "", rank: member.alliance_rank || "R1" });
+    setRosterEditError("");
+  }
+
+  async function saveRosterEditor(event) {
+    event.preventDefault();
+    if (!editingRosterMember) return;
+    const nickname = rosterEditDraft.nickname.trim();
+    const hq = rosterEditDraft.hq_level === "" ? null : Number(rosterEditDraft.hq_level);
+    if (!nickname || nickname.length > 40 || (hq !== null && (!Number.isInteger(hq) || hq < 1 || hq > 50))) {
+      setRosterEditError(language === "id" ? "Periksa nickname dan level HQ." : "Check the nickname and HQ level.");
+      return;
+    }
+    setRosterEditSaving(true);
+    setRosterEditError("");
+    try {
+      const headers = { "Content-Type": "application/json", Authorization: "Bearer " + accessToken };
+      const update = await fetch("/api/ids/manage", { method: "POST", headers, body: JSON.stringify({ action: "update_member", member_id: editingRosterMember.id, nickname, rank: rosterEditDraft.rank }) });
+      const updateResult = await update.json().catch(() => ({}));
+      if (!update.ok) throw new Error(updateResult.error || "Unable to update member.");
+      const profile = await fetch("/api/ids/manage", { method: "POST", headers, body: JSON.stringify({ action: "edit_profile", member_id: editingRosterMember.id, gender: rosterEditDraft.gender || null, hq_level: hq }) });
+      const profileResult = await profile.json().catch(() => ({}));
+      if (!profile.ok) throw new Error(profileResult.error || "Unable to update profile.");
+      setEditingRosterMember(null);
+      await loadRoster();
+    } catch (cause) {
+      setRosterEditError(cause?.message || (language === "id" ? "Perubahan tidak dapat disimpan." : "Changes could not be saved."));
+    } finally {
+      setRosterEditSaving(false);
+    }
+  }
 
   useEffect(() => {
     let active = true;
@@ -521,7 +560,7 @@ export default function IdsClient() {
       <div className="ids-feedback-loading" role="status">{language === "id" ? "Memuat anggota..." : "Loading members..."}</div>
     ) : rank.members.length ? (
       <div className="ids-member-grid">
-        {rank.members.map((member) => <MemberIdentity key={member.id} member={member} language={language} />)}
+        {rank.members.map((member) => <MemberIdentity key={member.id} member={member} isAdmin={isAdmin} onEdit={openRosterEditor} />)}
       </div>
     ) : (
       <EmptyState className="ids-roster-empty" icon={<SvgIcon name="users" size="xl" />}
@@ -584,6 +623,27 @@ export default function IdsClient() {
               ariaLabel={language === "id" ? "Struktur anggota aliansi" : "Alliance member structure"}
               items={accordionItems} multiple />
             {isAdmin ? <IdsAdminPanel accessToken={accessToken} language={language} onRosterChange={loadRoster} /> : null}
+            <Dialog open={Boolean(editingRosterMember)} onClose={() => setEditingRosterMember(null)}
+              title={language === "id" ? "Edit data pemain" : "Edit player"}
+              description={editingRosterMember?.nickname || ""}
+              closeLabel={language === "id" ? "Tutup form edit" : "Close edit form"}
+              className="ids-roster-edit-dialog">
+              <form className="ids-roster-edit-form" onSubmit={saveRosterEditor}>
+                <TextField label={language === "id" ? "Nickname pemain" : "Player nickname"} value={rosterEditDraft.nickname} maxLength={40} required onChange={(event) => setRosterEditDraft((value) => ({ ...value, nickname: event.target.value }))} />
+                <TextField as="select" label="Gender" value={rosterEditDraft.gender} onChange={(event) => setRosterEditDraft((value) => ({ ...value, gender: event.target.value }))}>
+                  <option value="">{language === "id" ? "Belum diatur" : "Not set"}</option><option value="male">{language === "id" ? "Laki-laki" : "Male"}</option><option value="female">{language === "id" ? "Perempuan" : "Female"}</option>
+                </TextField>
+                <TextField type="number" min="1" max="50" label="HQ / WT" value={rosterEditDraft.hq_level} onChange={(event) => setRosterEditDraft((value) => ({ ...value, hq_level: event.target.value }))} />
+                <TextField as="select" label={language === "id" ? "Role / Rank" : "Rank"} value={rosterEditDraft.rank} onChange={(event) => setRosterEditDraft((value) => ({ ...value, rank: event.target.value }))}>
+                  {rankDefinitions.slice().reverse().map((item) => <option key={item.rank} value={item.rank}>{item.rank} · {item.title}</option>)}
+                </TextField>
+                {rosterEditError ? <p className="ids-form-alert" role="alert">{rosterEditError}</p> : null}
+                <div className="ids-roster-edit-actions">
+                  <Button type="button" variant="ghost" onClick={() => setEditingRosterMember(null)} disabled={rosterEditSaving}>{language === "id" ? "Batal" : "Cancel"}</Button>
+                  <Button type="submit" disabled={rosterEditSaving || !accessToken} loading={rosterEditSaving}>{language === "id" ? "Simpan perubahan" : "Save changes"}</Button>
+                </div>
+              </form>
+            </Dialog>
           </section>
         ) : null}
 
