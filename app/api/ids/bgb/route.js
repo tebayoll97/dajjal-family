@@ -73,7 +73,7 @@ export async function POST(request) {
       const timestamp = Date.parse(body.match_at);
       const team = body.team_key;
       const opponent = typeof body.opponent_name === "string" ? body.opponent_name.trim() : "";
-      const rows = Array.isArray(body.participants) ? body.participants : [];
+      const rows = Array.isArray(body.participants) ? body.participants.filter((row) => row?.participation_status === "participating" || row?.participation_status === "not_participating") : [];
       if (!Number.isFinite(timestamp) || !["A","B"].includes(team) || !opponent || opponent.length > 80 || !rows.length || rows.length > 200) return fail("Check match details and participants.");
       const { data: roster, error: rosterError } = await supabaseAdmin.from("df_alliance_members")
         .select("id,nickname,alliance_rank").eq("alliance_id", ownAlliance.id).eq("status", "active");
