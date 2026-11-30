@@ -67,7 +67,7 @@ export async function POST(request) {
     const weekEnd = body.week_end;
     const transcription = typeof body.ocr_transcription === "string" ? body.ocr_transcription.trim() : "";
     const rows = Array.isArray(body.rows) ? body.rows : [];
-    if (!SOURCES.includes(source) || !/^\\d{4}-\\d{2}-\\d{2}$/.test(eventDate || "") || !/^\\d{4}-\\d{2}-\\d{2}$/.test(weekStart || "") || !/^\\d{4}-\\d{2}-\\d{2}$/.test(weekEnd || "") || !transcription || !rows.length || rows.length > 150) return fail("Invalid OCR import payload.");
+    if (!SOURCES.includes(source) || !/^\d{4}-\d{2}-\d{2}$/.test(eventDate || "") || !/^\d{4}-\d{2}-\d{2}$/.test(weekStart || "") || !/^\d{4}-\d{2}-\d{2}$/.test(weekEnd || "") || !transcription || !rows.length || rows.length > 150) return fail("Invalid OCR import payload.");
     const fingerprint = createHash("sha256").update([source,eventDate,weekStart,weekEnd,transcription].join("|")).digest("hex");
     const { data: alliance, error: allianceError } = await getAlliance();
     if (allianceError || !alliance) return fail("IDS alliance unavailable.", 500);
@@ -75,7 +75,7 @@ export async function POST(request) {
     if (existing) return fail("This OCR batch has already been imported.", 409);
     const { data: members, error: memberError } = await supabaseAdmin.from("df_alliance_members").select("id,nickname").eq("alliance_id", alliance.id);
     if (memberError) return fail("Unable to match IDS members.", 500);
-    const normalized = (value) => String(value || "").normalize("NFKC").trim().toLocaleLowerCase("id-ID").replace(/\\s+/g, " ");
+    const normalized = (value) => String(value || "").normalize("NFKC").trim().toLocaleLowerCase("id-ID").replace(/\s+/g, " ");
     const index = new Map();
     for (const member of members || []) {
       const key = normalized(member.nickname);
