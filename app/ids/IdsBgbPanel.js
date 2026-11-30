@@ -98,14 +98,14 @@ export default function IdsBgbPanel({ accessToken = "", language = "id" }) {
     </Card> : null}
     {loading ? <div className="ids-feedback-loading">Loading...</div> : <>
       <div className="ids-bgb-team-tabs" role="tablist" aria-label={en ? "BGB team history" : "Riwayat tim BGB"}>
-        {["A","B"].map((key)=><button key={key} type="button" role="tab" aria-selected={activeHistoryTeam===key} className={activeHistoryTeam===key?"is-active":""} onClick={()=>setActiveHistoryTeam(key)}>{key==="A"?t.teamA:t.teamB}<span>{teamMatches(key).length}</span></button>)}
+        {["A","B"].map((key)=><button key={key} type="button" role="tab" aria-selected={activeHistoryTeam===key} className={activeHistoryTeam===key?"is-active":""} onClick={()=>setActiveHistoryTeam(key)}>{activeHistoryTeam==="A"?t.teamA:t.teamB}<span>{teamMatches(activeHistoryTeam).length}</span></button>)}
       </div>
       <Card className="ids-bgb-team-history" key={activeHistoryTeam}>
-      {teamMatches(key).length ? teamMatches(key).map((match)=><article className="ids-bgb-match" key={match.id}>
+      {teamMatches(activeHistoryTeam).length ? teamMatches(activeHistoryTeam).map((match)=><article className="ids-bgb-match" key={match.id}>
         <header><div><strong>{t.own} {t.vs} {match.opponent_name}</strong><time>{formatServerTime(match.match_at,language)}</time></div><span className={"ids-bgb-match-status "+(match.status==="completed"?"is-complete":"")}>{match.status==="completed" ? t.completed+" · "+(match.result==="win"?t.win:t.loss):t.scheduled}</span></header>
         <div className="ids-bgb-match-participants">{match.participants.map((p)=><div className="ids-bgb-match-person" key={p.id}><span>{p.nickname_snapshot}<small>{p.rank_snapshot}</small></span><b className={p.participation_status==="participating"?"is-present":p.participation_status==="not_participating"?"is-absent":""}>{p.participation_status==="participating"?t.participating:p.participation_status==="not_participating"?t.absent:t.noStatus}</b></div>)}</div>
         {data.isAdmin ? <div className="ids-bgb-match-actions"><Button size="sm" variant="secondary" onClick={()=>openEdit(match)}>{t.edit}</Button><><Button size="sm" variant="secondary" onClick={()=>send({action:"edit_result",match_id:match.id,result:"win"})}>{t.result}: {t.win}</Button><Button size="sm" variant="secondary" onClick={()=>send({action:"edit_result",match_id:match.id,result:"loss"})}>{t.result}: {t.loss}</Button></></div> : null}
-      </article>) : <EmptyState title={key==="A"?t.teamA:t.teamB} description={t.empty} icon={<SvgIcon name="users" size="xl"/>}/>}
+      </article>) : <EmptyState title={activeHistoryTeam==="A"?t.teamA:t.teamB} description={t.empty} icon={<SvgIcon name="users" size="xl"/>}/>}
     </Card></>}
     {editing && data.isAdmin ? <Card className="ids-bgb-edit-card"><h3>{t.edit} · {editing.opponent_name}</h3>
       <div className="ids-bgb-participant-list">{editing.participants.map((p)=><div className="ids-bgb-participant" key={p.id}>
