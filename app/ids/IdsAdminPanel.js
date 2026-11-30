@@ -39,7 +39,8 @@ export default function IdsAdminPanel({ accessToken = "", language = "id" }) {
   const [notice, setNotice] = useState("");
 
   const request = useCallback(async (body) => {
-    const response = await fetch("/api/ids/manage", {
+    const endpoint = !body && selectedOccurrence ? "/api/ids/manage?occurrence_id=" + encodeURIComponent(selectedOccurrence) : "/api/ids/manage";
+    const response = await fetch(endpoint, {
       method: body ? "POST" : "GET",
       cache: "no-store",
       headers: {
@@ -51,7 +52,7 @@ export default function IdsAdminPanel({ accessToken = "", language = "id" }) {
     const result = await response.json().catch(() => ({}));
     if (!response.ok || result.storageReady === false) throw new Error(result.error || "storage-not-ready");
     return result;
-  }, [accessToken]);
+  }, [accessToken, selectedOccurrence]);
 
   const refresh = useCallback(async () => {
     setLoading(true);
