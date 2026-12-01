@@ -213,10 +213,11 @@ const copy = {
 function MemberIdentity({ member, isAdmin = false, onEdit }) {
   const name = member?.nickname || "Unknown";
   const nameSize = name.length > 14 ? "is-long" : name.length > 10 ? "is-medium" : "";
+  const initial = Array.from(name.trim())[0]?.toLocaleUpperCase() || "?";
   return (
     <div className="ids-member-identity">
       <span className="ids-member-avatar" aria-hidden="true">
-        {member?.avatar_url ? <img src={member.avatar_url} alt="" loading="lazy" /> : <SvgIcon name="user" size="1rem" />}
+        <span className="ids-member-avatar-initial">{initial}</span>
       </span>
       <span className="ids-member-details">
         <span className={"ids-member-name " + nameSize}>
