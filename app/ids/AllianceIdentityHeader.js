@@ -1,9 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Button, Dialog, SvgIcon, TextField } from "@/app/components/ui";
+import { Button, Dialog, TextField } from "@/app/components/ui";
 
-const driveUrl = (id) => id ? "https://drive.google.com/thumbnail?id=" + encodeURIComponent(id) + "&sz=w1600" : "";
 
 export default function AllianceIdentityHeader({ language = "id", isAdmin = false, accessToken = "" }) {
   const en = language === "en";
