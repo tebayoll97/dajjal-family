@@ -355,3 +355,13 @@ Status: **diimplementasikan pada `main`; menunggu build, deployment, dan verifik
 - Model publik diverifikasi dengan ukuran byte dan SHA-256 sebelum dipakai dan disimpan di Cache Storage.
 - Model ini ditujukan untuk segmentasi manusia/person, bukan pemisahan objek arbitrer. Batas ini wajib disampaikan pada UI dan dokumentasi produk.
 - Reusable `ImageDropzone` dan `ImagePreview` harus dipakai untuk alur pemilihan dan pratinjau gambar; komponen dipublikasikan melalui Design System Workbench dan Component Catalog.
+
+
+## IDS Alliance Identity — database profile and square cover — 2026-12-01
+
+- IDS identity header is shared across all IDS navigation tabs. Alliance name, server number, cover reference, and bilingual descriptions are read from `df_alliances` and its `df_game_servers` relation; UI copy must not hardcode server identity.
+- Store cover media in the existing connected Google Drive root under `Alliance/IDS`; store only its Drive File ID in `df_alliances.cover_drive_file_id`. Use centralized `uploadDriveFile()`, deterministic slot `ids-alliance-cover`, and server-side image signature validation.
+- Admin mutations must call `verifyAdmin()` on every request. Never trust client-side admin visibility.
+- Alliance descriptions are stored in `description_id` and `description_en`. Gemini Developer API translation runs server-side using `GEMINI_API_KEY`; failed translation blocks the database update so locales cannot drift.
+- The browser crop editor exports a square 1:1 JPEG before upload. The original selected image is not uploaded. Keep drag/pan, zoom, reset, and mobile touch interaction.
+- Gemini API requests may send the selected description to Google. Follow the platform's applicable Google API terms and do not enter highly sensitive information.
