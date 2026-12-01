@@ -21,6 +21,7 @@ export default function AllianceIdentityHeader({ language = "id", isAdmin = fals
   const imageRef = useRef(null);
   const dragRef = useRef(null);
   const canvasRef = useRef(null);
+  const fileInputRef = useRef(null);
   const locale = en ? "en" : "id";
 
   const load = useCallback(async () => {
@@ -112,7 +113,9 @@ export default function AllianceIdentityHeader({ language = "id", isAdmin = fals
     <>
       <section className="ids-identity-card" aria-label={en ? "Alliance identity" : "Identitas aliansi"}>
         <div className="ids-identity-cover" style={alliance?.coverUrl ? { backgroundImage: "linear-gradient(90deg,rgba(0,0,0,.78),rgba(0,0,0,.15)),url('" + alliance.coverUrl + "')" } : undefined}>
-          {isAdmin ? <button className="ids-identity-edit" type="button" onClick={openEditor} aria-label={en ? "Edit alliance identity" : "Edit identitas aliansi"}><SvgIcon name="pencil" size="sm" /></button> : null}
+          {isAdmin ? <button className="ids-identity-edit" type="button" onClick={openEditor} aria-label={en ? "Edit alliance identity" : "Edit identitas aliansi"} title={en ? "Edit identity" : "Edit identitas"}>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>
+          </button> : null}
           <div className="ids-identity-cover-copy">
             <span>{alliance?.serverName || "DARKWAR SURVIVAL"} · {en ? "SERVER" : "SERVER"} {alliance?.serverNumber ?? "—"}</span>
             <h1>{alliance?.name || "IDS"}</h1>
@@ -128,11 +131,23 @@ export default function AllianceIdentityHeader({ language = "id", isAdmin = fals
           <TextField label={en ? "Alliance name" : "Nama aliansi"} value={name} maxLength={40} onChange={event => setName(event.target.value)} required />
           <div className="ids-crop-field">
             <label>{en ? "Square cover · 1:1" : "Cover persegi · 1:1"}</label>
-            <div className="ids-crop-frame" onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}>
-              {preview ? <img ref={imageRef} src={preview} alt="" draggable="false" style={{ transform: "translate(" + offset.x + "px," + offset.y + "px) scale(" + zoom + ")" }} /> : alliance?.coverUrl ? <img src={alliance.coverUrl} alt="" /> : <span>{en ? "Choose a cover image" : "Pilih gambar cover"}</span>}
+            <div className="ids-crop-current">
+              {preview ? <span>{en ? "New image selected" : "Gambar baru dipilih"}</span> : alliance?.coverUrl ? <img src={alliance.coverUrl} alt={en ? "Current alliance cover" : "Cover aliansi saat ini"} /> : <span>{en ? "No cover uploaded yet" : "Belum ada cover yang diunggah"}</span>}
+              <button type="button" className="ids-cover-select" onClick={() => fileInputRef.current?.click()} disabled={saving}>
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M20 16.5v2A1.5 1.5 0 0 1 18.5 20h-13A1.5 1.5 0 0 1 4 18.5v-2"/></svg>
+                {preview ? (en ? "Change image" : "Ganti gambar") : (en ? "Choose cover image" : "Pilih gambar cover")}
+              </button>
+              <input ref={fileInputRef} className="ids-cover-file-input" type="file" accept="image/jpeg,image/png,image/webp" onChange={event => { const file = event.target.files?.[0] || null; if (file && file.size > 12 * 1024 * 1024) { setError(en ? "Image must be smaller than 12 MB." : "Ukuran gambar maksimal 12 MB."); event.target.value = ""; return; } setError(""); setSourceFile(file); }} />
             </div>
-            <input type="file" accept="image/jpeg,image/png,image/webp" onChange={event => setSourceFile(event.target.files?.[0] || null)} />
-            {preview ? <><label>{en ? "Zoom" : "Perbesar"} · {zoom.toFixed(1)}×</label><input type="range" min="1" max="3" step="0.05" value={zoom} onChange={event => setZoom(Number(event.target.value))} /><div className="ids-crop-actions"><Button type="button" variant="secondary" onClick={() => { setZoom(1); setOffset({ x: 0, y: 0 }); }}>{en ? "Reset crop" : "Atur ulang"}</Button><Button type="button" onClick={uploadCover} disabled={saving} loading={saving}>{en ? "Use cropped cover" : "Gunakan hasil crop"}</Button></div></> : <p className="ids-crop-help">{en ? "Drag to reposition, then adjust zoom." : "Geser gambar untuk mengatur posisi, lalu atur zoom."}</p>}
+            {preview ? <>
+              <div className="ids-crop-frame" onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}>
+                <img ref={imageRef} src={preview} alt="" draggable="false" style={{ transform: "translate(" + offset.x + "px," + offset.y + "px) scale(" + zoom + ")" }} />
+              </div>
+              <p className="ids-crop-help">{en ? "Drag the image inside the square to position it." : "Geser gambar di dalam kotak untuk mengatur posisi."}</p>
+              <label>{en ? "Zoom" : "Perbesar"} · {zoom.toFixed(1)}×</label>
+              <input type="range" min="1" max="3" step="0.05" value={zoom} onChange={event => setZoom(Number(event.target.value))} />
+              <div className="ids-crop-actions"><Button type="button" variant="secondary" onClick={() => { setZoom(1); setOffset({ x: 0, y: 0 }); }}>{en ? "Reset crop" : "Atur ulang"}</Button><Button type="button" onClick={uploadCover} disabled={saving} loading={saving}>{en ? "Use cropped cover" : "Gunakan hasil crop"}</Button></div>
+            </> : <p className="ids-crop-help">{en ? "Select a photo to open the 1:1 crop editor." : "Pilih foto untuk membuka editor crop 1:1."}</p>}
           </div>
           <TextField as="textarea" label={(en ? "Description (English source)" : "Deskripsi (sumber Indonesia)")} value={description} maxLength={1200} rows={4} onChange={event => setDescription(event.target.value)} required />
           <p className="ids-crop-help">{en ? "Gemini will translate this description into Indonesian when saved." : "Gemini akan menerjemahkan deskripsi ini ke bahasa Inggris saat disimpan."}</p>
