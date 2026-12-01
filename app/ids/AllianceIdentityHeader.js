@@ -129,8 +129,8 @@ export default function AllianceIdentityHeader({ language = "id", isAdmin = fals
           {isAdmin ? <button className="ids-identity-edit" type="button" onClick={openEditor} aria-label={en ? "Edit alliance identity" : "Edit identitas aliansi"} title={en ? "Edit identity" : "Edit identitas"}>
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>
           </button> : null}
+          <span className="ids-identity-server-label">SERVER {alliance?.serverNumber ?? "—"}</span>
           <div className="ids-identity-cover-copy">
-            <span>{alliance?.serverName || "DARKWAR SURVIVAL"} · {en ? "SERVER" : "SERVER"} {alliance?.serverNumber ?? "—"}</span>
             <h1>{alliance?.name || "IDS"}</h1>
             <p>{alliance?.description?.[locale] || (en ? "Alliance identity and community." : "Identitas dan komunitas aliansi.")}</p>
           </div>
