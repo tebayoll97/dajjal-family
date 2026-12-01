@@ -530,3 +530,13 @@
 .ids-point-rule-callout strong{display:block;color:var(--df-text);font-size:.72rem}
 .ids-point-rule-callout p{margin:.12rem 0 0;color:var(--df-text-secondary);font-size:.7rem;line-height:1.5}
 @media(max-width:480px){.ids-leaderboard-podium{gap:.35rem;margin-top:.55rem}.ids-podium-card{padding:.6rem .2rem 0}.ids-podium-1{min-height:14rem}.ids-podium-2{min-height:12.3rem}.ids-podium-3{min-height:11.5rem}.ids-podium-avatar{width:2.8rem;height:2.8rem}.ids-podium-1 .ids-podium-avatar{width:3.45rem;height:3.45rem}.ids-podium-name{font-size:.68rem}.ids-podium-points{font-size:.73rem}.ids-podium-base{min-height:2.7rem}.ids-podium-1 .ids-podium-base{min-height:3.3rem}.ids-podium-base b{font-size:1.15rem}.ids-podium-base span{font-size:.45rem}.ids-point-rules-accordion .ui-accordion-trigger{min-height:2.9rem;padding:.6rem .7rem}.ids-point-rule-title{font-size:.76rem}.ids-point-rule-content{font-size:.68rem}.ids-point-rule-table>div{font-size:.67rem}.ids-point-rule-callout strong{font-size:.68rem}.ids-point-rule-callout p{font-size:.66rem}}
+
+
+/* Rank point rules: one vertical table with consistent position and points columns. */
+.ids-point-rule-table{display:block;min-width:0}
+.ids-point-rule-table>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(3.25rem,.28fr);align-items:center;gap:.75rem;min-width:0}
+.ids-point-rule-table>div>*:first-child{min-width:0;text-align:left;overflow-wrap:anywhere}
+.ids-point-rule-table>div>*:last-child{min-width:0;text-align:right;font-variant-numeric:tabular-nums}
+.ids-point-rule-table>div:first-child>*{font-weight:800}
+.ids-point-rule-content,.ids-point-rule-callout>div{min-width:0}
+@media(max-width:480px){.ids-point-rule-table>div{grid-template-columns:minmax(0,1fr) minmax(2.8rem,.25fr);gap:.5rem;padding:.38rem .55rem}}
