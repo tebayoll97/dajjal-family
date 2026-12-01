@@ -20,6 +20,7 @@ export default function AllianceIdentityHeader({ language = "id", isAdmin = fals
   const imageRef = useRef(null);
   const dragRef = useRef(null);
   const canvasRef = useRef(null);
+  const cropFrameRef = useRef(null);
   const fileInputRef = useRef(null);
   const locale = en ? "en" : "id";
 
@@ -55,26 +56,39 @@ export default function AllianceIdentityHeader({ language = "id", isAdmin = fals
   };
   const pointerMove = (event) => {
     if (!dragRef.current) return;
-    const scale = event.currentTarget.getBoundingClientRect().width / 280;
-    setOffset({ x: dragRef.current.offset.x + (event.clientX - dragRef.current.x) / scale, y: dragRef.current.offset.y + (event.clientY - dragRef.current.y) / scale });
+    setOffset({ x: dragRef.current.offset.x + (event.clientX - dragRef.current.x), y: dragRef.current.offset.y + (event.clientY - dragRef.current.y) });
   };
   const pointerUp = () => { dragRef.current = null; };
 
   const cropFile = async () => {
     const image = imageRef.current;
     const canvas = canvasRef.current;
-    if (!image || !canvas) throw new Error("Image is not ready.");
-    const side = 1200;
-    canvas.width = side; canvas.height = side;
+    const frame = cropFrameRef.current;
+    if (!image || !canvas || !frame || !image.naturalWidth || !image.naturalHeight) throw new Error("Image is not ready.");
+
+    // Export at a fixed high resolution while preserving the exact aspect ratio
+    // of the live cover panel and its responsive crop preview.
+    const frameRect = frame.getBoundingClientRect();
+    const previewWidth = frameRect.width;
+    const previewHeight = frameRect.height;
+    if (!previewWidth || !previewHeight) throw new Error("Crop preview is not ready.");
+    const outputWidth = 1600;
+    const outputHeight = Math.round(outputWidth * previewHeight / previewWidth);
+    canvas.width = outputWidth;
+    canvas.height = outputHeight;
+
     const context = canvas.getContext("2d");
-    const naturalW = image.naturalWidth, naturalH = image.naturalHeight;
-    const base = Math.max(280 / naturalW, 280 / naturalH) * zoom;
-    const drawW = naturalW * base * (side / 280), drawH = naturalH * base * (side / 280);
-    const x = (side - drawW) / 2 + offset.x * (side / 280);
-    const y = (side - drawH) / 2 + offset.y * (side / 280);
-    context.clearRect(0, 0, side, side);
+    const scaleX = outputWidth / previewWidth;
+    const scaleY = outputHeight / previewHeight;
+    const base = Math.max(previewWidth / image.naturalWidth, previewHeight / image.naturalHeight) * zoom;
+    const drawW = image.naturalWidth * base * scaleX;
+    const drawH = image.naturalHeight * base * scaleY;
+    const x = (outputWidth - drawW) / 2 + offset.x * scaleX;
+    const y = (outputHeight - drawH) / 2 + offset.y * scaleY;
+
+    context.clearRect(0, 0, outputWidth, outputHeight);
     context.drawImage(image, x, y, drawW, drawH);
-    const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.9));
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.92));
     if (!blob) throw new Error("Unable to crop image.");
     return new File([blob], "ids-cover.jpg", { type: "image/jpeg" });
   };
@@ -129,7 +143,7 @@ export default function AllianceIdentityHeader({ language = "id", isAdmin = fals
         <form className="ids-identity-editor" onSubmit={saveDescription}>
           <TextField label={en ? "Alliance name" : "Nama aliansi"} value={name} maxLength={40} onChange={event => setName(event.target.value)} required />
           <div className="ids-crop-field">
-            <label>{en ? "Square cover · 1:1" : "Cover persegi · 1:1"}</label>
+            <label>{en ? "Cover preview · same ratio as the alliance panel" : "Preview cover · rasio sama dengan panel aliansi"}</label>
             <div className="ids-crop-current">
               {preview ? <span>{en ? "New image selected" : "Gambar baru dipilih"}</span> : alliance?.coverUrl ? <img src={alliance.coverUrl} alt={en ? "Current alliance cover" : "Cover aliansi saat ini"} /> : <span>{en ? "No cover uploaded yet" : "Belum ada cover yang diunggah"}</span>}
               <button type="button" className="ids-cover-select" onClick={() => fileInputRef.current?.click()} disabled={saving}>
@@ -139,14 +153,14 @@ export default function AllianceIdentityHeader({ language = "id", isAdmin = fals
               <input ref={fileInputRef} className="ids-cover-file-input" type="file" accept="image/jpeg,image/png,image/webp" onChange={event => { const file = event.target.files?.[0] || null; if (file && file.size > 12 * 1024 * 1024) { setError(en ? "Image must be smaller than 12 MB." : "Ukuran gambar maksimal 12 MB."); event.target.value = ""; return; } setError(""); setSourceFile(file); }} />
             </div>
             {preview ? <>
-              <div className="ids-crop-frame" onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}>
+              <div ref={cropFrameRef} className="ids-crop-frame" onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}>
                 <img ref={imageRef} src={preview} alt="" draggable="false" style={{ transform: "translate(" + offset.x + "px," + offset.y + "px) scale(" + zoom + ")" }} />
               </div>
-              <p className="ids-crop-help">{en ? "Drag the image inside the square to position it." : "Geser gambar di dalam kotak untuk mengatur posisi."}</p>
+              <p className="ids-crop-help">{en ? "Drag the image inside the frame to position it." : "Geser gambar di dalam frame untuk mengatur posisinya."}</p>
               <label>{en ? "Zoom" : "Perbesar"} · {zoom.toFixed(1)}×</label>
               <input type="range" min="1" max="3" step="0.05" value={zoom} onChange={event => setZoom(Number(event.target.value))} />
               <div className="ids-crop-actions"><Button type="button" variant="secondary" onClick={() => { setZoom(1); setOffset({ x: 0, y: 0 }); }}>{en ? "Reset crop" : "Atur ulang"}</Button><Button type="button" onClick={uploadCover} disabled={saving} loading={saving}>{en ? "Use cropped cover" : "Gunakan hasil crop"}</Button></div>
-            </> : <p className="ids-crop-help">{en ? "Select a photo to open the 1:1 crop editor." : "Pilih foto untuk membuka editor crop 1:1."}</p>}
+            </> : <p className="ids-crop-help">{en ? "Select a photo to crop it to the same shape as the alliance cover panel." : "Pilih foto untuk crop dengan bentuk yang sama seperti panel cover aliansi."}</p>}
           </div>
           <TextField as="textarea" label={(en ? "Description (English source)" : "Deskripsi (sumber Indonesia)")} value={description} maxLength={1200} rows={4} onChange={event => setDescription(event.target.value)} required />
           <p className="ids-crop-help">{en ? "Gemini will translate this description into Indonesian when saved." : "Gemini akan menerjemahkan deskripsi ini ke bahasa Inggris saat disimpan."}</p>
