@@ -562,3 +562,16 @@
 .ids-identity-editor input[type=file]{width:100%;min-width:0;color:var(--df-text-secondary);font-size:var(--df-text-xs)}
 .ids-identity-editor input[type=range]{width:100%;accent-color:var(--df-primary)}
 @media(max-width:600px){.ids-identity-cover{min-height:14rem;padding:var(--df-space-4)}.ids-identity-cover-copy p{font-size:var(--df-type-mobile-small)}.ids-crop-frame{width:min(100%,19rem)}.ids-crop-actions>*{flex:1 1 auto}.ids-identity-actions>*{flex:1 1 auto}}
+
+
+/* IDS cover picker: explicit, accessible action for mobile file selection. */
+.ids-identity-edit{width:2rem;height:2rem;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.48);background:rgba(8,8,10,.68);color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.24);backdrop-filter:blur(8px)}
+.ids-identity-edit svg{display:block;width:15px;height:15px}
+.ids-crop-current{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--df-space-2);min-width:0;padding:var(--df-space-2);border:1px solid var(--df-border);border-radius:var(--df-radius-md);background:var(--df-surface-raised)}
+.ids-crop-current>span{min-width:0;color:var(--df-text-secondary);font-size:var(--df-text-xs);overflow-wrap:anywhere}
+.ids-crop-current>img{width:3.25rem;height:3.25rem;object-fit:cover;border-radius:var(--df-radius-sm)}
+.ids-cover-select{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:2.65rem;padding:.55rem .8rem;border:1px solid var(--df-border-strong);border-radius:var(--df-radius-md);background:var(--df-primary-soft);color:var(--df-primary);font-size:var(--df-text-xs);font-weight:var(--df-weight-bold);cursor:pointer;white-space:nowrap}
+.ids-cover-select:disabled{opacity:.55;cursor:not-allowed}
+.ids-cover-select:focus-visible{outline:2px solid var(--df-focus);outline-offset:2px}
+.ids-cover-file-input{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+@media(max-width:420px){.ids-crop-current{grid-template-columns:minmax(0,1fr)}.ids-crop-current>img{width:100%;height:5rem}.ids-cover-select{width:100%;min-height:2.8rem}}
