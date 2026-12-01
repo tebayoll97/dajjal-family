@@ -555,8 +555,7 @@
 .ids-crop-field{display:grid;gap:var(--df-space-2);min-width:0}
 .ids-crop-field>label{color:var(--df-text);font-size:var(--df-text-sm);font-weight:var(--df-weight-semibold)}
 .ids-crop-frame{position:relative;width:min(100%,22rem);aspect-ratio:1/1;margin-inline:auto;display:grid;place-items:center;overflow:hidden;touch-action:none;user-select:none;border:1px solid var(--df-border-strong);border-radius:var(--df-radius-lg);background:var(--df-surface-raised);color:var(--df-text-muted)}
-.ids-crop-frame img{position:absolute;width:auto;height:auto;max-width:none;max-height:none;min-width:100%;min-height:100%;object-fit:cover;pointer-events:none;user-select:none}
-.ids-crop-frame img:first-child{width:auto}
+.ids-crop-frame img{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;pointer-events:none;user-select:none}
 .ids-crop-help{margin:0;color:var(--df-text-secondary);font-size:var(--df-text-xs);line-height:var(--df-leading-normal)}
 .ids-crop-actions,.ids-identity-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:var(--df-space-2)}
 .ids-crop-canvas{position:fixed;left:-10000px;top:-10000px;width:1px;height:1px;pointer-events:none}
