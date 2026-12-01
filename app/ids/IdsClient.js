@@ -11,6 +11,7 @@ import "./ids.css";
 import IdsAdminPanel from "./IdsAdminPanel";
 import IdsRankPanel from "./IdsRankPanel";
 import IdsBgbPanel from "./IdsBgbPanel";
+import AllianceIdentityHeader from "./AllianceIdentityHeader";
 
 const positions = [
   { key: "war", icon: "swords", id: "Dewa Perang", en: "War Chief" },
@@ -645,16 +646,7 @@ export default function IdsClient() {
 
   return (
     <main className="ids-page">
-      <header className="ids-hero">
-        <div className="ids-brand">
-          <div className="ids-brand-copy">
-            <p className="ids-eyebrow">DAJJAL FAMILY · DARKWAR SURVIVAL</p>
-            <h1>ALIANSI IDS</h1>
-            <p>{t.tagline}</p>
-          </div>
-          <Badge variant="info">{t.server}</Badge>
-        </div>
-      </header>
+      <AllianceIdentityHeader language={language} isAdmin={isAdmin} accessToken={accessToken} />
 
       <div className="ids-tab-content">
         {activeTab === "members" ? (
