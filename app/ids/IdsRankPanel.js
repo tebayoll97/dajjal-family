@@ -51,7 +51,9 @@ function RankPodium({ ranking = [] }) {
   );
 }
 
-export default function IdsRankPanel() {\n  const { language } = useLanguage();\n  const isEn = language === "en";
+export default function IdsRankPanel() {
+  const { language } = useLanguage();
+  const isEn = language === "en";
   const [data, setData] = useState({ ranking: [], history: [], bgbMatches: [] });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
