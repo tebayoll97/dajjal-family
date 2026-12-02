@@ -49,7 +49,7 @@ export default function StoreOrders(){
 
  useEffect(()=>{
   refresh();
-  const {data:listener}=supabase.auth.onAuthStateChange(()=>{refresh();});
+  const {data:listener}=supabase.auth.onAuthStateChange(()=>{window.setTimeout(()=>refresh(),0);});
   const timer=window.setInterval(refresh,12000);
   return()=>{
    listener.subscription.unsubscribe();
@@ -177,7 +177,7 @@ export default function StoreOrders(){
      <h2 style={{fontSize:21,margin:"0 0 8px"}}>Simpan pesanan di akun Google</h2>
      <p>Masuk menggunakan akun Google agar riwayat pembelian dan keranjang tersinkronisasi di perangkat lain.</p>
      <button className={styles.payButton} type="button" onClick={login} style={{marginTop:15}}>
-      <SvgIcon name="google" size="18px"/> Masuk dengan Google
+      <SvgIcon name="user" size="18px"/> Masuk dengan Google
      </button>
     </div>
     :
@@ -185,7 +185,7 @@ export default function StoreOrders(){
      <h2 id="store-account-heading" className={styles.accountInfoTitle}>Informasi Akun</h2>
      <div className={styles.accountInfoCard}>
       <div className={styles.accountAvatar}>
-       {avatar?<img src={avatar} alt={"Foto profil "+accountName} referrerPolicy="no-referrer"/>:<SvgIcon name="user-round" size="25px"/>}
+       {avatar?<img src={avatar} alt={"Foto profil "+accountName} referrerPolicy="no-referrer"/>:<SvgIcon name="user" size="25px"/>}
       </div>
       <div className={styles.accountIdentity}>
        <strong>{user.email||"Email Google tidak tersedia"}</strong>
