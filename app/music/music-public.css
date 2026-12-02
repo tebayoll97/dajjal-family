@@ -499,3 +499,134 @@
 
 /* Mobile Compact UI: reduce unnecessary library whitespace while preserving readable cards. */
 .music-public-shell{gap:var(--df-space-3)}.music-public-page{padding-top:var(--df-space-3)}.music-public-header{padding:var(--df-space-4)}.music-public-feature{gap:var(--df-space-3);padding:var(--df-space-3)}.music-public-playlist{padding-top:var(--df-space-2)}@media(max-width:640px){.music-public-shell{gap:var(--df-space-3)}.music-public-page{padding-top:var(--df-space-2)}.music-public-header{padding:var(--df-space-3)}.music-public-feature{gap:var(--df-space-2);padding:var(--df-space-2)}.music-public-playlist{padding-top:var(--df-space-1)}}
+
+/* Music hero identity — lightweight CSS artwork, preset-aware and decorative only. */
+.music-public-header{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  min-height:clamp(8.5rem,18vw,11.5rem);
+  padding-right:clamp(9rem,25vw,15rem);
+  border:1px solid var(--df-border);
+  border-radius:var(--df-radius-xl);
+  box-shadow:var(--df-shadow-sm);
+}
+.music-public-header::before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:-45% -8% -65% 36%;
+  pointer-events:none;
+  background:
+    radial-gradient(ellipse at 66% 48%,color-mix(in srgb,var(--df-primary) 22%,transparent),transparent 48%),
+    radial-gradient(ellipse at 42% 60%,color-mix(in srgb,var(--df-accent) 13%,transparent),transparent 54%);
+}
+.music-public-header > :not(.music-public-header-art){
+  position:relative;
+  z-index:2;
+}
+.music-public-header .music-public-eyebrow{max-width:100%;overflow-wrap:anywhere}
+.music-public-header .ui-heading-h1{max-width:100%;text-wrap:balance}
+.music-public-header .ui-subtitle{max-width:42rem}
+.music-public-header-art{
+  position:absolute;
+  z-index:1;
+  top:50%;
+  right:clamp(.6rem,3vw,2rem);
+  width:clamp(8rem,21vw,13.5rem);
+  aspect-ratio:1;
+  transform:translateY(-50%);
+  pointer-events:none;
+  color:var(--df-primary);
+  opacity:.88;
+}
+.music-public-header-art::before{
+  content:"";
+  position:absolute;
+  inset:18%;
+  border-radius:50%;
+  background:radial-gradient(circle,color-mix(in srgb,var(--df-primary) 22%,transparent),transparent 70%);
+  filter:blur(9px);
+}
+.music-public-header-orbit{
+  position:absolute;
+  display:block;
+  top:50%;
+  left:50%;
+  border:1px solid color-mix(in srgb,var(--df-primary) 52%,var(--df-border));
+  border-radius:50%;
+  transform:translate(-50%,-50%);
+}
+.music-public-header-orbit--outer{
+  width:96%;height:96%;
+  border-style:dashed;
+  border-color:color-mix(in srgb,var(--df-accent) 52%,transparent);
+  animation:music-hero-orbit 32s linear infinite;
+}
+.music-public-header-orbit--middle{
+  width:72%;height:72%;
+  border-width:1.5px;
+  transform:translate(-50%,-50%) rotate(34deg) scaleY(.78);
+}
+.music-public-header-orbit--inner{
+  width:48%;height:48%;
+  border-color:color-mix(in srgb,var(--df-primary) 75%,var(--df-accent));
+  box-shadow:0 0 22px color-mix(in srgb,var(--df-primary) 20%,transparent),inset 0 0 18px color-mix(in srgb,var(--df-accent) 12%,transparent);
+}
+.music-public-header-disc{
+  position:absolute;
+  top:50%;left:50%;
+  width:25%;height:25%;
+  border:1px solid color-mix(in srgb,var(--df-accent) 70%,var(--df-border));
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,var(--df-surface-raised),var(--df-primary-soft) 58%,color-mix(in srgb,var(--df-primary) 38%,var(--df-surface)));
+  box-shadow:0 0 24px color-mix(in srgb,var(--df-primary) 38%,transparent),0 0 48px color-mix(in srgb,var(--df-accent) 16%,transparent);
+  transform:translate(-50%,-50%);
+}
+.music-public-header-equalizer{
+  position:absolute;
+  left:50%;top:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:clamp(2px,.35vw,4px);
+  width:42%;
+  height:34%;
+  transform:translate(-50%,-50%);
+}
+.music-public-header-equalizer i{
+  display:block;
+  width:5%;
+  height:var(--music-bar-height,45%);
+  border-radius:var(--df-radius-pill);
+  background:var(--df-accent);
+  box-shadow:0 0 8px color-mix(in srgb,var(--df-accent) 45%,transparent);
+  animation:music-hero-pulse 1.35s ease-in-out infinite alternate;
+}
+.music-public-header-equalizer i:nth-child(1){--music-bar-height:28%;animation-delay:-.2s}
+.music-public-header-equalizer i:nth-child(2){--music-bar-height:58%;animation-delay:-.7s}
+.music-public-header-equalizer i:nth-child(3){--music-bar-height:88%;animation-delay:-.35s}
+.music-public-header-equalizer i:nth-child(4){--music-bar-height:48%;animation-delay:-.9s}
+.music-public-header-equalizer i:nth-child(5){--music-bar-height:76%;animation-delay:-.5s}
+.music-public-header-equalizer i:nth-child(6){--music-bar-height:38%;animation-delay:-.1s}
+.music-public-header-equalizer i:nth-child(7){--music-bar-height:64%;animation-delay:-.6s}
+@keyframes music-hero-orbit{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes music-hero-pulse{from{transform:scaleY(.58);opacity:.62}to{transform:scaleY(1);opacity:1}}
+@media(max-width:640px){
+  .music-public-header{
+    min-height:7.8rem;
+    padding-right:.9rem;
+  }
+  .music-public-header-art{
+    right:-1.25rem;
+    width:clamp(7.5rem,37vw,10rem);
+    opacity:.34;
+  }
+  .music-public-header .ui-heading-h1{max-width:100%}
+  .music-public-header .ui-subtitle{max-width:85%}
+}
+@media(prefers-reduced-motion:reduce){
+  .music-public-header-orbit--outer,
+  .music-public-header-equalizer i{animation:none}
+}
+
