@@ -6,11 +6,11 @@ import Footer from "./Footer";
 import GlobalSidebar from "./GlobalSidebar";
 import { LoginModalProvider } from "./LoginModalProvider";
 import AdminShell from "@/app/admin/AdminShell";
-export default function RouteChrome({ children }) {
+export default function RouteChrome({ children, isStoreHost = false }) {
   const pathname = stripLocalePrefix(usePathname() || "/");
   const isImmersiveGame = pathname.startsWith("/games/run-jump") || pathname.startsWith("/games/mamah-ngamuk");
   const isLogin = pathname === "/login";
-  const isStore = pathname === "/store" || pathname.startsWith("/store/");
+  const isStore = isStoreHost || pathname === "/store" || pathname.startsWith("/store/");
   let content;
   if (isStore) {
     content = <div className="df-store-shell">{children}</div>;
