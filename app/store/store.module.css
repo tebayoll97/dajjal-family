@@ -148,3 +148,48 @@
 /* Keep product-type and featured badges grouped at the upper-right of the copy column. */
 .catalogCardBodyTop{justify-content:flex-end}
 .catalogCardBodyTop .productType{margin-right:0}
+
+
+/* Store catalog refinement: two desktop columns, compact mobile single column. */
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.store{padding-bottom:24px}
+.topline{padding-left:52px}
+.catalog{max-width:1320px}
+.catalogCard{min-width:0;padding:12px}
+.catalogCardMain{grid-template-columns:minmax(92px,34%) minmax(0,1fr);gap:12px;align-items:stretch}
+.catalogCardBody{max-height:clamp(170px,22vw,260px);overflow:hidden}
+.catalogCard .description{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;text-overflow:ellipsis;line-height:1.5;max-height:4.5em}
+.catalogCard .tagline{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.catalogTitleLink h3{font-size:clamp(14px,1.45vw,18px);margin:2px 0 6px}
+.catalogCardBodyTop{min-height:20px;margin-bottom:5px}
+.catalogCardActions{gap:8px;margin-top:11px;padding-top:10px}
+.catalogDetailsButton,.catalogAddButton{min-height:42px;padding:8px 7px;font-size:12px;gap:5px}
+.catalogDetailsButton{background:#202a36;border-color:rgba(185,195,208,.18);color:#f1f4f8}
+.catalogAddButton{background:var(--df-primary);border-color:var(--df-primary);color:#fff}
+.catalogAddButton:hover{background:var(--df-primary-hover);border-color:var(--df-primary-hover)}
+.hero{position:relative;isolation:isolate;padding:clamp(42px,6vw,78px) clamp(18px,3vw,34px);border:1px solid rgba(211,52,75,.34);background:radial-gradient(ellipse at 0 0,rgba(211,52,75,.42),transparent 68%),linear-gradient(125deg,#32101b 0%,#170d14 48%,#0d1017 100%);overflow:hidden}
+.hero:after{content:"";position:absolute;inset:auto -8% -55% 38%;height:90%;z-index:-1;background:radial-gradient(ellipse,rgba(180,35,59,.24),transparent 68%);pointer-events:none}
+.hero h1 em,.directoryHero h1 em{color:#f0788d}
+.directoryHero{padding:clamp(34px,5vw,60px) clamp(16px,2vw,24px) 24px;border:1px solid rgba(211,52,75,.3);background:radial-gradient(ellipse at 0 0,rgba(211,52,75,.34),transparent 70%),linear-gradient(125deg,#32101b 0%,#180d14 54%,#0d1017 100%)}
+.eyebrow{color:#ef7184}
+.brand{padding-left:0}
+@media(max-width:760px){
+ .topline{padding-left:54px}
+ .grid{grid-template-columns:1fr;gap:13px}
+ .catalogCardBody{max-height:190px}
+ .catalogCard .description{-webkit-line-clamp:3;font-size:11px}
+ .hero{padding:50px 16px 30px}
+ .directoryHero{padding:42px 16px 20px}
+}
+@media(min-width:761px) and (max-width:1120px){
+ .catalogCardMain{grid-template-columns:minmax(84px,32%) minmax(0,1fr);gap:10px}
+ .catalogCard{padding:10px}
+ .catalogCard .description{-webkit-line-clamp:2;max-height:3em;font-size:11px}
+ .catalogCardBody{max-height:210px}
+ .catalogDetailsButton,.catalogAddButton{font-size:11px}
+}
+@media(max-width:420px){
+ .catalogCardMain{grid-template-columns:minmax(104px,36%) minmax(0,1fr);gap:12px}
+ .catalogCardBody{max-height:190px}
+ .catalogCard .description{-webkit-line-clamp:3}
+}
