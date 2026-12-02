@@ -29,11 +29,15 @@ function isPrivatePath(pathname) {
 export async function generateMetadata() {
   const requestHeaders = await headers();
   const locale = requestHeaders.get("x-df-locale") === "en" ? "en" : "id";
+  const requestHost = (requestHeaders.get("x-forwarded-host") || requestHeaders.get("host") || "").split(",")[0].trim().split(":")[0].toLowerCase();
+  const isStoreHost = requestHeaders.get("x-df-store-host") === "1" || requestHost === "store.dajjalfamily.com";
   const pathname = requestHeaders.get("x-df-path") || "/";
-  const localizedPath = pathname === "/" ? `/${locale}` : `/${locale}${pathname}`;
+  const storePath = pathname === "/store" ? "/" : pathname.startsWith("/store/") ? pathname.slice("/store".length) : pathname;
+  const metadataOrigin = isStoreHost ? "https://store.dajjalfamily.com" : ORIGIN;
+  const localizedPath = isStoreHost ? storePath : pathname === "/" ? `/${locale}` : `/${locale}${pathname}`;
 
   return {
-    metadataBase: new URL(ORIGIN),
+    metadataBase: new URL(metadataOrigin),
     title: { default: "Dajjal Family — One Family. Many Possibilities.", template: "%s | Dajjal Family" },
     description: "Explore Dajjal Family, a growing digital ecosystem for gaming, knowledge, articles, digital products, business, and community.",
     applicationName: "Dajjal Family",
@@ -55,7 +59,7 @@ export async function generateMetadata() {
     // Canonical is safe to derive for every localized route. hreflang is page-specific:
     // only pages with verified published translations may declare language alternates.
     alternates: {
-      canonical: `${ORIGIN}${localizedPath}`,
+      canonical: `${metadataOrigin}${localizedPath}`,
     },
   };
 }
