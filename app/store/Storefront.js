@@ -38,7 +38,7 @@ export default function Storefront({ products = [] }) {
     <main className={styles.store}>
       <div className={styles.topline}>
         <a className={styles.brand} href="https://dajjalfamily.com"><span className={styles.brandMark}>DF</span><span>DAJJAL <b>STORE</b></span></a>
-        <Link className={styles.secure} href="/store/orders">Pesanan saya ↗</Link>
+        <Link className={styles.secure} href="https://store.dajjalfamily.com/orders">Pesanan saya ↗</Link>
       </div>
       <section className={styles.hero}>
         <div className={styles.heroCopy}>
@@ -78,7 +78,7 @@ export default function Storefront({ products = [] }) {
         ))}</div> : <div className={styles.empty}><span className={styles.emptyIcon}>＋</span><h3>Koleksi pertama sedang disiapkan</h3><p>Produk digital DAJJAL FAMILY akan ditampilkan di sini setelah diterbitkan.</p></div>}
       </section>
       <section className={styles.bottomNote}><span className={styles.eyebrow}>SIMPLE · SECURE · DIGITAL</span><h2>One purchase.<br /><em>Instant access.</em></h2><p>Pembayaran diverifikasi oleh penyedia pembayaran. File produk disimpan secara privat dan hanya dapat diakses setelah pesanan dinyatakan lunas.</p></section>
-      <footer className={styles.footer}><span>© {new Date().getFullYear()} DAJJAL FAMILY</span><span><Link href="/store/orders">Pesanan saya</Link> · <Link href="/contact">Hubungi kami</Link> · <a href="https://dajjalfamily.com">DAJJAL FAMILY ↗</a></span></footer>
+      <footer className={styles.footer}><span>© {new Date().getFullYear()} DAJJAL FAMILY</span><span><a href="https://store.dajjalfamily.com/orders">Pesanan saya</a> · <a href="https://dajjalfamily.com/id/contact">Hubungi kami</a> · <a href="https://dajjalfamily.com">DAJJAL FAMILY ↗</a></span></footer>
       {selected ? <div className={styles.modalBackdrop} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !busy) setSelected(null); }}>
         <section className={styles.modal} role="dialog" aria-modal="true" aria-labelledby="checkout-title">
           <button className={styles.close} type="button" aria-label="Tutup" onClick={() => setSelected(null)} disabled={busy}>×</button>
