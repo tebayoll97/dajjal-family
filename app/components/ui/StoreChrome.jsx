@@ -6,8 +6,6 @@ import SvgIcon from "./SvgIcon";
 
 const destinations = [
   { href: "/ebook", label: "Ebook", icon: "book-open" },
-  { href: "/video", label: "Video Siap Pakai", icon: "video" },
-  { href: "/template", label: "Template Digital", icon: "files" },
 ];
 export default function StoreChrome({ children }) {
   const pathname = usePathname();
@@ -58,7 +56,7 @@ export default function StoreChrome({ children }) {
           </button>
         </div>
         <Link href="/cart" className={"df-store-nav-item" + (pathname === "/cart" ? " is-active" : "")} aria-current={pathname === "/cart" ? "page" : undefined}>
-          <SvgIcon name="shopping-basket" size="22px"/><span>Keranjang</span>
+          <SvgIcon name="shopping-cart" size="22px"/><span>Keranjang</span>
         </Link>
         <Link href="/orders" className={"df-store-nav-item" + (pathname === "/orders" ? " is-active" : "")} aria-current={pathname === "/orders" ? "page" : undefined}>
           <SvgIcon name="clipboard-list" size="22px"/><span>Pesanan saya</span>
