@@ -63,3 +63,18 @@ All tables have RLS enabled and no direct anon/authenticated table grants. Publi
 - Legacy public paths beginning `/store` on the Store host redirect with HTTP 307 to the equivalent clean path. Store-host middleware must never prepend `/store` to a path that already contains that prefix.
 - Store navigation uses root-relative public paths (`/`, `/orders`, `/order/[orderCode]`); API paths remain `/api/store/*` and are not rewritten.
 - Customer-facing brand, page metadata, Open Graph identity, and favicon use **DV FAMILY STORE** with the `DV` mark. Internal database/table names and API namespaces remain implementation identifiers and are not public brand copy.
+
+
+## Simplified buyer journey and digital delivery — 2026-12-02
+
+- Product catalog cards navigate to a dedicated product detail route. The catalog does not expose a direct purchase button.
+- Product detail offers two actions: direct purchase (one selected product) or add to cart.
+- Cart is stored locally in IndexedDB. Digital products have no buyer-editable quantity; a product can appear only once in a cart.
+- Checkout resolves product IDs and current prices from Supabase on the server. The browser never determines the final amount. Multi-product orders create one order and one immutable order-item snapshot per selected product.
+- Buyer name and email are stored in IndexedDB and prefilled at checkout. Editing either field updates the local profile. The same values are copied into each Supabase order as the immutable buyer details for that transaction.
+- Supabase remains the source of truth for buyers' transaction records, payment status, amounts, and order items. Admin transaction logs continue to read from Supabase.
+- No additional email/OTP verification is required in the initial low-friction flow. The high-entropy order code is treated as a bearer access secret for order detail and paid downloads; keep it private.
+- /orders continues to use local IndexedDB to discover orders on the current browser. Cross-device history is not available without a customer login or another recovery method; all transactions nevertheless remain in Supabase and are searchable by admins.
+- After a verified paid status, /orders displays each purchased product and its delivery files in one grouped panel. The order confirmation page uses the same delivery behavior.
+- df_store_product_files supports multiple delivery items per product from private Supabase Storage, Google Drive, or another HTTPS URL. Supabase files are delivered through short-lived signed URLs. External links are revealed only after the server confirms a paid order; public external links can still be shared by their host and are not equivalent to private signed files.
+- Migration source: supabase/migrations/20261202150000_add_store_product_files.sql. It is additive and backfills each existing product's legacy private Storage file. Production application of this migration is a separate approval-gated operation.
