@@ -10,14 +10,29 @@ function replacePathPrefix(pathname, from, to) { return to + pathname.slice(from
 export function middleware(request) {
   const { pathname } = request.nextUrl;
   if (pathname.startsWith("/api/") || pathname === "/auth/callback") return NextResponse.next();
-  const host = (request.headers.get("host") || "").split(":")[0].toLowerCase();
+  const host = (request.headers.get("x-forwarded-host") || request.headers.get("host") || "").split(",")[0].trim().split(":")[0].toLowerCase();
+  const requestHeaders = new Headers(request.headers);
   if (host === STORE_HOST) {
+    requestHeaders.set("x-df-store-host", "1");
     const destination = request.nextUrl.clone();
     destination.pathname = pathname === "/" ? "/store" : "/store" + pathname;
-    const requestHeaders = new Headers(request.headers);
     requestHeaders.set("x-df-locale", "id");
     requestHeaders.set("x-df-path", destination.pathname);
     return NextResponse.rewrite(destination, { request: { headers: requestHeaders } });
+  }
+  // Store has one canonical public host. Redirect legacy paths from the main
+  // website (including localized variants) before the general locale rewrite.
+  const mainWebsiteHost = host === "dajjalfamily.com" || host === "www.dajjalfamily.com";
+  const localeSegments = pathname.split("/");
+  const unlocalizedPath = ["id", "en"].includes(localeSegments[1])
+    ? "/" + localeSegments.slice(2).join("/")
+    : pathname;
+  if (mainWebsiteHost && (unlocalizedPath === "/store" || unlocalizedPath.startsWith("/store/"))) {
+    const storePath = unlocalizedPath === "/store" ? "/" : unlocalizedPath.slice("/store".length);
+    const destination = new URL(request.url);
+    destination.hostname = STORE_HOST;
+    destination.pathname = storePath;
+    return NextResponse.redirect(destination, 307);
   }
   const segments = pathname.split("/");
   const firstSegment = segments[1];
