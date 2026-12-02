@@ -91,3 +91,14 @@ All tables have RLS enabled and no direct anon/authenticated table grants. Publi
 - Contact links use WhatsApp and Telegram only. Customer-facing icons use the shared SvgIcon library.
 - Existing guest history remains browser-specific by design; customer copy no longer discloses the underlying local storage/database implementation.
 - Category taxonomy is currently presentation-level. A future additive database migration may add structured categories/collections and admin management, but requires explicit owner approval under database governance.
+
+
+## Store UX refinement — 2026-12-02
+
+- Removed the Video and Template category links and their preparation routes. The only active Store category directory remains Ebook.
+- StoreChrome now renders one shared footer with the contact block (WhatsApp and Telegram). Individual Store pages no longer render duplicate contact footers.
+- The fixed bottom dock remains visible, but the global footer includes reserved bottom spacing so footer text/links can be reached without being covered by the dock.
+- All Store cart actions use the shared trolley icon `shopping-cart`.
+- Order history card typography and status tabs are compact on mobile; horizontal tab scrollbar is visually hidden while horizontal scrolling remains available.
+- Product detail separates `Pesan langsung` (primary semantic action) from `Tambah ke keranjang` (raised secondary surface), both with shared SVG icons.
+- No database schema or payment behavior was changed.
