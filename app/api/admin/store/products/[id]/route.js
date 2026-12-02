@@ -20,6 +20,7 @@ export async function PATCH(request, { params }) {
       const value = raw === null || raw === "" ? null : Number(raw);
       if (value !== null && (!Number.isSafeInteger(value) || value < 1 || value > 100000)) return NextResponse.json({ error: "Jumlah halaman harus berupa angka bulat antara 1 dan 100.000, atau dikosongkan." }, { status: 400 });
       update.page_count = value;
+      update.pages = value;
     }
     if (!Object.keys(update).length) return NextResponse.json({ error: "Tidak ada perubahan yang valid." }, { status: 400 });
     update.updated_at = new Date().toISOString();
