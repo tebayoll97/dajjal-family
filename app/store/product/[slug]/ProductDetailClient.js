@@ -1,6 +1,5 @@
 "use client";
 import Link from "next/link";
-import {useState} from "react";
 import {addCartProduct} from "../../store-orders-db";
 import styles from "../../store.module.css";
 import SvgIcon from "@/app/components/ui/SvgIcon";
