@@ -44,3 +44,14 @@ All tables have RLS enabled and no direct anon/authenticated table grants. Publi
 - Automated email receipt and download link delivery.
 - Coupons, bundles, analytics attribution, abandoned checkout, and affiliate program.
 - Initial checkout does not pretend email delivery is available.
+
+
+## Guest order history — IndexedDB
+- Guest checkout remains accountless: no customer registration, password, OTP, or email-link session.
+- After checkout API returns a Snap URL, the browser stores a local order snapshot in IndexedDB database `dajjal-store-local`, object store `orders`. Snapshot includes order code, customer name/email, amount, product snapshot, local creation time, payment status, and pending Snap URL.
+- `/store/orders` reads only the current browser's IndexedDB. A different browser/device or cleared browser data starts with an empty history by design; this is disclosed to buyers. WhatsApp and Telegram remain manual support channels.
+- IndexedDB is a convenience/history cache, never the payment authority. The order status endpoint refreshes the local status from Supabase. Payment is considered successful only after a verified Midtrans notification.
+- Pending orders can be resumed or cancelled. Cancellation calls Midtrans cancel first and only updates the server order if it is still pending; a concurrent paid notification wins and must not be overwritten.
+- Paid orders expose a download action. The download API continues to require the order code, matching checkout email, and server-verified `paid` state before issuing short-lived signed URLs.
+- Admin transaction logs are available at `/api/admin/store/orders`, protected by `verifyAdmin`, and separated into Paid, Failed (including expired), Pending, and Cancelled tabs. Cards show order code, product, buyer, amount, and timestamp.
+- No database schema migration is required; the existing order and immutable item tables already support this workflow.
