@@ -31,6 +31,7 @@ export default function AdminStorePage() {
   const [deliveryTitle, setDeliveryTitle] = useState("");
   const [deliveryUrl, setDeliveryUrl] = useState("");
   const [deliveryProvider, setDeliveryProvider] = useState("google_drive");
+  const [deliveryUpload, setDeliveryUpload] = useState(null);
   const [deliveryLoading, setDeliveryLoading] = useState(false);
 
   useEffect(() => {
@@ -90,13 +91,15 @@ export default function AdminStorePage() {
     event.preventDefault(); if (!deliveryProduct) return;
     setSaving(true); setError(""); setMessage("");
     try {
+      const form = new FormData(); form.set("title", deliveryTitle); form.set("provider", deliveryProvider);
+      if (deliveryProvider === "supabase") { if (!deliveryUpload) throw new Error("Pilih file yang akan diunggah."); form.set("file", deliveryUpload); }
+      else form.set("external_url", deliveryUrl);
       const response = await fetch("/api/admin/store/products/" + deliveryProduct.id + "/files", {
-        method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
-        body: JSON.stringify({ title: deliveryTitle, provider: deliveryProvider, external_url: deliveryUrl }),
+        method: "POST", headers: { Authorization: "Bearer " + token }, body: form,
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "File gagal ditambahkan.");
-      setDeliveryTitle(""); setDeliveryUrl(""); setMessage("File delivery berhasil ditambahkan.");
+      setDeliveryTitle(""); setDeliveryUrl(""); setDeliveryUpload(null); setMessage("File delivery berhasil ditambahkan.");
       await loadDeliveryFiles(deliveryProduct);
     } catch (e) { setError(e.message); }
     finally { setSaving(false); }
@@ -174,10 +177,10 @@ export default function AdminStorePage() {
         <form className={styles.form} onSubmit={addDeliveryFile}>
           <label>Nama file<input required maxLength={180} value={deliveryTitle} onChange={e => setDeliveryTitle(e.target.value)} placeholder="Contoh: Workbook bonus.pdf" /></label>
           <div className={styles.twoCol}>
-            <label>Sumber file<select value={deliveryProvider} onChange={e => setDeliveryProvider(e.target.value)}><option value="google_drive">Google Drive</option><option value="external_url">URL eksternal HTTPS</option></select></label>
-            <label>URL file<input required type="url" value={deliveryUrl} onChange={e => setDeliveryUrl(e.target.value)} placeholder="https://drive.google.com/..." /></label>
+            <label>Sumber file<select value={deliveryProvider} onChange={e => setDeliveryProvider(e.target.value)}><option value="supabase">Upload Supabase Storage</option><option value="google_drive">Google Drive</option><option value="external_url">URL eksternal HTTPS</option></select></label>
+            {deliveryProvider === "supabase" ? <label>File PDF / EPUB / ZIP / DOCX<input required type="file" accept=".pdf,.epub,.zip,.docx" onChange={e => setDeliveryUpload(e.target.files?.[0] || null)} /></label> : <label>URL file<input required type="url" value={deliveryUrl} onChange={e => setDeliveryUrl(e.target.value)} placeholder="https://drive.google.com/..." /></label>}
           </div>
-          <p className={styles.hint}>Google Drive: atur izin file agar pembeli dapat membuka link. Link eksternal harus menggunakan HTTPS.</p>
+          <p className={styles.hint}>Upload Supabase menyimpan file secara privat. Untuk Google Drive, atur izin agar pembeli dapat membuka link. Link eksternal wajib HTTPS.</p>
           <button disabled={saving || !token}>{saving ? "Menyimpan..." : "Tambah file ke produk"}</button>
         </form>
         <div className={styles.list}>
