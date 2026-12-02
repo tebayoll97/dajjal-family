@@ -78,3 +78,16 @@ All tables have RLS enabled and no direct anon/authenticated table grants. Publi
 - After a verified paid status, /orders displays each purchased product and its delivery files in one grouped panel. The order confirmation page uses the same delivery behavior.
 - df_store_product_files supports multiple delivery items per product from private Supabase Storage, Google Drive, or another HTTPS URL. Supabase files are delivered through short-lived signed URLs. External links are revealed only after the server confirms a paid order; public external links can still be shared by their host and are not equivalent to private signed files.
 - Migration source: supabase/migrations/20261202150000_add_store_product_files.sql. It is additive and backfills each existing product's legacy private Storage file. Production application of this migration is a separate approval-gated operation.
+
+
+## Store information architecture and customer-facing privacy — 2026-12-02
+
+- Store homepage is the digital-product hub. It links to category directories rather than treating every product as one undifferentiated ebook catalog.
+- Public Ebook directory: `/ebook`, internally `/store/ebook` on the Store host. Initial tabs are All and Osho. Osho matching currently checks product title, tagline, summary and description; this is a temporary content-based grouping because the current product schema has no structured collection field.
+- Additional category entry points `/video` and `/template` are available as clearly marked preparation pages; no product types or admin taxonomy have been added for them yet.
+- Store host middleware continues to map clean public paths to internal `/store/*` App Router routes. No database schema change is included in this release.
+- Shared StoreChrome provides fixed three-item bottom navigation (Categories, Cart, My Orders), an upward category menu, a scroll-aware icon-only back-to-top control and a four-second toast host.
+- Store UI actions dispatch typed feedback through the shared toast utility. Internal implementation details (IndexedDB, database, server and storage mechanics) must not be exposed in public copy. Operational payment/delivery guidance remains allowed.
+- Contact links use WhatsApp and Telegram only. Customer-facing icons use the shared SvgIcon library.
+- Existing guest history remains browser-specific by design; customer copy no longer discloses the underlying local storage/database implementation.
+- Category taxonomy is currently presentation-level. A future additive database migration may add structured categories/collections and admin management, but requires explicit owner approval under database governance.
