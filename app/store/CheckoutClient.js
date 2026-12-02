@@ -1,5 +1,5 @@
 "use client";
-import {useEffect,useMemo,useRef,useState} from "react";
+import {useEffect,useMemo,useState} from "react";
 import Link from "next/link";
 import {supabase} from "@/lib/supabase";
 import {clearCart,getBuyerProfile,saveBuyerProfile,saveLocalOrder} from "./store-orders-db";
