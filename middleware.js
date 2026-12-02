@@ -13,6 +13,13 @@ export function middleware(request) {
   const host = (request.headers.get("x-forwarded-host") || request.headers.get("host") || "").split(",")[0].trim().split(":")[0].toLowerCase();
   const requestHeaders = new Headers(request.headers);
   if (host === STORE_HOST) {
+    // The public Store host exposes clean root paths. Normalize legacy links
+    // such as /store/orders before rewriting them to the internal App Router.
+    if (pathname === "/store" || pathname.startsWith("/store/")) {
+      const canonical = request.nextUrl.clone();
+      canonical.pathname = pathname === "/store" ? "/" : pathname.slice("/store".length);
+      return NextResponse.redirect(canonical, 307);
+    }
     requestHeaders.set("x-df-store-host", "1");
     const destination = request.nextUrl.clone();
     destination.pathname = pathname === "/" ? "/store" : "/store" + pathname;
