@@ -2,6 +2,7 @@
 import {useCallback,useEffect,useState} from "react";
 import Link from "next/link";
 import styles from "../store.module.css";
+import { notifyStore } from "@/app/components/ui/StoreToast";
 import {getLocalOrders,updateLocalOrder} from "../store-orders-db";
 const tabs=[{id:"all",label:"Semua"},{id:"pending",label:"Menunggu"},{id:"paid",label:"Berhasil"},{id:"other",label:"Lainnya"}];
 const labels={pending:"Menunggu pembayaran",paid:"Pembayaran sukses",failed:"Pembayaran gagal",expired:"Kedaluwarsa",cancelled:"Dibatalkan"};
@@ -16,7 +17,7 @@ export default function StoreOrders(){
     return order;
    }));
    setOrders(fresh);
-  }catch(e){setError("Riwayat lokal tidak dapat dibaca. "+e.message);}
+  }catch(e){setError("Riwayat pesanan belum dapat dimuat. Coba muat ulang halaman.");}
   finally{setLoading(false);}
  },[]);
  useEffect(()=>{refresh();const timer=window.setInterval(refresh,8000);return()=>window.clearInterval(timer)},[refresh]);
@@ -24,11 +25,11 @@ export default function StoreOrders(){
   if(!window.confirm("Batalkan pesanan "+order.order_code+"?"))return;
   setBusy(order.order_code);setError("");
   try{const r=await fetch("/api/store/orders/cancel",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({orderCode:order.order_code,email:order.customer_email})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Pesanan gagal dibatalkan.");await updateLocalOrder(order.order_code,{payment_status:"cancelled"});await refresh();}
-  catch(e){setError(e.message);}finally{setBusy("");}
+  catch(e){notifyStore(e.message,"error");}finally{setBusy("");}
  }
  async function loadDownloads(order){
   setBusy(order.order_code);setError("");
-  try{const r=await fetch("/api/store/download",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({orderCode:order.order_code}),cache:"no-store"});const d=await r.json();if(!r.ok)throw new Error(d.error||"Unduhan belum tersedia.");setDownloads(old=>({...old,[order.order_code]:d.downloads||[]}));}
+  try{const r=await fetch("/api/store/download",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({orderCode:order.order_code}),cache:"no-store"});const d=await r.json();if(!r.ok)throw new Error(d.error||"Unduhan belum tersedia.");setDownloads(old=>({...old,[order.order_code]:d.downloads||[]}));notifyStore("Link produk siap diakses.");}
   catch(e){setError(e.message);}finally{setBusy("");}
  }
  useEffect(()=>{
@@ -59,8 +60,8 @@ export default function StoreOrders(){
     {order.payment_status==="paid"?<section style={{marginTop:14,borderTop:"1px solid var(--s-line)",paddingTop:14}}><div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:10}}><strong>File produk</strong><button type="button" className={styles.payButton} disabled={busy===order.order_code} onClick={()=>loadDownloads(order)}>{busy===order.order_code?"Menyiapkan...":downloads[order.order_code]?"Perbarui link":"Tampilkan link download"}</button></div>
      {Object.entries(grouped(downloads[order.order_code]||[])).map(([product,files])=><div key={product} style={{marginTop:12,padding:12,border:"1px solid var(--s-line)",borderRadius:9}}><b>{product}</b>{files.map((file,i)=><div key={i} style={{display:"flex",justifyContent:"space-between",gap:10,alignItems:"center",paddingTop:10}}><span style={{fontSize:13}}>{file.title}</span><a className={styles.heroButton} href={file.url} target="_blank" rel="noopener noreferrer">{file.action==="download"?"Unduh":"Buka"} ↗</a></div>)}</div>)}
     </section>:null}
-   </article>)}</div>:<div className={styles.empty}><h3>Belum ada riwayat di browser ini</h3><p>Riwayat pada perangkat ini tersimpan otomatis setelah checkout. Gunakan browser dan perangkat yang sama untuk melihatnya. Semua transaksi tetap tercatat di sistem DV FAMILY STORE.</p><Link className={styles.heroButton} href="/">Jelajahi produk</Link></div>}
+   </article>)}</div>:<div className={styles.empty}><h3>Belum ada riwayat di browser ini</h3><p>Pesanan yang dibuat akan muncul di sini. Mulai jelajahi koleksi produk digital kami.</p><Link className={styles.heroButton} href="/">Jelajahi produk</Link></div>}
   </section>
-  <footer className={styles.footer}><span>Riwayat pesanan di perangkat ini tersimpan di IndexedDB.</span><span><a href={"https://wa.me/6285141320943?text="+encodeURIComponent("Halo DV FAMILY STORE, saya membutuhkan bantuan terkait pesanan toko.")} target="_blank" rel="noopener noreferrer">WhatsApp</a> · <a href="https://t.me/dajjalf4mily" target="_blank" rel="noopener noreferrer">Telegram</a></span></footer>
+  <footer className={styles.footer}><span>© {new Date().getFullYear()} DV FAMILY STORE</span><span><a href={"https://wa.me/6285141320943?text="+encodeURIComponent("Halo DV FAMILY STORE, saya membutuhkan bantuan terkait pesanan toko.")} target="_blank" rel="noopener noreferrer">WhatsApp</a> · <a href="https://t.me/dajjalf4mily" target="_blank" rel="noopener noreferrer">Telegram</a></span></footer>
  </main>;
 }
