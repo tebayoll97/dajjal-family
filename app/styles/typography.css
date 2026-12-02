@@ -212,3 +212,6 @@
 
 /* One typography role for every flat navigation destination, including former center actions. */
 .ui-bottom-navigation-label,.ui-bottom-navigation-center-label{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--df-font-sans);font-size:var(--df-bottom-nav-label-size);font-weight:var(--df-weight-semibold);line-height:var(--df-bottom-nav-label-leading)}
+
+/* Store shared navigation and notification text roles. */
+.df-store-bottom-nav,.df-store-toast,.df-store-category-menu{font-family:var(--df-font-sans)}.df-store-nav-item span,.df-store-category-menu__item span{font-size:var(--df-type-mobile-small);font-weight:var(--df-weight-semibold);line-height:var(--df-leading-tight)}.df-store-toast{font-size:var(--df-text-sm);line-height:var(--df-leading-normal)}
