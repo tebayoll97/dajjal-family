@@ -11,7 +11,7 @@ export default function EbookDirectory({ products = [] }) {
   return <main className={styles.store}>
     <header className={styles.topline}>
       <Link className={styles.brand} href="/"><span className={styles.brandMark}>DV</span><span>FAMILY <b>STORE</b></span></Link>
-      <div className={styles.storeHeaderActions}><Link href="/cart" aria-label="Keranjang"><SvgIcon name="shopping-basket" size="20px"/></Link><a href="https://wa.me/6285141320943" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><SvgIcon name="message-circle" size="20px"/></a><a href="https://t.me/dajjalf4mily" target="_blank" rel="noopener noreferrer" aria-label="Telegram"><SvgIcon name="send" size="20px"/></a></div>
+      <Link href="/cart" aria-label="Keranjang" className={styles.storeCartLink}><SvgIcon name="shopping-cart" size="20px"/></Link>
     </header>
     <section className={styles.directoryHero}>
       <span className={styles.eyebrow}>DIGITAL LIBRARY</span><h1>Koleksi <em>Ebook.</em></h1>
@@ -29,6 +29,6 @@ export default function EbookDirectory({ products = [] }) {
         </Link>
       </article>)}</div> : <div className={styles.empty}><SvgIcon name="book-open" size="30px"/><h3>{tab === "osho" ? "Koleksi Osho belum tersedia" : "Koleksi ebook sedang disiapkan"}</h3><p>{tab === "osho" ? "Ebook dengan nama atau keterangan Osho akan muncul di sini." : "Produk ebook pilihan akan segera hadir."}</p></div>}
     </section>
-    <footer className={styles.footer}><span>© {new Date().getFullYear()} DV FAMILY STORE</span><span><a href="https://wa.me/6285141320943" target="_blank" rel="noopener noreferrer">WhatsApp</a> · <a href="https://t.me/dajjalf4mily" target="_blank" rel="noopener noreferrer">Telegram</a></span></footer>
+    
   </main>;
 }
