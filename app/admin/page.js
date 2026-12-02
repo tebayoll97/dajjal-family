@@ -131,7 +131,7 @@ export default function AdminDashboardPage() {
 
   const modules = [
     { href: "/admin/blog", icon: "✍️", number: "10", title: language === "id" ? "Blog Management" : "Blog Management", description: language === "id" ? "Kelola penulis, kategori, dan artikel editorial." : "Manage authors, categories, and editorial articles.", available: true },
-    { href: "/admin/store", icon: "🛍️", number: "11", title: "DAJJAL STORE", description: language === "id" ? "Kelola katalog, harga, file digital, dan publikasi produk." : "Manage catalog, pricing, digital files, and product publishing.", available: true },
+    { href: "/admin/store", icon: "🛍️", number: "11", title: "DV FAMILY STORE", description: language === "id" ? "Kelola katalog, harga, file digital, dan publikasi produk." : "Manage catalog, pricing, digital files, and product publishing.", available: true },
     { href: "/admin/contact-center", icon: "✉️", number: "00", title: t.contactCenter, description: t.contactCenterDesc, available: true },
     { href: "/admin/players", icon: "👥", number: "01", title: t.players, description: t.playersDesc, available: true },
     { href: "/admin/music", icon: "♫", number: "02", title: t.music, description: t.musicDesc, available: true },
