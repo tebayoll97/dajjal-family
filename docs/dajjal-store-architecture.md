@@ -146,3 +146,14 @@ All tables have RLS enabled and no direct anon/authenticated table grants. Publi
 - Order detail, cancellation, and download endpoints now require the authenticated account owner for account orders, or the matching guest phone for new guest orders. Legacy email matching is retained only for old guest orders without a phone. Paid status is still checked server-side before any delivery URL is returned.
 - Migration `20261202180000_store_buyer_accounts_and_carts.sql` was approved by the owner and applied to Supabase Production. It adds nullable ownership/contact fields and the private cart table; existing order rows are preserved.
 - Verification still required: run application build/lint, inspect exact-HEAD Vercel deployment, exercise Google OAuth on the Store host, test guest phone checkout, account checkout, cross-device cart/history, merge behavior, order ownership denial, cancellation, and paid downloads. Do not treat the migration alone as end-to-end verification.
+
+
+## Google-account order history and Snap Embedded — owner decision 2026-12-02
+
+- Guest checkout remains available and does not require a customer account.
+- The public `/orders` page no longer searches or lists guest orders. When signed out, it shows the Google sign-in invitation; when signed in, it shows the Google account identity (avatar, email, connected status, and sign-out action) and fetches orders through the authenticated account-order API.
+- Cross-device purchase history is available to signed-in buyers through the verified Supabase Auth user ID on `df_store_orders.user_id`. Guest orders remain stored as guest transactions but are not discoverable through the `/orders` page.
+- Signed-in cart synchronization remains server-backed through `df_store_carts`; local guest cart items merge into the account cart after successful Google sign-in.
+- Midtrans checkout uses Snap Embedded inside the order-review panel. The backend creates the transaction using `MIDTRANS_SERVER_KEY`; the frontend loads Snap JS with the public `MIDTRANS_CLIENT_KEY` and embeds the returned Snap token. Keep the Server Key and notification Signature Secret server-only. `MIDTRANS_IS_PRODUCTION=false` remains the sandbox mode until merchant production onboarding is complete.
+- Product detail metadata supports optional `tags`, `category_tags`, `page_count`, and `pages`. Production migration `20261202145936_add_store_product_metadata` adds these columns without changing existing product rows.
+- The order page continues to rely on the server-authenticated account-order endpoint; guest order detail and guest checkout routes remain separate from account history.
