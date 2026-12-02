@@ -41,7 +41,17 @@ export async function generateMetadata() {
     title: isStoreHost ? { default: "DV FAMILY STORE", template: "%s | DV FAMILY STORE" } : { default: "Dajjal Family — One Family. Many Possibilities.", template: "%s | Dajjal Family" },
     description: isStoreHost ? "Digital products, guides, and learning resources from DV FAMILY STORE." : "Explore Dajjal Family, a growing digital ecosystem for gaming, knowledge, articles, digital products, business, and community.",
     applicationName: isStoreHost ? "DV FAMILY STORE" : "Dajjal Family",
-    icons: isStoreHost ? { icon: [{ url: "/dv-family-store-icon.svg", type: "image/svg+xml" }], shortcut: ["/dv-family-store-icon.svg"], apple: [{ url: "/dv-family-store-icon.svg", type: "image/svg+xml" }] } : {
+    icons: isStoreHost ? {
+      icon: [
+        { url: "/store/favicon/favicon.ico", sizes: "any" },
+        { url: "/store/favicon/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+        { url: "/store/favicon/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+        { url: "/store/favicon/icon-192.png", sizes: "192x192", type: "image/png" },
+        { url: "/store/favicon/icon-512.png", sizes: "512x512", type: "image/png" },
+      ],
+      shortcut: ["/store/favicon/favicon.ico"],
+      apple: [{ url: "/store/favicon/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+    } : {
       icon: [
         { url: "/favicon/favicon.ico", sizes: "any" },
         { url: "/favicon/favicon-16x16.png", sizes: "16x16", type: "image/png" },
@@ -53,7 +63,24 @@ export async function generateMetadata() {
       shortcut: ["/favicon/favicon.ico"],
       apple: [{ url: "/favicon/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
     },
-    ...(isStoreHost ? {} : { manifest: "/favicon/site.webmanifest" }),
+    ...(isStoreHost ? { manifest: "/store/favicon/site.webmanifest" } : { manifest: "/favicon/site.webmanifest" }),
+    ...(isStoreHost ? {
+      openGraph: {
+        title: "DV FAMILY STORE — Gaming & Digital Store",
+        description: "Your Trusted Gaming & Digital Store. Gaming, produk digital, dan e-book dalam satu tempat.",
+        url: `${metadataOrigin}${localizedPath}`,
+        siteName: "DV FAMILY STORE",
+        type: "website",
+        locale: "id_ID",
+        images: [{ url: "/store/logo-dv-store.png", alt: "DV FAMILY STORE" }],
+      },
+      twitter: {
+        card: "summary_large_image",
+        title: "DV FAMILY STORE — Gaming & Digital Store",
+        description: "Your Trusted Gaming & Digital Store. Gaming, produk digital, dan e-book dalam satu tempat.",
+        images: [{ url: "/store/logo-dv-store.png", alt: "DV FAMILY STORE" }],
+      },
+    } : {}),
     keywords: isStoreHost ? ["DV FAMILY STORE", "digital products", "ebooks", "digital downloads"] : ["Dajjal Family", "digital ecosystem", "online games", "digital products", "knowledge and learning", "digital community"],
     ...(isPrivatePath(pathname) ? { robots: { index: false, follow: false } } : {}),
     // Canonical is safe to derive for every localized route. hreflang is page-specific:
