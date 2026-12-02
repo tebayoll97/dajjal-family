@@ -17,7 +17,7 @@ export async function GET(request) {
   const auth = await verifyAdmin(request);
   if (!auth.authorized) return reply({ error: auth.error }, auth.status);
   const { data, error } = await supabaseAdmin.from("df_store_products")
-    .select("id,slug,title,tagline,price,compare_at_price,product_type,cover_image_url,status,featured,format_label,page_count,created_at")
+    .select("id,slug,title,tagline,price,compare_at_price,product_type,cover_image_url,status,featured,format_label,page_count,pages,created_at")
     .order("created_at", { ascending: false });
   if (error) return reply({ error: "Tidak dapat memuat produk." }, 500);
   return reply({ products: data || [] });
@@ -77,7 +77,7 @@ export async function POST(request) {
     const { data: product, error } = await supabaseAdmin.from("df_store_products").insert({
       slug, title, tagline, description, content_summary: contentSummary, product_type: productType,
       price, compare_at_price: compareAtPrice, cover_image_url: coverUrl, file_path: productPath,
-      format_label: formatLabel || null, page_count: pageCount,
+      format_label: formatLabel || null, page_count: pageCount, pages: pageCount,
       status: "draft", featured: form.get("featured") === "true",
     }).select("id,slug,title,status").single();
     if (error) throw new Error("Data produk gagal disimpan.");
