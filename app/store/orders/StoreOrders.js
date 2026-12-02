@@ -21,6 +21,7 @@ export default function StoreOrders(){
  const [downloads,setDownloads]=useState({});
  const [user,setUser]=useState(null);
  const [authReady,setAuthReady]=useState(false);
+ const [cancelTarget,setCancelTarget]=useState(null);
 
  const refresh=useCallback(async()=>{
   try{
@@ -104,7 +105,6 @@ export default function StoreOrders(){
  }
 
  async function cancel(order){
-  if(!window.confirm("Batalkan pesanan "+order.order_code+"?"))return;
   setBusy(order.order_code);
   try{
    const headers={"Content-Type":"application/json",...await authHeaders()};
@@ -122,6 +122,7 @@ export default function StoreOrders(){
    notifyStore(e.message,"error");
   }finally{
    setBusy("");
+   setCancelTarget(null);
   }
  }
 
@@ -238,7 +239,7 @@ export default function StoreOrders(){
       </div>)}
       <p className={styles.orderMeta}>{money(order.amount)} · {order.created_at?new Date(order.created_at).toLocaleString("id-ID"):"Tanggal tidak tersedia"}</p>
       {order.payment_status==="pending"&&order.redirect_url?<a className={styles.payButton} href={order.redirect_url}>Lanjutkan pembayaran</a>:null}
-      {order.payment_status==="pending"?<button type="button" disabled={busy===order.order_code} onClick={()=>cancel(order)} style={{margin:"8px 0 0",padding:"10px 14px"}}>{busy===order.order_code?"Memproses...":"Batalkan pesanan"}</button>:null}
+      {order.payment_status==="pending"?<button type="button" disabled={busy===order.order_code} onClick={()=>setCancelTarget(order)} style={{margin:"8px 0 0",padding:"10px 14px"}}>{busy===order.order_code?"Memproses...":"Batalkan pesanan"}</button>:null}
       {order.payment_status==="paid"&&!(downloads[order.order_code]||[]).length?<button type="button" className={styles.payButton} disabled={busy===order.order_code} onClick={()=>loadDownloads(order)}>{busy===order.order_code?"Menyiapkan...":"Tampilkan file download"}</button>:null}
      </article>)}
     </div>
@@ -250,5 +251,17 @@ export default function StoreOrders(){
     </div>
    }
   </section>
+
+  {cancelTarget?<div className={styles.cancelDialogBackdrop} role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget&&busy!==cancelTarget.order_code)setCancelTarget(null);}}>
+   <section className={styles.cancelDialog} role="dialog" aria-modal="true" aria-labelledby="cancel-order-title" aria-describedby="cancel-order-description">
+    <div className={styles.cancelDialogIcon}><SvgIcon name="alert-circle" size="23px"/></div>
+    <h2 id="cancel-order-title">Batalkan pesanan?</h2>
+    <p id="cancel-order-description">Kamu yakin ingin membatalkan pesanan <strong>{cancelTarget.order_code}</strong>?</p>
+    <div className={styles.cancelDialogActions}>
+     <button type="button" className={styles.cancelDialogNo} disabled={busy===cancelTarget.order_code} onClick={()=>setCancelTarget(null)}>Tidak</button>
+     <button type="button" className={styles.cancelDialogYes} disabled={busy===cancelTarget.order_code} onClick={()=>cancel(cancelTarget)}>{busy===cancelTarget.order_code?"Memproses...":"Ya, batalkan"}</button>
+    </div>
+   </section>
+  </div>:null}
  </main>;
 }
