@@ -166,7 +166,7 @@ export default function StoreOrders(){
 
  return <main className={styles.store}>
   <div className={styles.topline}>
-   <Link className={styles.brand} href="/"><span className={styles.brandMark}>DV</span><span>FAMILY <b>STORE</b></span></Link>
+   <Link className={styles.brand} href="/"><img className={styles.brandLogo} src="/store/logo-dv-store.png" alt="DV FAMILY STORE"/><span>FAMILY <b>STORE</b></span></Link>
    <Link className={styles.secure} href="/cart"><SvgIcon name="shopping-cart" size="17px"/> KERANJANG</Link>
   </div>
   <section className={styles.catalog} style={{paddingTop:34,minHeight:"65vh"}}>
