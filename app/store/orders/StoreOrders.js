@@ -14,7 +14,7 @@ export default function StoreOrders(){
  const refresh=useCallback(async()=>{
   try{
    const {data:{session}}=await supabase.auth.getSession();const current=session?.user&&!session.user.is_anonymous?session.user:null;setUser(current);
-   if(current){
+   if(current){await mergeGuestCart().catch(()=>{});
     const r=await fetch("/api/store/orders",{headers:{Authorization:"Bearer "+session.access_token},cache:"no-store"});const d=await r.json();if(!r.ok)throw new Error(d.error||"Riwayat akun gagal dimuat.");setOrders(d.orders||[]);
    }else{
     const local=await getLocalOrders();const phone=phoneFilter.trim();const fresh=await Promise.all(local.map(async order=>{
@@ -32,7 +32,7 @@ export default function StoreOrders(){
  async function loadDownloads(order){setBusy(order.order_code);try{const headers={"Content-Type":"application/json",...await authHeaders()};const r=await fetch("/api/store/download",{method:"POST",headers,body:JSON.stringify({orderCode:order.order_code,phone:order.customer_phone,email:order.customer_email}),cache:"no-store"});const d=await r.json();if(!r.ok)throw new Error(d.error||"Unduhan belum tersedia.");setDownloads(old=>({...old,[order.order_code]:d.downloads||[]}));}catch(e){notifyStore(e.message,"error");}finally{setBusy("");}}
  useEffect(()=>{let active=true;const pending=orders.filter(o=>o.payment_status==="paid"&&!downloads[o.order_code]);if(!pending.length)return;Promise.all(pending.map(async order=>{try{const headers={"Content-Type":"application/json",...await authHeaders()};const r=await fetch("/api/store/download",{method:"POST",headers,body:JSON.stringify({orderCode:order.order_code,phone:order.customer_phone,email:order.customer_email}),cache:"no-store"});const d=await r.json();if(r.ok)return[order.order_code,d.downloads||[]];}catch(_){}return[order.order_code,[]];})).then(rows=>{if(active)setDownloads(old=>{const next={...old};for(const [code,files] of rows)if(next[code]===undefined)next[code]=files;return next;});});return()=>{active=false;};},[orders,downloads]);
  const visible=orders.filter(o=>tab==="all"||(tab==="other"?["failed","expired","cancelled"].includes(o.payment_status):o.payment_status===tab));
- async function login(){const {error}=await supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:new URL("/id/login?next=%2Forders",window.location.origin).toString(),queryParams:{prompt:"select_account"}}});if(error)notifyStore("Login Google belum dapat dibuka.","error");}
+ async function login(){const {error}=await supabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:new URL("/login",window.location.origin).toString(),queryParams:{prompt:"select_account"}}});if(error)notifyStore("Login Google belum dapat dibuka.","error");}
  return <main className={styles.store}>
   <div className={styles.topline}><Link className={styles.brand} href="/"><span className={styles.brandMark}>DV</span><span>FAMILY <b>STORE</b></span></Link><Link className={styles.secure} href="/cart"><SvgIcon name="shopping-cart" size="17px"/> KERANJANG</Link></div>
   <section className={styles.catalog} style={{paddingTop:34,minHeight:"65vh"}}>
