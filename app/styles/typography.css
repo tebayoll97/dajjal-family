@@ -43,7 +43,6 @@
 
 /* Visible compact bilingual bottom-dock labels. */
 .ui-bottom-navigation-label,.ui-bottom-navigation-center-label{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--df-font-sans);font-size:var(--df-bottom-nav-label-size);font-weight:var(--df-weight-semibold);line-height:var(--df-bottom-nav-label-leading)}
-.ui-bottom-navigation-center-label{font-size:var(--df-bottom-nav-center-label-size);font-weight:var(--df-weight-bold);line-height:1.05}
 
 
 /* Compact administrative typography utility. */
