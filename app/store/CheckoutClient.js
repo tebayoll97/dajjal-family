@@ -35,8 +35,8 @@ export default function CheckoutClient({ products = [], mode = "direct" }) {
       </div>
       {products.length? <form className={styles.modal} onSubmit={submit} style={{position:"static",width:"100%",boxShadow:"none"}}>
         <h2 style={{marginTop:0}}>Data pembeli</h2>
-        <label>Nama lengkap<input value={name} onChange={e=>setName(e.target.value)} required minLength={2} maxLength={100} autoComplete="name" placeholder="Nama lengkap"/></label>
-        <label>Email aktif<input type="email" value={email} onChange={e=>setEmail(e.target.value)} required maxLength={254} autoComplete="email" placeholder="nama@email.com"/></label>
+        <label>Nama lengkap<input value={name} onChange={e=>{setName(e.target.value);saveBuyerProfile({name:e.target.value,email});}} required minLength={2} maxLength={100} autoComplete="name" placeholder="Nama lengkap"/></label>
+        <label>Email aktif<input type="email" value={email} onChange={e=>{setEmail(e.target.value);saveBuyerProfile({name,email:e.target.value});}} required maxLength={254} autoComplete="email" placeholder="nama@email.com"/></label>
         <p className={styles.emailHint}>Data ini tersimpan di perangkat agar pembelian berikutnya lebih mudah. Kamu tetap bisa mengubahnya kapan saja.</p>
         {error?<p className={styles.error}>{error}</p>:null}
         <button className={styles.payButton} disabled={busy||!profileReady}>{busy?"Menyiapkan pembayaran...":"Bayar "+money(total)}</button>
