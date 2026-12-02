@@ -22,7 +22,7 @@ export default function CheckoutClient({products=[],mode="cart",embedded=false})
  const [name,setName]=useState("");const [phone,setPhone]=useState("");const [email,setEmail]=useState("");const [user,setUser]=useState(null);
  const [busy,setBusy]=useState(false);const [error,setError]=useState("");const [profileReady,setProfileReady]=useState(false);
  const [payment,setPayment]=useState(null);const [paymentState,setPaymentState]=useState("");
- const paymentRef=useRef(null);
+ 
  const total=useMemo(()=>products.reduce((sum,p)=>sum+Number(p.price||0),0),[products]);
  useEffect(()=>{let live=true;Promise.all([getBuyerProfile(),supabase.auth.getSession()]).then(([p,{data}])=>{if(!live)return;const current=data?.session?.user&&!data.session.user.is_anonymous?data.session.user:null;setUser(current);setName(p.name||current?.user_metadata?.full_name||"");setPhone(p.phone||"");setEmail(current?.email||"");setProfileReady(true);}).catch(()=>setProfileReady(true));const {data:listener}=supabase.auth.onAuthStateChange((_event,session)=>{if(live){const current=session?.user&&!session.user.is_anonymous?session.user:null;setUser(current);setEmail(current?.email||"");}});return()=>{live=false;listener.subscription.unsubscribe();};},[]);
  useEffect(()=>{if(!payment?.token||!payment?.client_key)return;let active=true;
