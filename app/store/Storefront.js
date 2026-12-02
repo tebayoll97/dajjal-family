@@ -30,6 +30,6 @@ export default function Storefront({products=[]}) {
    </article>)}</div>:<div className={styles.empty}><SvgIcon name="book-open" size="30px"/><h3>Koleksi pertama sedang disiapkan</h3><p>Produk digital pilihan akan ditampilkan di sini setelah diterbitkan.</p></div>}
   </section>
   <section className={styles.bottomNote}><span className={styles.eyebrow}>SIMPLE · SECURE · DIGITAL</span><h2>One purchase.<br/><em>Instant access.</em></h2><p>Pembayaran diverifikasi oleh penyedia pembayaran. File produk tersedia di menu Pesanan Saya setelah pesanan dinyatakan lunas.</p></section>
-  <footer className={styles.footer}><span>© {new Date().getFullYear()} DV FAMILY STORE</span><div className={styles.footerContact}><strong>Kontak Kami :</strong><a href="https://wa.me/6285141320943" target="_blank" rel="noopener noreferrer"><SvgIcon name="whatsapp" size="18px"/> WhatsApp</a><a href="https://t.me/dajjalf4mily" target="_blank" rel="noopener noreferrer"><SvgIcon name="telegram" size="18px"/> Telegram</a></div></footer>
+  
  </main>;
 }
