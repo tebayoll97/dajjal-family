@@ -239,7 +239,7 @@
 .checkoutSummaryRow,.checkoutTotal{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--df-border);font-size:13px}
 .checkoutSummaryRow span{min-width:0;overflow-wrap:anywhere}.checkoutSummaryRow strong,.checkoutTotal strong:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
 .checkoutTotal{border:0;padding:14px 0 0;font-size:14px}
-.checkoutForm{display:grid;gap:13px;padding:18px;border:1px solid var(--df-border);background:var(--df-surface-raised);border-radius:var(--df-radius-lg)}
+.checkoutForm{display:grid;gap:18px;padding:18px;border:1px solid var(--df-border);background:var(--df-surface-raised);border-radius:var(--df-radius-lg)}
 .checkoutForm h3{margin:0}
 .checkoutForm label{display:grid;gap:7px;font-size:12px;color:var(--df-text-secondary);font-weight:700}
 .checkoutForm input{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--df-border-strong);border-radius:var(--df-radius-md);background:var(--df-surface);color:var(--df-text);font:inherit;font-size:13px}
@@ -282,3 +282,21 @@
 .accountLogout{width:max-content;min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:0 14px;border:1px solid rgba(211,52,75,.36);border-radius:9px;background:rgba(180,35,59,.1);color:var(--s-text);font-size:12px;font-weight:750;cursor:pointer;transition:background .16s,border-color .16s}
 .accountLogout:hover{border-color:rgba(211,52,75,.7);background:rgba(180,35,59,.2)}
 .accountLogout:focus-visible{outline:2px solid #f0788d;outline-offset:2px}
+
+
+/* Store order history: explicit product fields and semantic payment status labels. */
+.orderStatus{display:inline-flex;align-items:center;justify-content:center;max-width:100%;min-height:28px;padding:5px 10px;border:1px solid transparent;border-radius:999px;font-size:var(--df-type-mobile-small);font-weight:800;line-height:1.25;text-align:center;overflow-wrap:anywhere}
+.orderStatus_paid{color:#72e0ad;background:rgba(53,185,120,.13);border-color:rgba(53,185,120,.34)}
+.orderStatus_pending{color:#f3cb68;background:rgba(224,171,48,.13);border-color:rgba(224,171,48,.34)}
+.orderStatus_failed,.orderStatus_cancelled{color:#ff8796;background:rgba(220,53,77,.14);border-color:rgba(220,53,77,.36)}
+.orderStatus_expired{color:#f0a66c;background:rgba(220,132,53,.13);border-color:rgba(220,132,53,.34)}
+.orderStatus_unknown{color:var(--df-text-secondary);background:var(--df-surface);border-color:var(--df-border)}
+.orderProductField{display:grid;gap:3px;min-width:0}
+.orderFieldLabel{color:var(--df-text-muted);font-size:11px;font-weight:650;letter-spacing:.02em}
+.orderProductField>b,.orderProductField>strong{font-size:var(--df-type-mobile-small);line-height:1.4;overflow-wrap:anywhere}
+.orderProductField>strong{font-variant-numeric:tabular-nums}
+/* Checkout buyer form: keep action and payment reassurance on separate readable rows. */
+.checkoutForm label{gap:9px}
+.checkoutForm .payButton{display:flex;width:100%;min-height:50px;align-items:center;justify-content:center;margin:2px 0 0;white-space:normal;text-align:center}
+.checkoutForm .paymentNote{display:block;margin:0;line-height:1.75;max-width:58ch}
+.checkoutForm .emailHint{display:block;line-height:1.7;margin:0 0 2px}
