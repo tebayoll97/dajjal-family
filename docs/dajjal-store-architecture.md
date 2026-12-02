@@ -162,6 +162,6 @@ All tables have RLS enabled and no direct anon/authenticated table grants. Publi
 ## Optional ebook metadata — 2026-12-02
 
 - `df_store_products.format_label` is optional free text for a product's format or contents label (for example `PDF`, `PDF + Bonus`, or `Banyak File`). An empty value is stored as `NULL` and hidden from the public product detail.
-- `page_count` remains an optional integer. Admins may leave it blank when the number of pages is unknown; blank is stored as `NULL`, and the public detail omits the page row. The existing legacy `pages` field remains a read fallback only.
+- `page_count` remains an optional integer. Admins may leave it blank when the number of pages is unknown; blank is stored as `NULL`, and the public detail omits the page row. The legacy `pages` field is kept in sync with `page_count` during admin create/edit for backward compatibility.
 - Admin product creation and metadata editing expose both fields. Server routes validate page counts as whole numbers from 1 to 100,000 or `NULL`; format labels are trimmed and capped at 120 characters.
 - Google Drive directory URLs remain managed through the existing multi-file delivery manager. Use the folder URL as one delivery entry, give it a clear title such as `Folder materi ebook`, and ensure Drive sharing permissions allow intended buyers to open it.
