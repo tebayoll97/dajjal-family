@@ -17,7 +17,7 @@ export async function GET(request) {
   const auth = await verifyAdmin(request);
   if (!auth.authorized) return reply({ error: auth.error }, auth.status);
   const { data, error } = await supabaseAdmin.from("df_store_products")
-    .select("id,slug,title,tagline,price,compare_at_price,product_type,cover_image_url,status,featured,format_label,page_count,pages,created_at")
+    .select("id,slug,title,tagline,price,compare_at_price,product_type,cover_image_url,status,featured,format_label,page_count,pages,language,created_at")
     .order("created_at", { ascending: false });
   if (error) return reply({ error: "Tidak dapat memuat produk." }, 500);
   return reply({ products: data || [] });
@@ -41,6 +41,7 @@ export async function POST(request) {
     const compareRaw = String(form.get("compare_at_price") || "").trim();
     const compareAtPrice = compareRaw ? Number(compareRaw) : null;
     const productType = String(form.get("product_type") || "ebook");
+    const language = productType === "ebook" ? String(form.get("language") || "id") : null;
     const productFile = form.get("product_file");
     const deliveryProvider = String(form.get("delivery_provider") || (productFile ? "supabase" : "google_drive"));
     const deliveryUrl = String(form.get("delivery_url") || "").trim().slice(0, 2000);
@@ -50,6 +51,7 @@ export async function POST(request) {
     if (compareAtPrice !== null && (!Number.isSafeInteger(compareAtPrice) || compareAtPrice < price)) return reply({ error: "Harga pembanding harus sama atau lebih tinggi dari harga jual." }, 400);
     if (pageCount !== null && (!Number.isSafeInteger(pageCount) || pageCount < 1 || pageCount > 100000)) return reply({ error: "Jumlah halaman harus berupa angka bulat antara 1 dan 100.000, atau dikosongkan." }, 400);
     if (!["ebook", "download", "template"].includes(productType)) return reply({ error: "Jenis produk tidak valid." }, 400);
+    if (productType === "ebook" && !["id", "en", "id_en", "other"].includes(language)) return reply({ error: "Bahasa e-book tidak valid." }, 400);
     if (!["supabase", "google_drive", "external_url"].includes(deliveryProvider) || deliveryTitle.length < 1) return reply({ error: "Nama dan sumber file utama wajib diisi." }, 400);
     if (deliveryProvider === "supabase" && (!productFile || typeof productFile.arrayBuffer !== "function" || productFile.size < 1 || productFile.size > 52428800 || !fileTypes.has(productFile.type))) return reply({ error: "Unggah file PDF, EPUB, ZIP, atau DOCX maksimal 50 MB." }, 400);
     if (deliveryProvider !== "supabase") {
@@ -75,7 +77,7 @@ export async function POST(request) {
       coverUrl = supabaseAdmin.storage.from("df-store-covers").getPublicUrl(coverPath).data.publicUrl;
     }
     const { data: product, error } = await supabaseAdmin.from("df_store_products").insert({
-      slug, title, tagline, description, content_summary: contentSummary, product_type: productType,
+      slug, title, tagline, description, content_summary: contentSummary, product_type: productType, language,
       price, compare_at_price: compareAtPrice, cover_image_url: coverUrl, file_path: productPath,
       format_label: formatLabel || null, page_count: pageCount, pages: pageCount,
       status: "draft", featured: form.get("featured") === "true",
