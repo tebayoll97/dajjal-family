@@ -254,3 +254,20 @@
 .df-store-global-footer__contact a{display:inline-flex;align-items:center;gap:7px;color:var(--df-text-secondary);text-decoration:none}
 .df-store-global-footer__contact a:hover{color:var(--df-primary)}
 @media(max-width:560px){.df-store-global-footer__inner{display:grid;grid-template-columns:1fr;gap:10px}.df-store-global-footer__contact{gap:12px}}
+
+/* DV FAMILY STORE — fixed Black Crimson theme, independent from global theme presets. */
+.df-store-theme{color-scheme:dark;--df-bg:#07090e;--df-surface:#0d121b;--df-surface-raised:#111a27;--df-surface-overlay:#172333;--df-text:#f4f6fa;--df-text-secondary:#b9c3d0;--df-text-muted:#8793a3;--df-border:rgba(190,205,224,.16);--df-border-strong:rgba(190,205,224,.28);--df-primary:#b4233b;--df-primary-hover:#d3344b;--df-primary-soft:rgba(180,35,59,.16);--df-secondary:#7b263b;--df-accent:#d95a70;--df-focus:#f0788d;--df-danger:#dc354d;--df-success:#35b978;--df-info:#63a8d8;--df-button-primary-text:#fff;--df-store-nav-height:4.15rem;background:var(--df-bg);color:var(--df-text);min-height:100vh}
+.df-store-theme .df-store-bottom-nav{position:fixed;inset:auto 0 0;z-index:var(--df-store-nav-z,130);display:block;width:100%;padding:0 0 env(safe-area-inset-bottom,0px);background:var(--df-bg);border-top:1px solid var(--df-border);pointer-events:auto}
+.df-store-theme .df-store-bottom-nav__inner{width:100%;max-width:none;margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+.df-store-theme .df-store-nav-item{appearance:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:var(--df-store-nav-height);padding:7px 3px;border:0;border-radius:0;background:transparent;color:var(--df-text-secondary);font:inherit;font-size:11px;font-weight:650;line-height:1.15;text-decoration:none;white-space:nowrap;cursor:pointer}
+.df-store-theme .df-store-nav-item svg{width:21px;height:21px}
+.df-store-theme .df-store-nav-item.is-active{color:var(--df-primary-hover);background:rgba(180,35,59,.07)}
+.df-store-theme .df-store-nav-item:focus-visible{outline:2px solid var(--df-focus);outline-offset:-3px}
+.df-store-theme .df-store-nav-menu{position:relative;min-width:0}
+.df-store-theme .df-store-contact-menu{position:absolute;right:8px;bottom:calc(100% + 8px);z-index:calc(var(--df-store-nav-z,130) + 1);display:grid;gap:2px;width:min(190px,calc(100vw - 24px));padding:7px;border:1px solid var(--df-border-strong);border-radius:12px;background:var(--df-surface-raised);box-shadow:0 12px 34px rgba(0,0,0,.42)}
+.df-store-theme .df-store-contact-menu a{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 10px;color:var(--df-text);font-size:13px;text-decoration:none;border-radius:7px}
+.df-store-theme .df-store-contact-menu a:hover{background:var(--df-primary-soft);color:var(--df-primary-hover)}
+.df-store-theme .df-store-menu-backdrop{position:fixed;inset:0;z-index:calc(var(--df-store-nav-z,130) - 1);border:0;background:transparent}
+.df-store-theme .df-store-global-footer{padding-bottom:calc(var(--df-store-nav-height) + env(safe-area-inset-bottom,0px) + 20px)}
+.df-store-theme .df-store-back-top{bottom:calc(var(--df-store-nav-height) + env(safe-area-inset-bottom,0px) + 16px)}
+@media(max-width:420px){.df-store-theme .df-store-nav-item{font-size:10px;gap:3px}.df-store-theme .df-store-nav-item svg{width:19px;height:19px}}
