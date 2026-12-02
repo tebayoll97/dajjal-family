@@ -128,6 +128,11 @@ export default function StoreOrders(){
   }
  }
 
+ function continuePayment(order){
+  if(order.redirect_url){window.open(order.redirect_url,"_blank","noopener,noreferrer");return;}
+  changePaymentMethod(order);
+ }
+
  async function changePaymentMethod(order){
   if(!order.snap_token){notifyStore("Sesi pembayaran tidak tersedia. Gunakan Lanjutkan Pembayaran atau hubungi admin.","error");return;}
   setBusy(order.order_code);
@@ -288,7 +293,7 @@ export default function StoreOrders(){
          </div>)}
          <p className={styles.orderMeta}>{money(order.amount)} · {order.created_at?new Date(order.created_at).toLocaleString("id-ID"):"Tanggal tidak tersedia"}</p>
          {isPending?<div className={styles.pendingOrderActions}>
-          {order.redirect_url?<a className={styles.orderPaymentAction} href={order.redirect_url} target="_blank" rel="noopener noreferrer"><SvgIcon name="credit-card" size="17px"/>Lanjutkan Pembayaran</a>:<button className={styles.orderPaymentAction} type="button" disabled><SvgIcon name="credit-card" size="17px"/>Lanjutkan Pembayaran</button>}
+          <button className={styles.orderPaymentAction} type="button" disabled={busy===order.order_code} onClick={()=>continuePayment(order)}><SvgIcon name="credit-card" size="17px"/>Lanjutkan Pembayaran</button>
           <button className={styles.orderPaymentAction} type="button" disabled={!order.snap_token||busy===order.order_code} onClick={()=>changePaymentMethod(order)}><SvgIcon name="refresh-cw" size="17px"/>Ubah Metode Pembayaran</button>
          </div>:null}
          {isPending?<button type="button" className={styles.orderCancelAction} disabled={busy===order.order_code} onClick={()=>setCancelTarget(order)}>{busy===order.order_code?"Memproses...":"Batalkan Pesanan"}</button>:null}
