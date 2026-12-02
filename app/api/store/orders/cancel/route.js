@@ -30,8 +30,9 @@ export async function POST(request) {
     }
     const { error: updateError } = await supabaseAdmin.from("df_store_orders")
       .update({ payment_status: "cancelled", updated_at: new Date().toISOString(), provider_payload: result })
-      .eq("id", order.id).eq("payment_status", "pending");
+      .eq("id", order.id).eq("payment_status", "pending").select("payment_status").maybeSingle();
     if (updateError) return reply({ error: "Status pembatalan belum dapat disimpan." }, 500);
+    if (!data || data.payment_status !== "cancelled") return reply({ error: "Status pesanan berubah saat pembatalan diproses. Muat ulang riwayat pesanan." }, 409);
     return reply({ success: true, payment_status: "cancelled" });
   } catch (error) {
     console.error("Store order cancellation failed:", error);
