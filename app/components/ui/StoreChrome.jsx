@@ -15,23 +15,24 @@ export default function StoreChrome({ children }) {
  const [drawerOpen,setDrawerOpen]=useState(false);
  const [showTop,setShowTop]=useState(false);
  const [toast,setToast]=useState(null);
+ const [logoFailed,setLogoFailed]=useState(false);
  useEffect(()=>{const onScroll=()=>setShowTop(window.scrollY>320);onScroll();window.addEventListener("scroll",onScroll,{passive:true});return()=>window.removeEventListener("scroll",onScroll)},[]);
  useEffect(()=>{const onToast=e=>{const d=e.detail||{};setToast({id:Date.now(),message:String(d.message||""),type:d.type||"success"})};window.addEventListener("df-store-toast",onToast);return()=>window.removeEventListener("df-store-toast",onToast)},[]);
  useEffect(()=>{if(!toast)return;const timer=window.setTimeout(()=>setToast(null),4000);return()=>window.clearTimeout(timer)},[toast]);
  useEffect(()=>{setDrawerOpen(false)},[pathname]);
  useEffect(()=>{if(!drawerOpen)return;const onKey=e=>{if(e.key==="Escape")setDrawerOpen(false)};document.addEventListener("keydown",onKey);return()=>document.removeEventListener("keydown",onKey)},[drawerOpen]);
- const pageTitle=pathname?.includes("/orders")?"Pesanan saya":pathname?.includes("/cart")?"Keranjang":pathname?.includes("/checkout")?"Checkout":pathname?.includes("/product/")?"Detail produk":"DV FAMILY STORE";
+ const storeLogo=<svg className="df-store-logo-fallback" viewBox="0 0 48 48" role="img" aria-label="DV" xmlns="http://www.w3.org/2000/svg"><path d="M13 3.5h22A9.5 9.5 0 0 1 44.5 13v22a9.5 9.5 0 0 1-9.5 9.5H13A9.5 9.5 0 0 1 3.5 35V13A9.5 9.5 0 0 1 13 3.5Z" fill="url(#df-dv-gradient)" stroke="#d34b61" strokeWidth="1.5"/><defs><linearGradient id="df-dv-gradient" x1="4" y1="4" x2="44" y2="44" gradientUnits="userSpaceOnUse"><stop stopColor="#7f1d32"/><stop offset="1" stopColor="#270d17"/></linearGradient></defs><path d="M10 13h5.4c6 0 9.3 3.3 9.3 9s-3.3 9-9.3 9H10V13Zm5.1 14.2c3.4 0 5.2-1.8 5.2-5.2s-1.8-5.2-5.2-5.2h-.8v10.4h.8Zm10.2-14.2h5l3.2 12.3L36.7 13h4.8l-6 18h-5.1l-5.1-18Z" fill="#fff"/></svg>;
  return <div className="df-store-theme">
   <header className="df-store-mobile-header" aria-label="Header DV FAMILY STORE">
    <button type="button" className="df-store-mobile-header__menu" aria-label="Buka menu" aria-expanded={drawerOpen} aria-controls="df-store-navigation" onClick={()=>setDrawerOpen(v=>!v)}><SvgIcon name="menu" size="22px"/></button>
-   <span className="df-store-mobile-header__title"><img src="/store/logo-dv-store.png" alt="" aria-hidden="true"/><span>{pageTitle}</span></span>
+   <Link href="/" className="df-store-mobile-header__title" aria-label="DV FAMILY STORE"><span className="df-store-mobile-header__logo">{logoFailed?storeLogo:<img src="/store/logo-dv-store.png" alt="" aria-hidden="true" onError={()=>setLogoFailed(true)}/>}</span><span>FAMILY STORE</span></Link>
    <Link href="/cart" className="df-store-mobile-header__cart" aria-label="Keranjang"><SvgIcon name="shopping-cart" size="19px"/></Link>
   </header>
   <button type="button" className="df-store-drawer-toggle" aria-label="Buka menu" aria-expanded={drawerOpen} aria-controls="df-store-navigation" onClick={()=>setDrawerOpen(v=>!v)}><SvgIcon name="menu" size="22px"/></button>
   {drawerOpen?<button type="button" className="df-store-drawer-backdrop" aria-label="Tutup navigasi" onClick={()=>setDrawerOpen(false)}/>:null}
   <aside id="df-store-navigation" className={"df-store-sidebar"+(drawerOpen?" is-open":"")} aria-label="Navigasi DV FAMILY STORE">
    <button type="button" className="df-store-drawer-close" aria-label="Tutup menu" onClick={()=>setDrawerOpen(false)}><SvgIcon name="close" size="20px"/></button>
-   <Link href="/" className="df-store-sidebar-brand"><span className="df-store-sidebar-mark"><img src="/store/logo-dv-store.png" alt="Logo DV FAMILY STORE"/></span><span><strong>DV FAMILY</strong><small>STORE</small></span></Link>
+   <Link href="/" className="df-store-sidebar-brand"><span className="df-store-sidebar-mark">{logoFailed?storeLogo:<img src="/store/logo-dv-store.png" alt="Logo DV FAMILY STORE" onError={()=>setLogoFailed(true)}/>}</span><span><strong>FAMILY STORE</strong></span></Link>
    <section className="df-store-sidebar-group"><h2>Menu Utama</h2><nav>{menuItems.map(item=><Link key={item.href} href={item.href} aria-current={pathname===item.href?"page":undefined}><SvgIcon name={item.icon} size="19px"/><span>{item.label}</span></Link>)}</nav></section>
    <section className="df-store-sidebar-group df-store-sidebar-contact"><h2>Kontak Kami</h2><nav><a href="https://wa.me/6285141320943" target="_blank" rel="noopener noreferrer"><SvgIcon name="whatsapp" size="19px"/><span>WhatsApp</span></a><a href="https://t.me/dajjalf4mily" target="_blank" rel="noopener noreferrer"><SvgIcon name="telegram" size="19px"/><span>Telegram</span></a></nav></section>
   </aside>
