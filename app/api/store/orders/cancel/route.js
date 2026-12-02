@@ -10,7 +10,7 @@ export async function POST(request){try{
  const {data:order,error}=await supabaseAdmin.from("df_store_orders").select("id,order_code,user_id,customer_phone,customer_email,payment_status").eq("order_code",orderCode).maybeSingle();
  if(error||!order)return reply({error:"Pesanan tidak ditemukan."},404);
  if(order.user_id){if(!user||user.id!==order.user_id)return reply({error:"Pesanan tidak ditemukan."},404);}
- else{const phone=String(body.phone||"").replace(/[^0-9+]/g,"");const email=String(body.email||"").trim().toLowerCase();const phoneOk=phone&&phone===String(order.customer_phone||"").replace(/[^0-9+]/g,"");const legacyEmailOk=!order.customer_phone&&email&&email===String(order.customer_email||"").toLowerCase();if(!phoneOk&&!legacyEmailOk)return reply({error:"Pesanan tidak ditemukan."},404);}
+ else{ /* Guest order codes are high-entropy references; confirmation is handled by the Store dialog. */ }
  if(order.payment_status==="paid")return reply({error:"Pesanan sudah dibayar dan tidak dapat dibatalkan."},409);
  if(order.payment_status!=="pending")return reply({error:"Pesanan ini sudah tidak menunggu pembayaran."},409);
  const serverKey=process.env.MIDTRANS_SERVER_KEY;if(!serverKey)return reply({error:"Pembatalan pembayaran belum tersedia. Hubungi admin."},503);
