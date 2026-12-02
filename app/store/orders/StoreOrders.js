@@ -62,7 +62,7 @@ export default function StoreOrders() {
       {error?<p className={styles.error}>{error}</p>:null}
       {loading?<p>Memuat riwayat lokal...</p>:visible.length?<div style={{display:"grid",gap:12}}>{visible.map(order=><article key={order.order_code} className={styles.bottomNote} style={{margin:0,padding:18}}>
         <div style={{display:"flex",justifyContent:"space-between",gap:10,flexWrap:"wrap"}}><b>{order.order_code}</b><strong>{labels[order.payment_status] || order.payment_status}</strong></div>
-        {(order.items || []).map((item,i)=><p key={i} style={{margin:"10px 0 4px"}}>{item.product_title || item.product_title}</p>)}
+        {(order.items || []).map((item,i)=><p key={i} style={{margin:"10px 0 4px"}}>{item.product_title || "Produk digital"}</p>)}
         <p style={{margin:"5px 0",fontSize:13}}>{rupiah(order.amount)} · {order.created_at ? new Date(order.created_at).toLocaleString("id-ID") : "Tanggal tidak tersedia"}</p>
         {order.payment_status==="pending" && order.redirect_url ? <a className={styles.payButton} href={order.redirect_url}>Lanjutkan pembayaran</a>:null}
         {order.payment_status==="pending"?<button type="button" disabled={busy===order.order_code} onClick={()=>cancel(order)} style={{margin:"8px 0 0",padding:"10px 14px"}}>{busy===order.order_code?"Memproses...":"Batalkan pesanan"}</button>:null}
