@@ -128,7 +128,7 @@ export default function AdminStorePage() {
   }
 
   function startEditProduct(product) {
-    setEditingProduct({ id: product.id, format_label: product.format_label || "", page_count: product.page_count ?? "" });
+    setEditingProduct({ id: product.id, format_label: product.format_label || "", page_count: product.page_count ?? product.pages ?? "" });
   }
 
   async function saveProductMetadata() {
