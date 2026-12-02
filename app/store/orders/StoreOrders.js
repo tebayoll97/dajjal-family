@@ -9,6 +9,7 @@ import {mergeGuestCart} from "../store-orders-db";
 
 const tabs=[{id:"all",label:"Semua"},{id:"pending",label:"Menunggu"},{id:"paid",label:"Berhasil"},{id:"other",label:"Lainnya"}];
 const labels={pending:"Menunggu pembayaran",paid:"Pembayaran sukses",failed:"Pembayaran gagal",expired:"Kedaluwarsa",cancelled:"Dibatalkan"};
+const statusStyles={pending:"pending",paid:"paid",failed:"failed",expired:"expired",cancelled:"cancelled"};
 const money=v=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(v||0));
 
 export default function StoreOrders(){
@@ -209,12 +210,12 @@ export default function StoreOrders(){
    {loading?<p>Memuat pesanan...</p>:visible.length?
     <div style={{display:"grid",gap:14}}>
      {visible.map(order=><article key={order.order_code} className={styles.orderCard}>
-      <div className={styles.orderCardHead}><b>{order.order_code}</b><strong>{labels[order.payment_status]||order.payment_status}</strong></div>
+      <div className={styles.orderCardHead}><b>{order.order_code}</b><span className={styles.orderStatus+" "+styles["orderStatus_"+(statusStyles[order.payment_status]||"unknown")]}>{labels[order.payment_status]||order.payment_status}</span></div>
       {(order.items||[]).map((item,index)=><div key={index} className={styles.orderProductRow}>
        <div className={styles.orderProductCover}>{item.cover_image_url?<img src={item.cover_image_url} alt="" loading="lazy"/>:<SvgIcon name="file" size="22px"/>}</div>
        <div className={styles.orderProductInfo}>
-        <b>{item.product_title||"Produk digital"}</b>
-        <strong>{money(item.line_total)}</strong>
+        <div className={styles.orderProductField}><span className={styles.orderFieldLabel}>Nama produk</span><b>{item.product_title||"Produk digital"}</b></div>
+        <div className={styles.orderProductField}><span className={styles.orderFieldLabel}>Harga</span><strong>{money(item.line_total)}</strong></div>
         {order.payment_status==="paid"?<div className={styles.orderProductDownloads}>
          {(downloads[order.order_code]||[]).filter(file=>file.product_title===(item.product_title||"Produk digital")).map((file,index)=><a key={index} className={styles.orderDownloadButton} href={file.url} target="_blank" rel="noopener noreferrer"><SvgIcon name="download" size="15px"/>{file.title}</a>)}
         </div>:null}
