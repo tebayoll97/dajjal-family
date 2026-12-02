@@ -300,3 +300,17 @@
 .checkoutForm .payButton{display:flex;width:100%;min-height:50px;align-items:center;justify-content:center;margin:2px 0 0;white-space:normal;text-align:center}
 .checkoutForm .paymentNote{display:block;margin:0;line-height:1.75;max-width:58ch}
 .checkoutForm .emailHint{display:block;line-height:1.7;margin:0 0 2px}
+
+
+/* Store cancel-order confirmation dialog (simple Yes / No, no buyer re-verification). */
+.cancelDialogBackdrop{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.72);backdrop-filter:blur(5px)}
+.cancelDialog{width:min(100%,390px);padding:24px;border:1px solid var(--df-border-strong);border-radius:16px;background:var(--df-surface-raised);color:var(--df-text);box-shadow:0 24px 80px rgba(0,0,0,.55)}
+.cancelDialogIcon{display:grid;place-items:center;width:44px;height:44px;margin-bottom:14px;border-radius:12px;background:var(--df-primary-soft);color:var(--df-primary)}
+.cancelDialog h2{margin:0 0 8px;font-size:20px;letter-spacing:-.025em}
+.cancelDialog p{margin:0;color:var(--df-text-secondary);font-size:13px;line-height:1.65;overflow-wrap:anywhere}
+.cancelDialog p strong{color:var(--df-text)}
+.cancelDialogActions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+.cancelDialogActions button{min-height:44px;padding:10px 14px;border:1px solid var(--df-border-strong);border-radius:var(--df-radius-md);font:inherit;font-size:13px;font-weight:750;cursor:pointer}
+.cancelDialogActions button:disabled{opacity:.6;cursor:wait}
+.cancelDialogNo{background:var(--df-surface);color:var(--df-text)}
+.cancelDialogYes{border-color:var(--df-primary)!important;background:var(--df-primary);color:var(--df-button-primary-text)}
