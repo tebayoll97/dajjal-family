@@ -21,7 +21,7 @@ export async function POST(request){
   const amount=ordered.reduce((sum,p)=>sum+Number(p.price),0);
   if(!Number.isSafeInteger(amount)||amount<1)return json({error:"Total pembayaran tidak valid."},400);
   if(ordered.some(p=>!Number.isSafeInteger(Number(p.price))||Number(p.price)<1))return json({error:"Harga produk tidak valid."},400);
-  const orderCode="DFS-"+Date.now().toString(36).toUpperCase()+"-"+randomBytes(8).toString("hex").toUpperCase();
+  const orderCode="DFS-"+Date.now().toString(36).toUpperCase()+"-"+randomBytes(16).toString("hex").toUpperCase();
   const {data:order,error:orderError}=await supabaseAdmin.from("df_store_orders").insert({
    order_code:orderCode,customer_name:customerName,customer_email:customerEmail,amount,currency:"IDR",
    payment_provider:"midtrans",provider_order_id:orderCode,payment_status:"pending",
