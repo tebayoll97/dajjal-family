@@ -365,3 +365,13 @@ Status: **diimplementasikan pada `main`; menunggu build, deployment, dan verifik
 - Alliance descriptions are stored in `description_id` and `description_en`. Gemini Developer API translation runs server-side using `GEMINI_API_KEY`; failed translation blocks the database update so locales cannot drift.
 - The browser crop editor exports a square 1:1 JPEG before upload. The original selected image is not uploaded. Keep drag/pan, zoom, reset, and mobile touch interaction.
 - Gemini API requests may send the selected description to Google. Follow the platform's applicable Google API terms and do not enter highly sensitive information.
+
+ 
+## DV FAMILY STORE — identitas tema dan pola katalog/navigasi — 2026-12-02
+
+- Seluruh route pada host store.dajjalfamily.com wajib memakai satu identitas visual **Black Crimson** yang tetap. Store tidak mengikuti Global Theme Preset Engine/theme switcher untuk dark/light atau preset lain; perubahan preset global tidak boleh mengubah warna, surface, teks, border, tombol, maupun navigasi Store.
+- Isolasi tema dilakukan pada root shell Store (.df-store-theme) melalui semantic CSS variables yang scoped. Jangan mengubah preset global atau halaman utama DAJJAL FAMILY demi kebutuhan Store. Store selalu dark/Black Crimson.
+- Kartu katalog pada halaman Storefront dan direktori kategori menggunakan layout horizontal yang ringkas. Cover di kiri dengan rasio **3:4**; harga dan harga pembanding berada tepat di bawah cover. Judul dan deskripsi berada di kolom kanan, dengan label tipe produk di kanan atas. Tombol **Details** dan **Add to cart** berada sejajar di bawah area konten, memakai shared SvgIcon (eye dan shopping-cart) serta warna aksi yang berbeda.
+- Navigasi Store terdiri dari empat item berurutan: **STORE** (home /), **Pesanan** (/orders), **Keranjang** (/cart), dan **Kontak Kami**. Kontak Kami membuka dropdown ke atas yang berisi WhatsApp dan Telegram menggunakan ikon shared SvgIcon yang sama dengan footer.
+- Navigasi empat item menempel pada tepi bawah viewport (fixed edge-to-edge), tidak floating, tidak memiliki rounded corner, tidak memakai raised/notched item, dan memperhitungkan safe-area bawah. Konten/footer wajib memiliki ruang bawah yang cukup agar tidak tertutup.
+- Perubahan Store tidak boleh mengubah tema, navigasi, atau footer situs utama. Tidak ada perubahan schema/database/payment flow dalam penyempurnaan tampilan ini.
