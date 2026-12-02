@@ -1,6 +1,6 @@
 import StoreOrders from "./StoreOrders";
 export const metadata = {
-  title: "Pesanan Saya | DAJJAL STORE",
+  title: "Pesanan Saya | DV FAMILY STORE",
   description: "Lihat status pesanan dan akses produk digital yang telah dibeli.",
   robots: { index: false, follow: false },
 };
