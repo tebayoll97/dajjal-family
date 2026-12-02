@@ -15,12 +15,13 @@ export default function CheckoutClient({ products = [], mode = "direct" }) {
     const cleanName=name.trim(),cleanEmail=email.trim().toLowerCase();
     try{
       if(cleanName.length<2||!/^\S+@\S+\.\S+$/.test(cleanEmail))throw new Error("Periksa nama dan alamat email.");
-      await saveBuyerProfile({name:cleanName,email:cleanEmail});
+      await saveBuyerProfile({name:cleanName,email:cleanEmail}).catch(error=>console.warn("Buyer profile could not be saved locally:",error));
       const response=await fetch("/api/store/checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({productIds:products.map(p=>p.id),customerName:cleanName,customerEmail:cleanEmail})});
       const result=await response.json();
       if(!response.ok||!result.redirect_url)throw new Error(result.error||"Checkout belum dapat diproses.");
-      await saveLocalOrder({order_code:result.order_code,customer_name:cleanName,customer_email:cleanEmail,amount:total,currency:"IDR",payment_status:"pending",created_at:new Date().toISOString(),redirect_url:result.redirect_url,items:products.map(p=>({product_title:p.title,line_total:Number(p.price)}))});
-      if(mode==="cart")await clearCart();
+      try { await saveLocalOrder({order_code:result.order_code,customer_name:cleanName,customer_email:cleanEmail,amount:total,currency:"IDR",payment_status:"pending",created_at:new Date().toISOString(),redirect_url:result.redirect_url,items:products.map(p=>({product_title:p.title,line_total:Number(p.price)}))}); }
+      catch(storageError) { window.alert("Pesanan berhasil dibuat, tetapi riwayat lokal gagal disimpan. Simpan kode pesanan: "+result.order_code); }
+      if(mode==="cart")await clearCart().catch(()=>{});
       window.location.assign(result.redirect_url);
     }catch(err){setError(err.message||"Terjadi kesalahan.");setBusy(false);}
   }
