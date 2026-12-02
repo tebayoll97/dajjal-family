@@ -11,9 +11,19 @@ export async function PATCH(request, { params }) {
     const update = {};
     if (["draft", "active", "archived"].includes(body.status)) update.status = body.status;
     if (typeof body.featured === "boolean") update.featured = body.featured;
+    if (Object.prototype.hasOwnProperty.call(body, "format_label")) {
+      if (typeof body.format_label !== "string") return NextResponse.json({ error: "Format produk harus berupa teks." }, { status: 400 });
+      update.format_label = body.format_label.trim().slice(0, 120) || null;
+    }
+    if (Object.prototype.hasOwnProperty.call(body, "page_count")) {
+      const raw = body.page_count;
+      const value = raw === null || raw === "" ? null : Number(raw);
+      if (value !== null && (!Number.isSafeInteger(value) || value < 1 || value > 100000)) return NextResponse.json({ error: "Jumlah halaman harus berupa angka bulat antara 1 dan 100.000, atau dikosongkan." }, { status: 400 });
+      update.page_count = value;
+    }
     if (!Object.keys(update).length) return NextResponse.json({ error: "Tidak ada perubahan yang valid." }, { status: 400 });
     update.updated_at = new Date().toISOString();
-    const { data, error } = await supabaseAdmin.from("df_store_products").update(update).eq("id", id).select("id,status,featured").single();
+    const { data, error } = await supabaseAdmin.from("df_store_products").update(update).eq("id", id).select("id,status,featured,format_label,page_count").single();
     if (error) return NextResponse.json({ error: "Produk gagal diperbarui." }, { status: 400 });
     return NextResponse.json({ success: true, product: data }, { headers: { "Cache-Control": "no-store" } });
   } catch (_) {
