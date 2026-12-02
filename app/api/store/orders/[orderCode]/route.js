@@ -21,5 +21,5 @@ export async function GET(request,{params}){
  const {data:products}=productIds.length?await supabaseAdmin.from("df_store_products").select("id,cover_image_url").in("id",productIds):{data:[]};
  const covers=new Map((products||[]).map(p=>[p.id,p.cover_image_url]));
  const orderItems=(items||[]).map(item=>({...item,cover_image_url:covers.get(item.product_id)||null}));
- return NextResponse.json({order:{order_code:order.order_code,payment_status:order.payment_status,amount:order.amount,currency:order.currency,created_at:order.created_at,paid_at:order.paid_at,redirect_url:order.payment_status==="pending"?order.snap_redirect_url:null,snap_token:order.payment_status==="pending"?order.snap_token:null,items:orderItems}},{headers});
+ return NextResponse.json({order:{order_code:order.order_code,payment_status:order.payment_status,amount:order.amount,currency:order.currency,created_at:order.created_at,paid_at:order.paid_at,redirect_url:order.payment_status==="pending"?order.snap_redirect_url:null,snap_token:order.payment_status==="pending"?order.snap_token:null,client_key:order.payment_status==="pending"?(process.env.MIDTRANS_CLIENT_KEY||process.env.NEXT_PUBLIC_MIDTRANS_CLIENT_KEY||null):null,is_production:process.env.MIDTRANS_IS_PRODUCTION==="true",items:orderItems}},{headers});
 }
