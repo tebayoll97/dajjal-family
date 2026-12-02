@@ -1,18 +1,42 @@
 "use client";
+import {useEffect,useState} from "react";
 import Link from "next/link";
 import {addCartProduct} from "../../store-orders-db";
 import styles from "../../store.module.css";
 import SvgIcon from "@/app/components/ui/SvgIcon";
-import { notifyStore } from "@/app/components/ui/StoreToast";
+import {notifyStore} from "@/app/components/ui/StoreToast";
+import CheckoutClient from "../../CheckoutClient";
 const money=v=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(v||0));
+function productTags(product){const value=product.tags??product.category_tags??product.categories??[];if(Array.isArray(value))return value.map(x=>typeof x==="string"?x:x?.name||x?.label).filter(Boolean);if(typeof value==="string")return value.split(",").map(x=>x.trim()).filter(Boolean);return [];}
 export default function ProductDetailClient({product}){
-
+ const [showCheckout,setShowCheckout]=useState(false);
+ useEffect(()=>{if(showCheckout)document.getElementById("store-product-checkout")?.scrollIntoView({behavior:"smooth",block:"start"});},[showCheckout]);
  async function add(){try{await addCartProduct(product);notifyStore("Berhasil ditambahkan ke keranjang.");}catch(error){notifyStore(error.message||"Keranjang tidak dapat diperbarui.","error");}}
- return <section className={styles.catalog} style={{maxWidth:950,margin:"auto",paddingTop:38,minHeight:"70vh"}}>
- <Link href="/" className={styles.secure}><SvgIcon name="arrow-left" size="16px"/> Kembali ke katalog</Link>
- <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,280px),1fr))",gap:28,alignItems:"start",marginTop:22}}>
- <div className={styles.cover} style={{height:"auto",aspectRatio:"3/4",borderRadius:12}}>{product.cover_image_url?<img src={product.cover_image_url} alt={"Cover "+product.title}/>:<div className={styles.coverFallback}><span>DV DIGITAL EDITION</span><b>{product.title}</b></div>}</div>
- <div><span className={styles.eyebrow}>{String(product.product_type||"ebook").toUpperCase()}</span><h1 style={{fontSize:"clamp(30px,5vw,48px)",lineHeight:1.05,margin:"12px 0"}}>{product.title}</h1>{product.tagline?<p className={styles.tagline}>{product.tagline}</p>:null}<h2 style={{fontSize:26,margin:"18px 0"}}>{money(product.price)}</h2><p style={{color:"var(--s-muted)",lineHeight:1.8,whiteSpace:"pre-line"}}>{product.description||product.content_summary||"Produk digital pilihan DV FAMILY STORE."}</p>
- <div style={{display:"grid",gap:10,marginTop:24}}><Link className={styles.buyNowButton} href={"/checkout?product="+encodeURIComponent(product.id)}><SvgIcon name="zap" size="19px"/> Pesan langsung</Link><button type="button" className={styles.addCartButton} onClick={add}><SvgIcon name="shopping-cart" size="19px"/> Tambah ke keranjang</button></div>
- </div></div></section>;
+ const tags=productTags(product);
+ const pages=product.page_count??product.pages??product.total_pages??null;
+ const summary=product.content_summary||product.description||"Ringkasan produk belum tersedia.";
+ return <section className={styles.catalog+" "+styles.productDetail}>
+  <Link href="/" className={styles.secure}><SvgIcon name="arrow-left" size="16px"/> Kembali ke katalog</Link>
+  <div className={styles.productDetailCoverWrap}>
+   <div className={styles.productDetailCover}>
+    {product.cover_image_url?<img src={product.cover_image_url} alt={"Cover "+product.title}/>:<div className={styles.coverFallback}><span>DV DIGITAL EDITION</span><b>{product.title}</b></div>}
+   </div>
+  </div>
+  <div className={styles.productDetailInfo}>
+   <h1>{product.title}</h1>
+   <dl className={styles.productSpecs}>
+    <div><dt>Judul Buku</dt><dd>{product.title}</dd></div>
+    <div><dt>Tipe</dt><dd>{String(product.product_type||"ebook").toLowerCase()==="ebook"?"Ebook":product.product_type}</dd></div>
+    <div><dt>Harga</dt><dd><strong>{money(product.price)}</strong>{Number(product.compare_at_price)>Number(product.price)?<del>{money(product.compare_at_price)}</del>:null}</dd></div>
+    {pages?<div><dt>Halaman</dt><dd>{Number(pages).toLocaleString("id-ID")} halaman</dd></div>:null}
+    {tags.length?<div><dt>Kategori</dt><dd className={styles.productTagList}>{tags.map((tag,i)=><span key={tag+"-"+i}>{tag}</span>)}</dd></div>:null}
+    <div className={styles.productSummary}><dt>Ringkasan</dt><dd>{summary}</dd></div>
+   </dl>
+   <div className={styles.productDetailActions}>
+    <button type="button" className={styles.buyNowButton} onClick={()=>setShowCheckout(true)}><SvgIcon name="credit-card" size="19px"/> Checkout</button>
+    <button type="button" className={styles.addCartButton} onClick={add}><SvgIcon name="shopping-cart" size="19px"/> Add to cart</button>
+   </div>
+  </div>
+  {showCheckout?<div id="store-product-checkout" className={styles.productCheckoutPanel}><CheckoutClient products={[product]} mode="direct" embedded/></div>:null}
+ </section>;
 }
