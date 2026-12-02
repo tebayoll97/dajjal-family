@@ -388,3 +388,14 @@ Bagian ini menggantikan aturan navigasi fixed-bottom Store pada checkpoint 2026-
 - Identitas Crimson harus terlihat jelas pada panel hero/header atas Store, mengambil pendekatan visual radial crimson pada panel header halaman Music, namun tetap scoped di `.df-store-theme` dan tidak mengubah tema global.
 - Katalog desktop memakai dua kolom. Mobile tetap satu kolom. Kartu tetap horizontal: cover 3:4 di kiri, harga di bawah cover, informasi di kanan, dan aksi di bawah. Deskripsi wajib dipotong dengan ellipsis dan dibatasi agar tidak melampaui tinggi area cover/kartu.
 - Semua perubahan Store tetap terisolasi dari navigasi, tema, footer, dan halaman utama DAJJAL FAMILY. Tidak ada perubahan schema/database/payment flow dalam pekerjaan tampilan ini.
+
+
+## DV FAMILY STORE — multi-file Google Drive delivery — 2026-12-02
+
+- Admin tambah produk menyediakan sumber file utama: Google Drive URL, HTTPS eksternal, atau upload privat Supabase Storage. Nama file dan URL divalidasi server-side; URL Google Drive hanya menerima host `drive.google.com` atau `docs.google.com` melalui HTTPS.
+- Setiap produk mendukung beberapa file delivery. File tambahan dikelola melalui panel Kelola file; nama, provider, status aktif, dan URL/file disimpan pada `df_store_product_files`.
+- Google Drive/URL eksternal tidak disalin ke storage aplikasi. Pastikan pengaturan berbagi Google Drive mengizinkan pembeli membuka file; link publik dapat diteruskan pihak lain dan tidak setara dengan signed URL privat.
+- Pesanan Saya menampilkan cover vertikal 3:4 di sisi kiri dan judul, harga, serta tombol download berikon SVG di sisi kanan. File hanya ditampilkan setelah endpoint server memverifikasi status pesanan `paid`.
+- File Supabase disajikan memakai signed URL berumur pendek. Endpoint unduhan harus tetap private/no-store dan tidak boleh menerima status pembayaran atau daftar file dari client sebagai bukti otorisasi.
+- Migration `20261202150000_add_store_product_files.sql` telah diterapkan ke Supabase Production setelah pemeriksaan migration history; migration bersifat aditif, mengaktifkan RLS, mencabut akses anon/authenticated, dan melakukan backfill file produk lama.
+- QA yang belum dijalankan harus tetap dicatat sebagai pending; penerapan migrasi bukan bukti bahwa alur pembayaran/unduhan telah lulus uji browser.
