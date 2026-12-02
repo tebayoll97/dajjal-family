@@ -1,0 +1,126 @@
+"use client";
+import { useCallback, useEffect, useState } from "react";
+import useAdminAccess from "@/app/components/useAdminAccess";
+import { supabaseAdminClient } from "@/lib/supabaseAdminClient";
+import styles from "./store-admin.module.css";
+function rupiah(value) { return new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(value || 0)); }
+function slugify(value) { return String(value || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+export default function AdminStorePage() {
+  const isAdmin = useAdminAccess();
+  const [token, setToken] = useState("");
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [title, setTitle] = useState("");
+  const [slug, setSlug] = useState("");
+  const [slugEdited, setSlugEdited] = useState(false);
+  const [tagline, setTagline] = useState("");
+  const [summary, setSummary] = useState("");
+  const [description, setDescription] = useState("");
+  const [price, setPrice] = useState("");
+  const [comparePrice, setComparePrice] = useState("");
+  const [type, setType] = useState("ebook");
+  const [featured, setFeatured] = useState(false);
+  const [productFile, setProductFile] = useState(null);
+  const [coverFile, setCoverFile] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    supabaseAdminClient.auth.getSession().then(({ data }) => { if (active) setToken(data.session?.access_token || ""); });
+    return () => { active = false; };
+  }, []);
+
+  const loadProducts = useCallback(async () => {
+    if (!token) return;
+    setLoading(true); setError("");
+    try {
+      const response = await fetch("/api/admin/store/products", { headers: { Authorization: "Bearer " + token }, cache: "no-store" });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Produk gagal dimuat.");
+      setProducts(result.products || []);
+    } catch (e) { setError(e.message); }
+    finally { setLoading(false); }
+  }, [token]);
+
+  useEffect(() => { if (isAdmin && token) loadProducts(); }, [isAdmin, token, loadProducts]);
+
+  async function createProduct(event) {
+    event.preventDefault(); setSaving(true); setError(""); setMessage("");
+    try {
+      const form = new FormData();
+      form.set("title", title); form.set("slug", slug || slugify(title));
+      form.set("tagline", tagline); form.set("content_summary", summary); form.set("description", description);
+      form.set("price", price); form.set("compare_at_price", comparePrice); form.set("product_type", type);
+      form.set("featured", String(featured));
+      if (productFile) form.set("product_file", productFile);
+      if (coverFile) form.set("cover_file", coverFile);
+      const response = await fetch("/api/admin/store/products", { method: "POST", headers: { Authorization: "Bearer " + token }, body: form });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Produk gagal dibuat.");
+      setMessage("Produk berhasil disimpan sebagai draft.");
+      setTitle(""); setSlug(""); setSlugEdited(false); setTagline(""); setSummary(""); setDescription("");
+      setPrice(""); setComparePrice(""); setType("ebook"); setFeatured(false); setProductFile(null); setCoverFile(null);
+      event.target.reset();
+      await loadProducts();
+    } catch (e) { setError(e.message); }
+    finally { setSaving(false); }
+  }
+
+  async function updateProduct(id, patch) {
+    setError(""); setMessage("");
+    try {
+      const response = await fetch("/api/admin/store/products/" + id, {
+        method: "PATCH", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify(patch),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Perubahan gagal disimpan.");
+      setMessage("Perubahan produk tersimpan."); await loadProducts();
+    } catch (e) { setError(e.message); }
+  }
+
+  if (!isAdmin) return <main className={styles.page}><section className={styles.notice}>Akses administrator diperlukan untuk mengelola DAJJAL STORE.</section></main>;
+
+  return (
+    <main className={styles.page}>
+      <header className={styles.header}><div><span>DAJJAL FAMILY / COMMERCE</span><h1>DAJJAL STORE</h1><p>Kelola katalog produk digital, harga, dan publikasi.</p></div><a href="/store" target="_blank" rel="noreferrer">Lihat toko ↗</a></header>
+      {message ? <p className={styles.success}>{message}</p> : null}{error ? <p className={styles.error}>{error}</p> : null}
+      <section className={styles.panel}>
+        <div className={styles.panelHead}><div><span>PRODUCT MANAGEMENT</span><h2>Tambah produk</h2></div><small>File produk disimpan privat</small></div>
+        <form className={styles.form} onSubmit={createProduct}>
+          <label>Nama produk<input required minLength={3} maxLength={140} value={title} onChange={(e) => { setTitle(e.target.value); if (!slugEdited) setSlug(slugify(e.target.value)); }} placeholder="Contoh: Panduan Strategi Kill Day" /></label>
+          <label>Slug URL<input required value={slug} onChange={(e) => { setSlug(slugify(e.target.value)); setSlugEdited(true); }} placeholder="panduan-strategi-kill-day" /></label>
+          <label>Tagline<input maxLength={180} value={tagline} onChange={(e) => setTagline(e.target.value)} placeholder="Satu kalimat manfaat utama" /></label>
+          <div className={styles.twoCol}>
+            <label>Harga jual (IDR)<input required type="number" min="1" step="1" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="49000" /></label>
+            <label>Harga pembanding (opsional)<input type="number" min="1" step="1" value={comparePrice} onChange={(e) => setComparePrice(e.target.value)} placeholder="69000" /></label>
+          </div>
+          <label>Ringkasan produk<textarea rows="2" maxLength={500} value={summary} onChange={(e) => setSummary(e.target.value)} placeholder="Manfaat utama yang akan diterima pembeli." /></label>
+          <label>Deskripsi lengkap<textarea rows="4" maxLength={12000} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Jelaskan isi produk, sasaran pembaca, dan hasil yang realistis." /></label>
+          <div className={styles.twoCol}>
+            <label>Jenis produk<select value={type} onChange={(e) => setType(e.target.value)}><option value="ebook">E-book</option><option value="download">Digital download</option><option value="template">Template</option></select></label>
+            <label className={styles.check}><input type="checkbox" checked={featured} onChange={(e) => setFeatured(e.target.checked)} /> Tandai sebagai pilihan utama</label>
+          </div>
+          <div className={styles.twoCol}>
+            <label>File produk (PDF / EPUB / ZIP / DOCX)<input required type="file" accept=".pdf,.epub,.zip,.docx" onChange={(e) => setProductFile(e.target.files?.[0] || null)} /></label>
+            <label>Cover (JPG / PNG / WebP)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setCoverFile(e.target.files?.[0] || null)} /></label>
+          </div>
+          <p className={styles.hint}>Maksimal file produk 50 MB dan cover 8 MB. Produk baru disimpan sebagai draft; kamu harus menerbitkannya setelah memeriksa halaman dan harga.</p>
+          <button disabled={saving || !token}>{saving ? "Menyimpan produk..." : "Simpan sebagai draft"}</button>
+        </form>
+      </section>
+      <section className={styles.panel}>
+        <div className={styles.panelHead}><div><span>CATALOG</span><h2>Produk tersimpan</h2></div><button type="button" className={styles.refresh} onClick={loadProducts}>Muat ulang</button></div>
+        {loading ? <p className={styles.hint}>Memuat katalog...</p> : products.length ? <div className={styles.list}>{products.map((p) => (
+          <article className={styles.product} key={p.id}>
+            <div className={styles.productInfo}><b>{p.title}</b><span>/{p.slug} · {rupiah(p.price)}</span></div>
+            <span className={styles.status} data-status={p.status}>{p.status.toUpperCase()}</span>
+            <button type="button" className={styles.smallButton} onClick={() => updateProduct(p.id, { status: p.status === "active" ? "draft" : "active" })}>{p.status === "active" ? "Jadikan draft" : "Terbitkan"}</button>
+            <button type="button" className={styles.smallButton} onClick={() => updateProduct(p.id, { featured: !p.featured })}>{p.featured ? "Lepas pilihan" : "Jadikan pilihan"}</button>
+          </article>
+        ))}</div> : <p className={styles.hint}>Belum ada produk. Tambahkan produk pertama melalui formulir di atas.</p>}
+      </section>
+    </main>
+  );
+}
