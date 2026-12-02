@@ -52,3 +52,6 @@ export { ImageDropzone } from "./ImageDropzone";
 export { ImagePreview } from "./ImagePreview";
 
 export { AudioPlayer } from "./AudioPlayer";
+
+export { default as StoreChrome } from "./StoreChrome";
+export { notifyStore } from "./StoreToast";
