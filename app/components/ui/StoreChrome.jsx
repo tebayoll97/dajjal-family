@@ -20,7 +20,13 @@ export default function StoreChrome({ children }) {
  useEffect(()=>{if(!toast)return;const timer=window.setTimeout(()=>setToast(null),4000);return()=>window.clearTimeout(timer)},[toast]);
  useEffect(()=>{setDrawerOpen(false)},[pathname]);
  useEffect(()=>{if(!drawerOpen)return;const onKey=e=>{if(e.key==="Escape")setDrawerOpen(false)};document.addEventListener("keydown",onKey);return()=>document.removeEventListener("keydown",onKey)},[drawerOpen]);
+ const pageTitle=pathname?.includes("/orders")?"Pesanan saya":pathname?.includes("/cart")?"Keranjang":pathname?.includes("/checkout")?"Checkout":pathname?.includes("/product/")?"Detail produk":"DV FAMILY STORE";
  return <div className="df-store-theme">
+  <header className="df-store-mobile-header" aria-label="Header DV FAMILY STORE">
+   <button type="button" className="df-store-mobile-header__menu" aria-label="Buka menu" aria-expanded={drawerOpen} aria-controls="df-store-navigation" onClick={()=>setDrawerOpen(v=>!v)}><SvgIcon name="menu" size="22px"/></button>
+   <span className="df-store-mobile-header__title">{pageTitle}</span>
+   <Link href="/cart" className="df-store-mobile-header__cart" aria-label="Keranjang"><SvgIcon name="shopping-cart" size="19px"/></Link>
+  </header>
   <button type="button" className="df-store-drawer-toggle" aria-label="Buka menu" aria-expanded={drawerOpen} aria-controls="df-store-navigation" onClick={()=>setDrawerOpen(v=>!v)}><SvgIcon name="menu" size="22px"/></button>
   {drawerOpen?<button type="button" className="df-store-drawer-backdrop" aria-label="Tutup navigasi" onClick={()=>setDrawerOpen(false)}/>:null}
   <aside id="df-store-navigation" className={"df-store-sidebar"+(drawerOpen?" is-open":"")} aria-label="Navigasi DV FAMILY STORE">
