@@ -17,9 +17,38 @@ export async function POST(request) {
     const { data: product, error: productError } = await supabaseAdmin.from("df_store_products")
       .select("id,slug,title,price,file_path,status").eq("id", productId).eq("status", "active").maybeSingle();
     if (productError || !product) return json({ error: "Produk tidak tersedia." }, 404);
-    const orderCode = "DFS-" + Date.now().toString(36).toUpperCase() + "-" + randomBytes(4).toString("hex").toUpperCase();
     const amount = Number(product.price);
     if (!Number.isSafeInteger(amount) || amount < 1) return json({ error: "Harga produk tidak valid." }, 400);
+
+    // Resume a still-valid Snap checkout for the same buyer and product instead of
+    // creating another pending order every time the buyer returns to the store.
+    const reuseAfter = new Date(Date.now() - 110 * 60 * 1000).toISOString();
+    const { data: pendingOrders, error: pendingError } = await supabaseAdmin.from("df_store_orders")
+      .select("id,order_code,amount,snap_redirect_url,created_at")
+      .eq("customer_email", customerEmail)
+      .eq("payment_status", "pending")
+      .not("snap_redirect_url", "is", null)
+      .gte("created_at", reuseAfter)
+      .order("created_at", { ascending: false })
+      .limit(10);
+    if (pendingError) {
+      console.error("Pending store order lookup failed:", pendingError);
+    } else {
+      for (const pendingOrder of pendingOrders || []) {
+        if (Number(pendingOrder.amount) !== amount || !pendingOrder.snap_redirect_url) continue;
+        const { data: matchingItem, error: matchingItemError } = await supabaseAdmin.from("df_store_order_items")
+          .select("id").eq("order_id", pendingOrder.id).eq("product_id", product.id).maybeSingle();
+        if (matchingItemError) {
+          console.error("Pending store order item lookup failed:", matchingItemError);
+          continue;
+        }
+        if (matchingItem) {
+          return json({ order_code: pendingOrder.order_code, redirect_url: pendingOrder.snap_redirect_url, resumed: true });
+        }
+      }
+    }
+
+    const orderCode = "DFS-" + Date.now().toString(36).toUpperCase() + "-" + randomBytes(4).toString("hex").toUpperCase();
     const { data: order, error: orderError } = await supabaseAdmin.from("df_store_orders").insert({
       order_code: orderCode, customer_name: customerName, customer_email: customerEmail, amount,
       currency: "IDR", payment_provider: "midtrans", provider_order_id: orderCode, payment_status: "pending",
@@ -56,7 +85,12 @@ export async function POST(request) {
     const gatewayData = await gatewayResponse.json().catch(() => ({}));
     if (!gatewayResponse.ok || !gatewayData.redirect_url || !gatewayData.token) {
       await supabaseAdmin.from("df_store_orders").update({ payment_status: "failed", updated_at: new Date().toISOString() }).eq("id", order.id);
-      console.error("Midtrans Snap request failed:", gatewayData);
+      console.error("Midtrans Snap request failed:", {
+        status: gatewayResponse.status,
+        orderCode,
+        error: gatewayData.error || null,
+        error_messages: Array.isArray(gatewayData.error_messages) ? gatewayData.error_messages.slice(0, 5) : [],
+      });
       return json({ error: "Penyedia pembayaran belum dapat membuat transaksi. Silakan coba kembali." }, 502);
     }
     const { error: updateError } = await supabaseAdmin.from("df_store_orders").update({
@@ -64,9 +98,9 @@ export async function POST(request) {
     }).eq("id", order.id);
     if (updateError) {
       console.error("Store payment reference save failed:", updateError);
-      return json({ error: "Transaksi dibuat, tetapi status checkout belum dapat disimpan. Hubungi admin dengan kode " + orderCode + "." }, 500);
+      return json({ error: "Transaksi dibuat, tetapi status checkout belum dapat disimpan. Hubungi admin dengan kode " + orderCode + ".", order_code: orderCode }, 500);
     }
-    return json({ order_code: orderCode, redirect_url: gatewayData.redirect_url });
+    return json({ order_code: orderCode, redirect_url: gatewayData.redirect_url, resumed: false });
   } catch (error) {
     console.error("Store checkout error:", error);
     return json({ error: "Terjadi kesalahan saat memproses checkout." }, 500);
