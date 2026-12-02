@@ -54,7 +54,12 @@ export default function StoreOrders(){
    {error?<p className={styles.error}>{error}</p>:null}
    {loading?<p>Memuat pesanan...</p>:visible.length?<div style={{display:"grid",gap:14}}>{visible.map(order=><article key={order.order_code} className={styles.orderCard}>
     <div className={styles.orderCardHead}><b>{order.order_code}</b><strong>{labels[order.payment_status]||order.payment_status}</strong></div>
-    {(order.items||[]).map((item,i)=><div key={i} className={styles.orderItem}><span>{item.product_title||"Produk digital"}</span><span>{money(item.line_total)}</span></div>)}
+    {(order.items||[]).map((item,i)=><div key={i} className={styles.orderProductRow}>
+      <div className={styles.orderProductCover}>{item.cover_image_url?<img src={item.cover_image_url} alt="" loading="lazy"/>:<SvgIcon name="file" size="22px"/>}</div>
+      <div className={styles.orderProductInfo}><b>{item.product_title||"Produk digital"}</b><strong>{money(item.line_total)}</strong>
+       {order.payment_status==="paid"?<div className={styles.orderProductDownloads}>{(downloads[order.order_code]||[]).filter(file=>file.product_title===(item.product_title||"Produk digital")).map((file,j)=><a key={j} className={styles.orderDownloadButton} href={file.url} target="_blank" rel="noopener noreferrer"><SvgIcon name="download" size="15px"/>{file.title}</a>)}</div>:null}
+      </div>
+    </div>)}
     <p className={styles.orderMeta}>{money(order.amount)} · {order.created_at?new Date(order.created_at).toLocaleString("id-ID"):"Tanggal tidak tersedia"}</p>
     {order.payment_status==="pending"&&order.redirect_url?<a className={styles.payButton} href={order.redirect_url}>Lanjutkan pembayaran</a>:null}
     {order.payment_status==="pending"?<button type="button" disabled={busy===order.order_code} onClick={()=>cancel(order)} style={{margin:"8px 0 0",padding:"10px 14px"}}>{busy===order.order_code?"Memproses...":"Batalkan pesanan"}</button>:null}
