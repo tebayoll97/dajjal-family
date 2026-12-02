@@ -95,7 +95,7 @@ export default function StoreOrders(){
   const {error}=await supabase.auth.signInWithOAuth({
    provider:"google",
    options:{
-    redirectTo:new URL("/store/orders",window.location.origin).toString(),
+    redirectTo:new URL("/orders",window.location.origin).toString(),
     queryParams:{prompt:"select_account"}
    }
   });
