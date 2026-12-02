@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { saveLocalOrder } from "./store-orders-db";
 import styles from "./store.module.css";
 function rupiah(value) {
   return new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(value || 0));
@@ -21,6 +22,12 @@ export default function Storefront({ products = [] }) {
       });
       const result = await response.json();
       if (!response.ok || !result.redirect_url) throw new Error(result.error || "Checkout belum dapat diproses. Silakan coba lagi.");
+      try {
+        await saveLocalOrder({ order_code: result.order_code, customer_name: name.trim(), customer_email: email.trim().toLowerCase(), amount: Number(selected.price), currency: "IDR", payment_status: "pending", created_at: new Date().toISOString(), redirect_url: result.redirect_url, items: [{ product_title: selected.title, quantity: 1, line_total: Number(selected.price) }] });
+      } catch (storageError) {
+        console.warn("DAJJAL STORE local order history could not be saved:", storageError);
+        window.alert("Pembayaran tetap dapat dilanjutkan, tetapi riwayat pesanan tidak berhasil disimpan di browser ini. Simpan kode pesanan: " + result.order_code);
+      }
       window.location.assign(result.redirect_url);
     } catch (checkoutError) {
       setError(checkoutError.message || "Terjadi kesalahan saat membuat pembayaran."); setBusy(false);
@@ -30,7 +37,7 @@ export default function Storefront({ products = [] }) {
     <main className={styles.store}>
       <div className={styles.topline}>
         <a className={styles.brand} href="https://dajjalfamily.com"><span className={styles.brandMark}>DF</span><span>DAJJAL <b>STORE</b></span></a>
-        <span className={styles.secure}><span /> DIGITAL GOODS</span>
+        <a className={styles.secure} href="/store/orders">Pesanan saya ↗</a>
       </div>
       <section className={styles.hero}>
         <div className={styles.heroCopy}>
@@ -70,7 +77,7 @@ export default function Storefront({ products = [] }) {
         ))}</div> : <div className={styles.empty}><span className={styles.emptyIcon}>＋</span><h3>Koleksi pertama sedang disiapkan</h3><p>Produk digital DAJJAL FAMILY akan ditampilkan di sini setelah diterbitkan.</p></div>}
       </section>
       <section className={styles.bottomNote}><span className={styles.eyebrow}>SIMPLE · SECURE · DIGITAL</span><h2>One purchase.<br /><em>Instant access.</em></h2><p>Pembayaran diverifikasi oleh penyedia pembayaran. File produk disimpan secara privat dan hanya dapat diakses setelah pesanan dinyatakan lunas.</p></section>
-      <footer className={styles.footer}><span>© {new Date().getFullYear()} DAJJAL FAMILY</span><a href="https://dajjalfamily.com">Kembali ke DAJJAL FAMILY ↗</a></footer>
+      <footer className={styles.footer}><span>© {new Date().getFullYear()} DAJJAL FAMILY</span><span><a href="/store/orders">Pesanan saya</a> · <a href="/contact">Hubungi kami</a> · <a href="https://dajjalfamily.com">DAJJAL FAMILY ↗</a></span></footer>
       {selected ? <div className={styles.modalBackdrop} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !busy) setSelected(null); }}>
         <section className={styles.modal} role="dialog" aria-modal="true" aria-labelledby="checkout-title">
           <button className={styles.close} type="button" aria-label="Tutup" onClick={() => setSelected(null)} disabled={busy}>×</button>
