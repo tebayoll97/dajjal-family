@@ -319,3 +319,34 @@
 /* Storefront mobile header: only the global StoreChrome header is shown on small screens. */
 @media(max-width:760px){.topline{display:none!important}}
 .brandLogo{width:38px;height:38px;object-fit:contain;flex:0 0 38px}
+
+
+/* Compact expandable Store order cards. */
+.orderCompactHead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;min-width:0}
+.orderCompactIdentity{display:flex;align-items:flex-start;gap:7px;min-width:0;flex:1}
+.orderIndex{flex:0 0 auto;color:var(--df-text-muted);font-size:12px;font-weight:750}
+.orderCompactIdentity>b{min-width:0;overflow-wrap:anywhere;font-size:13px;line-height:1.45}
+.orderCompactHead .orderStatus{flex:0 1 auto}
+.orderDetailToggleRow{display:flex;justify-content:flex-end;margin-top:12px}
+.orderDetailToggle{display:inline-flex;align-items:center;justify-content:flex-end;gap:7px;min-height:38px;padding:6px 0 6px 12px;border:0;background:transparent;color:var(--df-text-secondary);font:inherit;font-size:12px;font-weight:750;cursor:pointer}
+.orderDetailToggle svg{transition:transform var(--df-duration-normal) var(--df-motion-standard)}
+.orderDetailToggle .chevronExpanded{transform:rotate(180deg)}
+.orderDetailPanel{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows 260ms var(--df-motion-standard),opacity 220ms var(--df-motion-standard)}
+.orderDetailPanel[data-expanded="true"]{grid-template-rows:1fr;opacity:1}
+.orderDetailInner{min-height:0;overflow:hidden}
+.orderDetailPanel[data-expanded="true"] .orderDetailInner{padding-top:12px;border-top:1px solid var(--df-border)}
+.orderProductRow{display:grid;grid-template-columns:104px minmax(0,1fr);gap:13px;padding:10px 0;min-width:0}
+.orderProductCover{width:100%;aspect-ratio:3/4;overflow:hidden;border:1px solid var(--df-border);border-radius:10px;background:var(--df-surface);display:grid;place-items:center}
+.orderProductCover img{width:100%;height:100%;object-fit:cover}
+.orderProductInfo{display:grid;align-content:start;gap:10px;min-width:0}
+.orderProductDownloads{display:grid;gap:8px}
+.orderDownloadButton,.orderDownloadAction{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;padding:11px 14px;border:1px solid var(--df-primary);border-radius:var(--df-radius-md);background:var(--df-primary);color:var(--df-button-primary-text);font:inherit;font-size:13px;font-weight:800;text-decoration:none;text-align:center;box-sizing:border-box}
+.orderMeta{margin:10px 0 0}
+.pendingOrderActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px}
+.orderPaymentAction{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:48px;padding:10px 9px;border:1px solid #2868ad;border-radius:var(--df-radius-md);background:#245a98;color:#fff;font:inherit;font-size:12px;font-weight:800;line-height:1.35;text-align:center;text-decoration:none;cursor:pointer}
+.orderPaymentAction:disabled{opacity:.55;cursor:not-allowed}
+.orderCancelAction{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;margin-top:10px;padding:11px 14px;border:1px solid #b4233b;border-radius:var(--df-radius-md);background:#b4233b;color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.orderDownloadAction{margin-top:12px;cursor:pointer}
+.orderDownloadAction:disabled{opacity:.6;cursor:wait}
+@media(max-width:560px){.orderCompactHead{gap:7px}.orderCompactIdentity>b{font-size:12px}.orderCompactHead .orderStatus{font-size:10px;padding:4px 7px}.orderProductRow{grid-template-columns:88px minmax(0,1fr);gap:11px}.pendingOrderActions{gap:7px}.orderPaymentAction{min-height:48px;padding:8px 6px;font-size:11px;gap:5px}.orderCancelAction,.orderDownloadAction{min-height:46px}}
+@media(prefers-reduced-motion:reduce){.orderDetailPanel,.orderDetailToggle svg{transition:none}}
