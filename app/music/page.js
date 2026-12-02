@@ -354,6 +354,15 @@ export default function PublicMusicPage() {
     <main className="music-public-page df-token-page">
       <div className="music-public-shell ui-page">
         <header id="music-public-home" className="music-public-header ui-page-header">
+          <div className="music-public-header-art" aria-hidden="true">
+            <span className="music-public-header-orbit music-public-header-orbit--outer" />
+            <span className="music-public-header-orbit music-public-header-orbit--middle" />
+            <span className="music-public-header-orbit music-public-header-orbit--inner" />
+            <span className="music-public-header-disc" />
+            <span className="music-public-header-equalizer">
+              <i /><i /><i /><i /><i /><i /><i />
+            </span>
+          </div>
           <p className="music-public-eyebrow ui-eyebrow">{t.eyebrow}</p>
           <h1 className="ui-heading-h1">{t.title}</h1>
           <p className="ui-subtitle">{t.intro}</p>
