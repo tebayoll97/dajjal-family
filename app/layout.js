@@ -63,6 +63,8 @@ export async function generateMetadata() {
 export default async function RootLayout({ children }) {
   const requestHeaders = await headers();
   const requestedLocale = requestHeaders.get("x-df-locale");
+  const requestHost = (requestHeaders.get("x-forwarded-host") || requestHeaders.get("host") || "").split(",")[0].trim().split(":")[0].toLowerCase();
+  const isStoreHost = requestHeaders.get("x-df-store-host") === "1" || requestHost === "store.dajjalfamily.com";
   const initialLanguage = requestedLocale === "en" ? "en" : "id";
   const { preset: initialThemePreset } = await getActiveThemePreset();
   const themeBootstrap = `(() => { try { const saved = localStorage.getItem("dajjal-family-theme"); const mode = saved === "dark" || saved === "light" ? saved : (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"); const preset = ${JSON.stringify(initialThemePreset)}; const maps = ${JSON.stringify({ dark: getThemeTokens(initialThemePreset, "dark"), light: getThemeTokens(initialThemePreset, "light") })}; const root = document.documentElement; const browserThemeColor = maps[mode]["--df-bg"]; const themeColorMeta = document.querySelector('meta[name="theme-color"]'); if (themeColorMeta && browserThemeColor) themeColorMeta.setAttribute("content", browserThemeColor); root.dataset.theme = mode; root.dataset.themeMode = saved === "dark" || saved === "light" ? saved : "system"; root.dataset.themePreset = preset; root.style.colorScheme = mode; Object.entries(maps[mode]).forEach(([key, value]) => root.style.setProperty(key, value)); } catch (_) {} })();`;
@@ -74,7 +76,7 @@ export default async function RootLayout({ children }) {
         <ThemeProvider initialPalette={initialThemePreset}>
           <LanguageProvider initialLanguage={initialLanguage}>
             <GlobalAudioController />
-            <RouteChrome>{children}</RouteChrome>
+            <RouteChrome isStoreHost={isStoreHost}>{children}</RouteChrome>
           </LanguageProvider>
         </ThemeProvider>
       </body>
