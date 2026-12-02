@@ -1,5 +1,5 @@
 "use client";
-import {useCallback,useEffect,useState} from "react";
+import {useCallback,useEffect,useRef,useState} from "react";
 import Link from "next/link";
 import {supabase} from "@/lib/supabase";
 import styles from "../store.module.css";
@@ -24,10 +24,13 @@ export default function StoreOrders(){
  const [authReady,setAuthReady]=useState(false);
  const [cancelTarget,setCancelTarget]=useState(null);
  const [expandedOrders,setExpandedOrders]=useState({});
+ const refreshSequence=useRef(0);
 
  const refresh=useCallback(async()=>{
+  const sequence=++refreshSequence.current;
   try{
    const {data:{session}}=await supabase.auth.getSession();
+   if(sequence!==refreshSequence.current)return;
    const current=session?.user&&!session.user.is_anonymous?session.user:null;
    setUser(current);
    if(current){
@@ -37,6 +40,7 @@ export default function StoreOrders(){
      cache:"no-store"
     });
     const data=await response.json();
+    if(sequence!==refreshSequence.current)return;
     if(!response.ok)throw new Error(data.error||"Riwayat akun gagal dimuat.");
     setOrders(data.orders||[]);
     setError("");
@@ -56,14 +60,17 @@ export default function StoreOrders(){
       return updated;
      }catch(_){return localOrder;}
     }));
+    if(sequence!==refreshSequence.current)return;
     setOrders(synced);
     setError("");
    }
   }catch(e){
-   setError(e.message||"Riwayat pesanan belum dapat dimuat.");
+   if(sequence===refreshSequence.current)setError(e.message||"Riwayat pesanan belum dapat dimuat.");
   }finally{
-   setLoading(false);
-   setAuthReady(true);
+   if(sequence===refreshSequence.current){
+    setLoading(false);
+    setAuthReady(true);
+   }
   }
  },[]);
 
