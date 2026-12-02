@@ -330,3 +330,12 @@
  .df-store-theme .df-store-global-footer__contact strong{grid-column:1/-1;margin-bottom:2px}
  .df-store-theme .df-store-global-footer__contact a{min-height:32px}
 }
+
+
+/* DV FAMILY STORE brand assets — scoped to the Store shell only. */
+.df-store-theme .df-store-mobile-header__title{display:flex;align-items:center;gap:9px}
+.df-store-theme .df-store-mobile-header__title img{display:block;width:28px;height:28px;flex:0 0 28px;object-fit:contain}
+.df-store-theme .df-store-sidebar-mark{display:grid;place-items:center;overflow:hidden;padding:3px;border-radius:10px}
+.df-store-theme .df-store-sidebar-mark img{display:block;width:100%;height:100%;object-fit:contain}
+.df-store-theme .brandLogo{display:block;width:38px;height:38px;flex:0 0 38px;object-fit:contain;border-radius:8px}
+@media(max-width:420px){.df-store-theme .df-store-mobile-header__title img{width:25px;height:25px;flex-basis:25px}}
