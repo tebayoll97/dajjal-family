@@ -139,8 +139,11 @@ export default function AdminStorePage() {
       setError("Jumlah halaman harus berupa angka bulat antara 1 dan 100.000, atau dikosongkan.");
       return;
     }
-    const saved = await updateProduct(editingProduct.id, { format_label: editingProduct.format_label, page_count });
-    if (saved) setEditingProduct(null);
+    setSaving(true);
+    try {
+      const saved = await updateProduct(editingProduct.id, { format_label: editingProduct.format_label, page_count });
+      if (saved) setEditingProduct(null);
+    } finally { setSaving(false); }
   }
 
   async function updateProduct(id, patch) {
@@ -223,7 +226,7 @@ export default function AdminStorePage() {
           <label>Nama file<input required maxLength={180} value={deliveryTitle} onChange={e => setDeliveryTitle(e.target.value)} placeholder="Contoh: Workbook bonus.pdf" /></label>
           <div className={styles.twoCol}>
             <label>Sumber file<select value={deliveryProvider} onChange={e => setDeliveryProvider(e.target.value)}><option value="supabase">Upload Supabase Storage</option><option value="google_drive">Google Drive</option><option value="external_url">URL eksternal HTTPS</option></select></label>
-            {deliveryProvider === "supabase" ? <label>File PDF / EPUB / ZIP / DOCX<input required type="file" accept=".pdf,.epub,.zip,.docx" onChange={e => setDeliveryUpload(e.target.files?.[0] || null)} /></label> : <label>URL file<input required type="url" value={deliveryUrl} onChange={e => setDeliveryUrl(e.target.value)} placeholder="https://drive.google.com/..." /></label>}
+            {deliveryProvider === "supabase" ? <label>File PDF / EPUB / ZIP / DOCX<input required type="file" accept=".pdf,.epub,.zip,.docx" onChange={e => setDeliveryUpload(e.target.files?.[0] || null)} /></label> : <label>URL file / folder<input required type="url" value={deliveryUrl} onChange={e => setDeliveryUrl(e.target.value)} placeholder="https://drive.google.com/..." /></label>}
           </div>
           <p className={styles.hint}>Upload Supabase menyimpan file secara privat. Untuk Google Drive, atur izin agar pembeli dapat membuka link. Link eksternal wajib HTTPS.</p>
           <button disabled={saving || !token}>{saving ? "Menyimpan..." : "Tambah file ke produk"}</button>
