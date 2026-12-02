@@ -39,18 +39,28 @@ export async function POST(request) {
     const compareAtPrice = compareRaw ? Number(compareRaw) : null;
     const productType = String(form.get("product_type") || "ebook");
     const productFile = form.get("product_file");
+    const deliveryProvider = String(form.get("delivery_provider") || (productFile ? "supabase" : "google_drive"));
+    const deliveryUrl = String(form.get("delivery_url") || "").trim().slice(0, 2000);
+    const deliveryTitle = String(form.get("delivery_title") || (productFile?.name || "")).trim().slice(0, 180);
     const coverFile = form.get("cover_file");
     if (title.length < 3 || !slug || !Number.isSafeInteger(price) || price < 1) return reply({ error: "Judul, slug, dan harga wajib diisi dengan benar." }, 400);
     if (compareAtPrice !== null && (!Number.isSafeInteger(compareAtPrice) || compareAtPrice < price)) return reply({ error: "Harga pembanding harus sama atau lebih tinggi dari harga jual." }, 400);
     if (!["ebook", "download", "template"].includes(productType)) return reply({ error: "Jenis produk tidak valid." }, 400);
-    if (!productFile || typeof productFile.arrayBuffer !== "function" || productFile.size < 1 || productFile.size > 52428800) return reply({ error: "File produk wajib diunggah dan maksimal 50 MB." }, 400);
-    if (!fileTypes.has(productFile.type)) return reply({ error: "Format produk harus PDF, EPUB, ZIP, atau DOCX." }, 400);
+    if (!["supabase", "google_drive", "external_url"].includes(deliveryProvider) || deliveryTitle.length < 1) return reply({ error: "Nama dan sumber file utama wajib diisi." }, 400);
+    if (deliveryProvider === "supabase" && (!productFile || typeof productFile.arrayBuffer !== "function" || productFile.size < 1 || productFile.size > 52428800 || !fileTypes.has(productFile.type))) return reply({ error: "Unggah file PDF, EPUB, ZIP, atau DOCX maksimal 50 MB." }, 400);
+    if (deliveryProvider !== "supabase") {
+      try { const url = new URL(deliveryUrl); if (url.protocol !== "https:" || (deliveryProvider === "google_drive" && !["drive.google.com", "docs.google.com"].includes(url.hostname))) throw new Error(); }
+      catch { return reply({ error: deliveryProvider === "google_drive" ? "URL Google Drive tidak valid." : "URL eksternal harus HTTPS." }, 400); }
+    }
     const { data: existing } = await supabaseAdmin.from("df_store_products").select("id").eq("slug", slug).maybeSingle();
     if (existing) return reply({ error: "Slug produk sudah digunakan." }, 409);
-    const productPath = "products/" + randomUUID() + "-" + safeName(productFile.name);
-    const productUpload = await supabaseAdmin.storage.from("df-store-products").upload(productPath, productFile, { contentType: productFile.type, upsert: false });
-    if (productUpload.error) throw new Error("File produk gagal diunggah.");
-    uploadedProductPath = productPath;
+    let productPath = null;
+    if (deliveryProvider === "supabase") {
+      productPath = "products/" + randomUUID() + "-" + safeName(productFile.name);
+      const productUpload = await supabaseAdmin.storage.from("df-store-products").upload(productPath, productFile, { contentType: productFile.type, upsert: false });
+      if (productUpload.error) throw new Error("File produk gagal diunggah.");
+      uploadedProductPath = productPath;
+    }
     let coverUrl = null;
     if (coverFile && typeof coverFile.arrayBuffer === "function" && coverFile.size > 0) {
       if (coverFile.size > 8388608 || !coverTypes.has(coverFile.type)) throw new Error("Cover harus JPG, PNG, atau WebP maksimal 8 MB.");
@@ -66,8 +76,16 @@ export async function POST(request) {
       status: "draft", featured: form.get("featured") === "true",
     }).select("id,slug,title,status").single();
     if (error) throw new Error("Data produk gagal disimpan.");
-    const { error: deliveryError } = await supabaseAdmin.from("df_store_product_files").insert({ product_id: product.id, title: productFile.name, provider: "supabase", storage_path: productPath, file_name: safeName(productFile.name), mime_type: productFile.type, sort_order: 0, is_active: true });
-    if (deliveryError) console.warn("Initial delivery file row not saved; legacy file_path fallback remains active:", deliveryError.message);
+    const { error: deliveryError } = await supabaseAdmin.from("df_store_product_files").insert({
+      product_id: product.id, title: deliveryTitle, provider: deliveryProvider,
+      storage_path: productPath, external_url: deliveryProvider === "supabase" ? null : deliveryUrl,
+      file_name: productFile ? safeName(productFile.name) : null, mime_type: productFile?.type || null,
+      sort_order: 0, is_active: true,
+    });
+    if (deliveryError) {
+      await supabaseAdmin.from("df_store_products").delete().eq("id", product.id);
+      throw new Error("File utama gagal disimpan. Pastikan migrasi File Delivery sudah diterapkan.");
+    }
     return reply({ success: true, product });
   } catch (error) {
     if (uploadedProductPath) await supabaseAdmin.storage.from("df-store-products").remove([uploadedProductPath]);
