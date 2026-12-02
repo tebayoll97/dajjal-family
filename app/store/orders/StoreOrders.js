@@ -5,7 +5,7 @@ import {supabase} from "@/lib/supabase";
 import styles from "../store.module.css";
 import {notifyStore} from "@/app/components/ui/StoreToast";
 import SvgIcon from "@/app/components/ui/SvgIcon";
-import {mergeGuestCart} from "../store-orders-db";
+import {mergeGuestCart,getLocalOrders,updateLocalOrder} from "../store-orders-db";
 
 const tabs=[{id:"all",label:"Semua"},{id:"pending",label:"Menunggu"},{id:"paid",label:"Berhasil"},{id:"other",label:"Lainnya"}];
 const labels={pending:"Menunggu pembayaran",paid:"Pembayaran sukses",failed:"Pembayaran gagal",expired:"Kedaluwarsa",cancelled:"Dibatalkan"};
@@ -27,21 +27,36 @@ export default function StoreOrders(){
    const {data:{session}}=await supabase.auth.getSession();
    const current=session?.user&&!session.user.is_anonymous?session.user:null;
    setUser(current);
-   if(!current){
-    setOrders([]);
+   if(current){
+    await mergeGuestCart().catch(()=>{});
+    const response=await fetch("/api/store/orders",{
+     headers:{Authorization:"Bearer "+session.access_token},
+     cache:"no-store"
+    });
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||"Riwayat akun gagal dimuat.");
+    setOrders(data.orders||[]);
+    setError("");
+   }else{
+    // Guest orders are device-local first; refresh their authoritative status from the server.
+    const localOrders=await getLocalOrders();
+    const synced=await Promise.all(localOrders.map(async localOrder=>{
+     try{
+      const params=new URLSearchParams();
+      if(localOrder.customer_phone)params.set("phone",localOrder.customer_phone);
+      else if(localOrder.customer_email)params.set("email",localOrder.customer_email);
+      const response=await fetch("/api/store/orders/"+encodeURIComponent(localOrder.order_code)+(params.size?"?"+params.toString():""),{cache:"no-store"});
+      const data=await response.json();
+      if(!response.ok||!data.order)return localOrder;
+      const updated={...localOrder,...data.order,items:data.order.items?.length?data.order.items:localOrder.items};
+      await updateLocalOrder(localOrder.order_code,updated).catch(()=>{});
+      return updated;
+     }catch(_){return localOrder;}
+    }));
+    setOrders(synced);
     setDownloads({});
     setError("");
-    return;
    }
-   await mergeGuestCart().catch(()=>{});
-   const response=await fetch("/api/store/orders",{
-    headers:{Authorization:"Bearer "+session.access_token},
-    cache:"no-store"
-   });
-   const data=await response.json();
-   if(!response.ok)throw new Error(data.error||"Riwayat akun gagal dimuat.");
-   setOrders(data.orders||[]);
-   setError("");
   }catch(e){
    setError(e.message||"Riwayat pesanan belum dapat dimuat.");
   }finally{
@@ -97,10 +112,11 @@ export default function StoreOrders(){
    const response=await fetch("/api/store/orders/cancel",{
     method:"POST",
     headers,
-    body:JSON.stringify({orderCode:order.order_code})
+    body:JSON.stringify({orderCode:order.order_code,phone:order.customer_phone,email:order.customer_email})
    });
    const data=await response.json();
    if(!response.ok)throw new Error(data.error||"Pesanan gagal dibatalkan.");
+   await updateLocalOrder(order.order_code,{payment_status:"cancelled"}).catch(()=>{});
    await refresh();
    notifyStore("Pesanan berhasil dibatalkan.");
   }catch(e){
@@ -117,7 +133,7 @@ export default function StoreOrders(){
    const response=await fetch("/api/store/download",{
     method:"POST",
     headers,
-    body:JSON.stringify({orderCode:order.order_code}),
+    body:JSON.stringify({orderCode:order.order_code,phone:order.customer_phone,email:order.customer_email}),
     cache:"no-store"
    });
    const data=await response.json();
@@ -140,7 +156,7 @@ export default function StoreOrders(){
     const response=await fetch("/api/store/download",{
      method:"POST",
      headers,
-     body:JSON.stringify({orderCode:order.order_code}),
+     body:JSON.stringify({orderCode:order.order_code,phone:order.customer_phone,email:order.customer_email}),
      cache:"no-store"
     });
     const data=await response.json();
@@ -230,7 +246,7 @@ export default function StoreOrders(){
     :
     <div className={styles.empty}>
      <h3>{user?"Belum ada pesanan di akun ini":"Masuk untuk melihat riwayat pesanan"}</h3>
-     <p>{user?"Pesanan yang dibuat setelah login akan otomatis tersimpan di sini.":"Riwayat pembelian dan keranjang akun Google dapat diakses dari perangkat lain."}</p>
+     <p>{user?"Pesanan yang dibuat setelah login akan otomatis tersimpan di sini.":"Pesanan guest akan tersimpan di perangkat ini. Gunakan perangkat dan browser yang sama untuk melihatnya kembali."}</p>
      <Link className={styles.heroButton} href="/">Jelajahi produk</Link>
     </div>
    }
