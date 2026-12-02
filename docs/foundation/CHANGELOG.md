@@ -290,3 +290,11 @@
 - Added admin transaction log endpoint and compact status tabs: success, failed (including expired), pending, and cancelled.
 - Reused existing Supabase order snapshots and Midtrans notification flow; no database schema migration was performed.
 - Build and interactive browser QA are pending deployment verification.
+
+
+## 2026-12-02 — DV FAMILY STORE route isolation and rebrand
+
+- Normalized Store-host legacy `/store/*` URLs to clean public paths and rewrote clean paths to internal `/store/*` App Router routes without double-prefixing.
+- Updated customer-facing storefront, order history, order access, admin labels, metadata, Open Graph identity, and favicon to DV FAMILY STORE / DV.
+- Store API endpoints remain under `/api/store/*`; payment, order, and database contracts were not renamed.
+- Verification status: source changes committed to `main`; production deployments were queued at checkpoint time. Anonymous live route and mobile visual verification remain pending.
