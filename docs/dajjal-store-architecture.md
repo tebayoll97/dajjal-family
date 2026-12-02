@@ -102,3 +102,13 @@ All tables have RLS enabled and no direct anon/authenticated table grants. Publi
 - Order history card typography and status tabs are compact on mobile; horizontal tab scrollbar is visually hidden while horizontal scrolling remains available.
 - Product detail separates `Pesan langsung` (primary semantic action) from `Tambah ke keranjang` (raised secondary surface), both with shared SVG icons.
 - No database schema or payment behavior was changed.
+
+ 
+## Store Black Crimson theme, horizontal catalog and four-item navigation — 2026-12-02
+
+- Every Store route uses the fixed Black Crimson visual identity, isolated in the Store root shell. The Store does not follow the global theme preset or dark/light switcher; global site theme changes must not affect Store.
+- Storefront and category catalog cards use a compact horizontal layout: 3:4 portrait cover on the left; current and compare-at prices below the cover; title and description in the right column; product-type label at the upper-right.
+- Details and Add to cart actions are aligned side by side beneath the card content, use the shared eye and shopping-cart SVG icons, and have distinct visual treatments.
+- Fixed bottom navigation has four edge-flush destinations in this order: STORE (/), Pesanan (/orders), Keranjang (/cart), Kontak Kami. Contact opens an upward dropdown containing WhatsApp and Telegram with the same shared SVG icons as the footer.
+- Navigation has no floating dock, raised/notched item, or rounded top/bottom corners. Safe-area and content clearance are preserved.
+- No database, order, checkout, or payment behavior is changed by this presentation refinement.
