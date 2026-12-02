@@ -1,0 +1,23 @@
+{
+  "name": "DV FAMILY STORE",
+  "short_name": "DV STORE",
+  "description": "Your Trusted Gaming & Digital Store. Temukan kebutuhan gaming, produk digital, dan e-book dalam satu tempat.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#11131C",
+  "theme_color": "#11131C",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
