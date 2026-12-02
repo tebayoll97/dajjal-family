@@ -727,3 +727,10 @@ The shared UI inventory now includes `AudioPlayer` at `app/components/ui/AudioPl
 ## BottomNavigation — flat navigation update
 
 The shared production `BottomNavigation` now renders every destination on one aligned baseline. The legacy center action remains API-compatible but adopts the same visual treatment; notch, raised positioning, and elevated hover behavior are removed at the global reusable layer. The change is integrated across tokens, typography, layout, and components foundation CSS.
+
+
+## BottomNavigation — responsive five-item single row
+
+- The reusable navigation uses a single CSS Grid row with one equal `minmax(0, 1fr)` column per destination, driven by the component's item-count token. Five destinations therefore remain on one row on narrow mobile screens; three-item IDS navigation remains three equal columns.
+- Navigation items use `min-width: 0`, compact responsive label sizing, centered icon/label stacks, and no horizontal scrolling or wrapping. The legacy four-column selector and center-notch geometry are removed so they cannot override the responsive grid.
+- All destinations share the same flat treatment and active-state semantic tokens. The legacy `centerAction` API remains accepted and is rendered as an ordinary destination.
