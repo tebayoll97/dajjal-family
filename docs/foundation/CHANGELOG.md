@@ -313,3 +313,11 @@
 - Removed the concave notch and raised center-action presentation from the reusable component; retained the legacy `centerAction` API by rendering it as a regular destination.
 - Integrated semantic geometry and interaction rules across `tokens.css`, `typography.css`, `layout.css`, and `components.css` so existing consumers inherit the update without page-local patches.
 - Runtime visual QA and deployment verification remain pending.
+
+
+## 2026-12-02 — BottomNavigation single-row responsive correction
+
+- Removed the legacy four-column selector that forced a fifth destination onto a second row when the center action was rendered as a normal item.
+- Consolidated the shared layout into one equal-column CSS Grid row driven by the actual destination count. Five Music destinations now fit on one row with compact responsive labels and no horizontal scrolling.
+- Removed obsolete center-notch/raised-action layout rules and retained the three-item IDS equal-column layout through the shared item-count contract.
+- Updated the four global CSS foundations and Design System / Component Catalog guidance. Runtime visual QA and deployment verification remain pending.
