@@ -32,7 +32,7 @@ export default function StoreOrders() {
     } catch (e) { setError("Riwayat lokal tidak dapat dibaca. " + e.message); }
     finally { setLoading(false); }
   }, []);
-  useEffect(() => { refresh(); }, [refresh]);
+  useEffect(() => { refresh(); const timer = window.setInterval(refresh, 5000); return () => window.clearInterval(timer); }, [refresh]);
   async function cancel(order) {
     if (!window.confirm("Batalkan pesanan " + order.order_code + "?")) return;
     setBusy(order.order_code); setError("");
