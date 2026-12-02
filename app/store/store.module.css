@@ -107,3 +107,8 @@
  .buyNowButton,.addCartButton{min-height:46px;font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){.buyNowButton,.addCartButton{transition:none}.buyNowButton:hover,.addCartButton:hover{transform:none}}
+
+/* Compact header trolley control on category pages. */
+.storeCartLink{display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--df-border);border-radius:var(--df-radius-md);color:var(--df-text-secondary)}
+.storeCartLink:hover{color:var(--df-primary);border-color:var(--df-primary)}
+.storeCartLink:focus-visible{outline:var(--df-focus-ring-width) solid var(--df-focus);outline-offset:2px}
