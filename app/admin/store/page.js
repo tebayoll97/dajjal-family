@@ -183,10 +183,16 @@ export default function AdminStorePage() {
             <label className={styles.check}><input type="checkbox" checked={featured} onChange={(e) => setFeatured(e.target.checked)} /> Tandai sebagai pilihan utama</label>
           </div>
           <div className={styles.twoCol}>
-            <label>File produk (PDF / EPUB / ZIP / DOCX)<input required type="file" accept=".pdf,.epub,.zip,.docx" onChange={(e) => setProductFile(e.target.files?.[0] || null)} /></label>
-            <label>Cover (JPG / PNG / WebP)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setCoverFile(e.target.files?.[0] || null)} /></label>
+            <label>Sumber file utama<select value={initialFileProvider} onChange={e => setInitialFileProvider(e.target.value)}>
+              <option value="google_drive">Google Drive (file / folder)</option>
+              <option value="external_url">URL eksternal HTTPS</option>
+              <option value="supabase">Upload ke Supabase Storage</option>
+            </select></label>
+            <label>Nama file / folder<input required maxLength={180} value={initialFileTitle} onChange={e => setInitialFileTitle(e.target.value)} placeholder="Contoh: Folder materi ebook" /></label>
           </div>
-          <p className={styles.hint}>Maksimal file produk 50 MB dan cover 8 MB. Produk baru disimpan sebagai draft; kamu harus menerbitkannya setelah memeriksa halaman dan harga.</p>
+          {initialFileProvider === "supabase" ? <label>File produk (PDF / EPUB / ZIP / DOCX)<input required type="file" accept=".pdf,.epub,.zip,.docx" onChange={e => setProductFile(e.target.files?.[0] || null)} /></label> : <label>URL file / folder<input required type="url" value={initialFileUrl} onChange={e => setInitialFileUrl(e.target.value)} placeholder={initialFileProvider === "google_drive" ? "https://drive.google.com/drive/folders/..." : "https://..." } /></label>}
+          <label>Cover (JPG / PNG / WebP)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setCoverFile(e.target.files?.[0] || null)} /></label>
+          <p className={styles.hint}>Upload Supabase maksimal 50 MB; cover maksimal 8 MB. Untuk folder Google Drive, pastikan izin berbagi folder sudah sesuai agar pembeli dapat membuka seluruh file di dalamnya. Produk baru disimpan sebagai draft untuk diperiksa sebelum diterbitkan.</p>
           <button disabled={saving || !token}>{saving ? "Menyimpan produk..." : "Simpan sebagai draft"}</button>
         </form>
       </section>
