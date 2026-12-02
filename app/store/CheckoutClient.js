@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { clearCart, getBuyerProfile, saveBuyerProfile, saveLocalOrder } from "./store-orders-db";
 import styles from "./store.module.css";
+import { notifyStore } from "@/app/components/ui/StoreToast";
 const money = (v) => new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(v||0));
 export default function CheckoutClient({ products = [], mode = "direct" }) {
   const [name,setName]=useState(""); const [email,setEmail]=useState("");
@@ -20,7 +21,7 @@ export default function CheckoutClient({ products = [], mode = "direct" }) {
       const result=await response.json();
       if(!response.ok||!result.redirect_url)throw new Error(result.error||"Checkout belum dapat diproses.");
       try { await saveLocalOrder({order_code:result.order_code,customer_name:cleanName,customer_email:cleanEmail,amount:total,currency:"IDR",payment_status:"pending",created_at:new Date().toISOString(),redirect_url:result.redirect_url,items:products.map(p=>({product_title:p.title,line_total:Number(p.price)}))}); }
-      catch(storageError) { window.alert("Pesanan berhasil dibuat, tetapi riwayat lokal gagal disimpan. Simpan kode pesanan: "+result.order_code); }
+      catch(storageError) { notifyStore("Pesanan dibuat. Simpan kode pesanan: "+result.order_code,"warning"); }
       if(mode==="cart")await clearCart().catch(()=>{});
       window.location.assign(result.redirect_url);
     }catch(err){setError(err.message||"Terjadi kesalahan.");setBusy(false);}
@@ -38,7 +39,7 @@ export default function CheckoutClient({ products = [], mode = "direct" }) {
         <h2 style={{marginTop:0}}>Data pembeli</h2>
         <label>Nama lengkap<input value={name} onChange={e=>{setName(e.target.value);saveBuyerProfile({name:e.target.value,email}).catch(()=>{});}} required minLength={2} maxLength={100} autoComplete="name" placeholder="Nama lengkap"/></label>
         <label>Email aktif<input type="email" value={email} onChange={e=>{setEmail(e.target.value);saveBuyerProfile({name,email:e.target.value}).catch(()=>{});}} required maxLength={254} autoComplete="email" placeholder="nama@email.com"/></label>
-        <p className={styles.emailHint}>Data ini tersimpan di perangkat agar pembelian berikutnya lebih mudah. Kamu tetap bisa mengubahnya kapan saja.</p>
+        
         {error?<p className={styles.error}>{error}</p>:null}
         <button className={styles.payButton} disabled={busy||!profileReady}>{busy?"Menyiapkan pembayaran...":"Bayar "+money(total)}</button>
         <small className={styles.paymentNote}>Pembayaran diproses aman oleh Midtrans. Produk digital tersedia setelah pembayaran terverifikasi.</small>
