@@ -193,3 +193,7 @@
  .catalogCardBody{max-height:190px}
  .catalogCard .description{-webkit-line-clamp:3}
 }
+
+/* Keep the desktop brand aligned; reserve hamburger clearance only on mobile. */
+.topline{padding-left:0}
+@media(max-width:760px){.topline{padding-left:54px}}
