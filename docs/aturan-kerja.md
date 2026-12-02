@@ -375,3 +375,16 @@ Status: **diimplementasikan pada `main`; menunggu build, deployment, dan verifik
 - Navigasi Store terdiri dari empat item berurutan: **STORE** (home /), **Pesanan** (/orders), **Keranjang** (/cart), dan **Kontak Kami**. Kontak Kami membuka dropdown ke atas yang berisi WhatsApp dan Telegram menggunakan ikon shared SvgIcon yang sama dengan footer.
 - Navigasi empat item menempel pada tepi bawah viewport (fixed edge-to-edge), tidak floating, tidak memiliki rounded corner, tidak memakai raised/notched item, dan memperhitungkan safe-area bawah. Konten/footer wajib memiliki ruang bawah yang cukup agar tidak tertutup.
 - Perubahan Store tidak boleh mengubah tema, navigasi, atau footer situs utama. Tidak ada perubahan schema/database/payment flow dalam penyempurnaan tampilan ini.
+
+
+## DV FAMILY STORE — navigation drawer dan visual Crimson — 2026-12-02
+
+Bagian ini menggantikan aturan navigasi fixed-bottom Store pada checkpoint 2026-12-02 sebelumnya.
+
+- Navigasi Store menggunakan sidebar/drawer. Desktop menampilkan sidebar persisten yang sticky/fixed mengikuti viewport; mobile memakai tombol hamburger modern di sisi kiri identitas DV dan drawer off-canvas.
+- Drawer mengikuti hierarki dan perilaku visual Global Navigation Drawer sebagai referensi, tetapi memakai identitas khusus Store **Black Crimson**. Sudut panel drawer berbentuk kotak (tanpa rounded corner).
+- Grup menu wajib berjudul **Menu Utama** dengan Beranda (/), Pesanan saya (/orders), dan Keranjang (/cart). Grup **Kontak Kami** berisi WhatsApp dan Telegram melalui shared SvgIcon.
+- Navigasi bawah/fixed dock Store dihapus. Tidak boleh menyisakan ruang kosong di bawah footer untuk dock yang sudah tidak ada. Tombol Back to Top tetap ada di pojok kanan bawah dengan jarak aman dari tepi layar dan safe area.
+- Identitas Crimson harus terlihat jelas pada panel hero/header atas Store, mengambil pendekatan visual radial crimson pada panel header halaman Music, namun tetap scoped di `.df-store-theme` dan tidak mengubah tema global.
+- Katalog desktop memakai dua kolom. Mobile tetap satu kolom. Kartu tetap horizontal: cover 3:4 di kiri, harga di bawah cover, informasi di kanan, dan aksi di bawah. Deskripsi wajib dipotong dengan ellipsis dan dibatasi agar tidak melampaui tinggi area cover/kartu.
+- Semua perubahan Store tetap terisolasi dari navigasi, tema, footer, dan halaman utama DAJJAL FAMILY. Tidak ada perubahan schema/database/payment flow dalam pekerjaan tampilan ini.
