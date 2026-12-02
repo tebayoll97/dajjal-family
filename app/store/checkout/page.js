@@ -1,4 +1,5 @@
-import {redirect} from "next/navigation";\nimport {supabaseAdmin} from "@/lib/supabaseAdmin";
+import {redirect} from "next/navigation";
+import {supabaseAdmin} from "@/lib/supabaseAdmin";
 import CheckoutClient from "../CheckoutClient";
 export const dynamic="force-dynamic";
 export const metadata={title:"Checkout Keranjang | DV FAMILY STORE",robots:{index:false,follow:false}};
