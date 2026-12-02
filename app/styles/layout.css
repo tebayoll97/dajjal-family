@@ -316,7 +316,7 @@
 /* DV FAMILY STORE mobile fixed header: menu, current page title, and cart action. */
 .df-store-mobile-header{display:none}
 @media(max-width:760px){
- .df-store-theme .df-store-mobile-header{position:fixed;inset:0 0 auto;z-index:154;display:grid;grid-template-columns:44px minmax(0,1fr) 42px;align-items:center;gap:12px;min-height:calc(58px + env(safe-area-inset-top,0px));padding:calc(env(safe-area-inset-top,0px) + 7px) max(14px,env(safe-area-inset-right,0px)) 7px max(14px,env(safe-area-inset-left,0px));border-bottom:1px solid rgba(211,52,75,.22);background:rgba(7,9,14,.96);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+ .df-store-theme .df-store-mobile-header{position:fixed;inset:0 0 auto;z-index:149;display:grid;grid-template-columns:44px minmax(0,1fr) 42px;align-items:center;gap:12px;min-height:calc(58px + env(safe-area-inset-top,0px));padding:calc(env(safe-area-inset-top,0px) + 7px) max(14px,env(safe-area-inset-right,0px)) 7px max(14px,env(safe-area-inset-left,0px));border-bottom:1px solid rgba(211,52,75,.22);background:rgba(7,9,14,.96);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
  .df-store-theme .df-store-mobile-header__menu{width:42px;height:42px;display:grid;place-items:center;border:1px solid rgba(211,52,75,.42);border-radius:10px;background:rgba(17,10,15,.96);color:#fff;box-shadow:0 5px 18px rgba(0,0,0,.22)}
  .df-store-theme .df-store-mobile-header__title{min-width:0;overflow:hidden;color:var(--df-text);font-size:15px;font-weight:800;line-height:1.2;text-overflow:ellipsis;white-space:nowrap}
  .df-store-theme .df-store-mobile-header__cart{width:42px;height:42px;display:grid;place-items:center;border:1px solid var(--df-border);border-radius:10px;color:var(--df-text-secondary);text-decoration:none}
