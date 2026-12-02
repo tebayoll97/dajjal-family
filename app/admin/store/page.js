@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import useAdminAccess from "@/app/components/useAdminAccess";
 import { supabaseAdminClient } from "@/lib/supabaseAdminClient";
 import styles from "./store-admin.module.css";
+import StoreTransactionLogs from "./StoreTransactionLogs";
 function rupiah(value) { return new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(value || 0)); }
 function slugify(value) { return String(value || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
 export default function AdminStorePage() {
@@ -86,6 +87,7 @@ export default function AdminStorePage() {
     <main className={styles.page}>
       <header className={styles.header}><div><span>DAJJAL FAMILY / COMMERCE</span><h1>DAJJAL STORE</h1><p>Kelola katalog produk digital, harga, dan publikasi.</p></div><a href="/store" target="_blank" rel="noreferrer">Lihat toko ↗</a></header>
       {message ? <p className={styles.success}>{message}</p> : null}{error ? <p className={styles.error}>{error}</p> : null}
+      <StoreTransactionLogs token={token} />
       <section className={styles.panel}>
         <div className={styles.panelHead}><div><span>PRODUCT MANAGEMENT</span><h2>Tambah produk</h2></div><small>File produk disimpan privat</small></div>
         <form className={styles.form} onSubmit={createProduct}>
