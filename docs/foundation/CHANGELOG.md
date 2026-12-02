@@ -333,3 +333,13 @@
 - Added admin product file manager API/UI for private Supabase uploads and HTTPS external/Google Drive links.
 - Added additive migration source 20261202150000_add_store_product_files.sql with legacy-file backfill. **Production DB migration has not been applied** pending explicit owner approval.
 - Verification still required: Vercel build, route QA, and post-migration download tests. Existing local order history remains browser-specific; Supabase remains authoritative for transaction logs.
+
+
+## 2026-12-02 — DV FAMILY STORE optional ebook metadata
+
+- Added nullable `format_label` text to `df_store_products` for flexible format/contents labels such as PDF, PDF + Bonus, or Banyak File.
+- Kept `page_count` nullable and numeric. Empty input is stored as NULL; product detail hides the page row when no valid count is provided.
+- Admin product creation and metadata editing now expose both fields with server-side validation.
+- Primary delivery source selector now supports Google Drive files/folders, arbitrary HTTPS URLs, or private Supabase Storage uploads. Folder links can be used as one delivery item; buyers receive the link only through the existing paid-order delivery flow.
+- Migration `20261202150952_add_store_product_format_label.sql` applied to Supabase Production; existing product records were not modified.
+- Build, browser QA, and exact-HEAD deployment verification remain pending.
