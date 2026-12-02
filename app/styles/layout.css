@@ -339,3 +339,12 @@
 .df-store-theme .df-store-sidebar-mark img{display:block;width:100%;height:100%;object-fit:contain}
 .df-store-theme .brandLogo{display:block;width:38px;height:38px;flex:0 0 38px;object-fit:contain;border-radius:8px}
 @media(max-width:420px){.df-store-theme .df-store-mobile-header__title img{width:25px;height:25px;flex-basis:25px}}
+
+
+/* DV Store header identity: supplied logo with a branded SVG fallback. */
+.df-store-theme .df-store-mobile-header__title{display:flex;align-items:center;gap:10px;min-width:0;text-decoration:none}
+.df-store-theme .df-store-mobile-header__title>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--df-text);font-size:15px;font-weight:850;letter-spacing:.025em}
+.df-store-theme .df-store-mobile-header__logo{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;overflow:hidden;border-radius:10px}
+.df-store-theme .df-store-mobile-header__logo img,.df-store-theme .df-store-mobile-header__logo .df-store-logo-fallback{display:block;width:100%;height:100%;object-fit:contain}
+.df-store-theme .df-store-logo-fallback{width:100%;height:100%;display:block}
+.df-store-theme .df-store-sidebar-mark .df-store-logo-fallback{width:100%;height:100%}
