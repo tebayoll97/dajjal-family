@@ -6,7 +6,7 @@ import styles from "../store.module.css";
 import {notifyStore} from "@/app/components/ui/StoreToast";
 import SvgIcon from "@/app/components/ui/SvgIcon";
 import {ConfirmDialog} from "@/app/components/ui/ConfirmDialog";
-import {mergeGuestCart,getLocalOrders,updateLocalOrder} from "../store-orders-db";
+import {mergeGuestCart,getLocalOrders,updateLocalOrder,clearLocalOrders} from "../store-orders-db";
 
 const tabs=[{id:"all",label:"Semua"},{id:"pending",label:"Menunggu"},{id:"paid",label:"Berhasil"},{id:"other",label:"Lainnya"}];
 const labels={pending:"Menunggu pembayaran",paid:"Pembayaran sukses",failed:"Pembayaran gagal",expired:"Kedaluwarsa",cancelled:"Dibatalkan"};
@@ -75,7 +75,9 @@ export default function StoreOrders(){
  },[]);
 
  useEffect(()=>{
-  refresh();
+  const clearedKey="df-store-orders-cleared-v1";
+  const prepare=async()=>{try{if(!window.localStorage.getItem(clearedKey)){await clearLocalOrders();window.localStorage.setItem(clearedKey,"1");}}catch(e){console.warn("Store local order cleanup failed",e);}finally{refresh();}};
+  prepare();
   const {data:listener}=supabase.auth.onAuthStateChange(()=>{window.setTimeout(()=>refresh(),0);});
   const timer=window.setInterval(refresh,12000);
   return()=>{
@@ -93,7 +95,7 @@ export default function StoreOrders(){
   const {error}=await supabase.auth.signInWithOAuth({
    provider:"google",
    options:{
-    redirectTo:new URL("/store/login",window.location.origin).toString(),
+    redirectTo:new URL("/store/orders",window.location.origin).toString(),
     queryParams:{prompt:"select_account"}
    }
   });
