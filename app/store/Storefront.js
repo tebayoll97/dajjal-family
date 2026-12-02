@@ -37,7 +37,7 @@ export default function Storefront({ products = [] }) {
   return (
     <main className={styles.store}>
       <div className={styles.topline}>
-        <a className={styles.brand} href="/"><span className={styles.brandMark}>DV</span><span>FAMILY <b>STORE</b></span></a>
+        <Link className={styles.brand} href="/"><span className={styles.brandMark}>DV</span><span>FAMILY <b>STORE</b></span></Link>
         <Link className={styles.secure} href="https://store.dajjalfamily.com/orders">Pesanan saya ↗</Link>
       </div>
       <section className={styles.hero}>
