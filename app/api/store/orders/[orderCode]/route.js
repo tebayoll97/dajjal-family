@@ -11,7 +11,7 @@ export async function GET(request,{params}){
  if(error||!order)return NextResponse.json({error:"Pesanan tidak ditemukan."},{status:404,headers});
  if(order.user_id){if(!user||user.id!==order.user_id)return NextResponse.json({error:"Pesanan tidak ditemukan."},{status:404,headers});}
  else{
-  const params=new URL(request.url).searchParams;const phone=params.get("phone")||"";const email=(params.get("email")||"").trim().toLowerCase();
+  const searchParams=new URL(request.url).searchParams;const phone=searchParams.get("phone")||"";const email=(searchParams.get("email")||"").trim().toLowerCase();
   const phoneMatches=phone&&phone.replace(/[^0-9+]/g,"")===String(order.customer_phone||"").replace(/[^0-9+]/g,"");
   const legacyEmailMatches=!order.customer_phone&&email&&email===String(order.customer_email||"").toLowerCase();
   if(!phoneMatches&&!legacyEmailMatches)return NextResponse.json({error:"Pesanan tidak ditemukan. Periksa data kontak saat checkout."},{status:404,headers});
