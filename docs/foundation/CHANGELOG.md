@@ -280,3 +280,13 @@
 - Integrated the component into all four global CSS foundations, shared UI exports, and the live Design System Component Workbench.
 - Updated Agent Dajjal Vocal & Instrument Separator to use the shared player for original, vocal, and instrumental previews.
 - No theme palette, route, API, database, Auth, or stored user data was changed by this component addition.
+
+
+## 2026-12-02 — DAJJAL STORE guest order history
+
+- Added IndexedDB-backed guest order history without customer accounts, passwords, OTP, or email magic links.
+- Added local order list, pending payment continuation, cancellation flow, successful purchase/download panel, and official WhatsApp/Telegram recovery contacts.
+- Added server-verified cancellation endpoint with Midtrans cancellation request and protection against overwriting a concurrently settled payment.
+- Added admin transaction log endpoint and compact status tabs: success, failed (including expired), pending, and cancelled.
+- Reused existing Supabase order snapshots and Midtrans notification flow; no database schema migration was performed.
+- Build and interactive browser QA are pending deployment verification.
