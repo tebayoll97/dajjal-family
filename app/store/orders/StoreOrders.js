@@ -244,7 +244,7 @@ export default function StoreOrders(){
     </div>
     :
     <div className={styles.empty}>
-     <h3>{user?"Belum ada pesanan di akun ini":"Masuk untuk melihat riwayat pesanan"}</h3>
+     <h3>{user?"Belum ada pesanan di akun ini":"Belum ada pesanan di perangkat ini"}</h3>
      <p>{user?"Pesanan yang dibuat setelah login akan otomatis tersimpan di sini.":"Pesanan guest akan tersimpan di perangkat ini. Gunakan perangkat dan browser yang sama untuk melihatnya kembali."}</p>
      <Link className={styles.heroButton} href="/">Jelajahi produk</Link>
     </div>
