@@ -6,7 +6,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 const PRIVATE_HEADERS = { "Cache-Control": "private, no-store, max-age=0" };
 function json(data,status=200){return NextResponse.json(data,{status,headers:PRIVATE_HEADERS});}
-function cleanPhone(value){return String(value||"").replace(/[\\s().-]/g,"").slice(0,18);}
+function cleanPhone(value){return String(value||"").replace(/[\s().-]/g,"").slice(0,18);}
 export async function POST(request){
  try{
   const body=await request.json();
@@ -17,7 +17,7 @@ export async function POST(request){
   const customerPhone=cleanPhone(body.customerPhone);
   const customerEmail=user?.email?.trim().toLowerCase()||null;
   if(!productIds.length||customerName.length<2)return json({error:"Periksa nama dan produk yang dipilih."},400);
-  if(!user&&!/^\\+?[0-9]{9,15}$/.test(customerPhone))return json({error:"Masukkan nomor HP aktif dengan kode negara bila diperlukan."},400);
+  if(!user&&!/^\+?[0-9]{9,15}$/.test(customerPhone))return json({error:"Masukkan nomor HP aktif dengan kode negara bila diperlukan."},400);
   if(user&&body.customerEmail&&String(body.customerEmail).trim().toLowerCase()!==customerEmail)return json({error:"Email akun tidak sesuai dengan sesi login."},400);
   const serverKey=process.env.MIDTRANS_SERVER_KEY;
   const clientKey=process.env.MIDTRANS_CLIENT_KEY||process.env.NEXT_PUBLIC_MIDTRANS_CLIENT_KEY;
@@ -38,7 +38,7 @@ export async function POST(request){
   if(itemError){await supabaseAdmin.from("df_store_orders").delete().eq("id",order.id);console.error("Store order items creation failed:",itemError);return json({error:"Detail pesanan gagal disimpan."},500);}
   const production=process.env.MIDTRANS_IS_PRODUCTION==="true";
   const endpoint=production?"https://app.midtrans.com/snap/v1/transactions":"https://app.sandbox.midtrans.com/snap/v1/transactions";
-  const siteUrl=(process.env.STORE_PUBLIC_URL||"https://store.dajjalfamily.com").replace(/\\/$/,"");
+  const siteUrl=(process.env.STORE_PUBLIC_URL||"https://store.dajjalfamily.com").replace(/\/$/,"");
   const auth=Buffer.from(serverKey+":").toString("base64");
   const customerDetails={first_name:customerName,...(customerEmail?{email:customerEmail}:{}),...(customerPhone?{phone:customerPhone}:{})};
   const gatewayResponse=await fetch(endpoint,{method:"POST",headers:{Accept:"application/json","Content-Type":"application/json",Authorization:"Basic "+auth},body:JSON.stringify({
