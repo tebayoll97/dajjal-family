@@ -314,3 +314,8 @@
 .cancelDialogActions button:disabled{opacity:.6;cursor:wait}
 .cancelDialogNo{background:var(--df-surface);color:var(--df-text)}
 .cancelDialogYes{border-color:var(--df-primary)!important;background:var(--df-primary);color:var(--df-button-primary-text)}
+
+
+/* Storefront mobile header: only the global StoreChrome header is shown on small screens. */
+@media(max-width:760px){.topline{display:none!important}}
+.brandLogo{width:38px;height:38px;object-fit:contain;flex:0 0 38px}
