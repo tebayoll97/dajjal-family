@@ -197,3 +197,14 @@
 /* Keep the desktop brand aligned; reserve hamburger clearance only on mobile. */
 .topline{padding-left:0}
 @media(max-width:760px){.topline{padding-left:54px}}
+
+/* Purchase item: portrait cover and product details/download actions share one row. */
+.orderProductRow{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:start;margin-top:13px;padding-top:13px;border-top:1px solid var(--df-border);min-width:0}
+.orderProductCover{width:76px;aspect-ratio:3/4;overflow:hidden;border:1px solid var(--df-border);border-radius:var(--df-radius-sm);background:var(--df-surface);display:grid;place-items:center;color:var(--df-text-muted)}
+.orderProductCover img{width:100%;height:100%;object-fit:cover}
+.orderProductInfo{display:grid;gap:7px;min-width:0}
+.orderProductInfo>b{font-size:var(--df-type-mobile-small);line-height:1.4;overflow-wrap:anywhere}
+.orderProductInfo>strong{font-size:var(--df-type-mobile-small);font-variant-numeric:tabular-nums}
+.orderProductDownloads{display:flex;flex-wrap:wrap;gap:7px}
+.orderProductDownloads .orderDownloadButton{min-height:34px;padding:6px 9px;font-size:var(--df-type-mobile-small)}
+@media(max-width:420px){.orderProductRow{grid-template-columns:68px minmax(0,1fr);gap:10px}.orderProductCover{width:68px}}
