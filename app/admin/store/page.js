@@ -26,6 +26,7 @@ export default function AdminStorePage() {
   const [price, setPrice] = useState("");
   const [comparePrice, setComparePrice] = useState("");
   const [type, setType] = useState("ebook");
+  const [ebookLanguage, setEbookLanguage] = useState("id");
   const [featured, setFeatured] = useState(false);
   const [productFile, setProductFile] = useState(null);
   const [initialFileProvider, setInitialFileProvider] = useState("google_drive");
@@ -67,7 +68,7 @@ export default function AdminStorePage() {
       form.set("title", title); form.set("slug", slug || slugify(title));
       form.set("tagline", tagline); form.set("content_summary", summary); form.set("description", description);
       form.set("format_label", formatLabel); form.set("page_count", pageCount);
-      form.set("price", price); form.set("compare_at_price", comparePrice); form.set("product_type", type);
+      form.set("price", price); form.set("compare_at_price", comparePrice); form.set("product_type", type); form.set("language", type === "ebook" ? ebookLanguage : "");
       form.set("featured", String(featured));
       form.set("delivery_provider", initialFileProvider);
       form.set("delivery_url", initialFileUrl);
@@ -79,7 +80,7 @@ export default function AdminStorePage() {
       if (!response.ok) throw new Error(result.error || "Produk gagal dibuat.");
       setMessage("Produk berhasil disimpan sebagai draft.");
       setTitle(""); setSlug(""); setSlugEdited(false); setTagline(""); setSummary(""); setDescription(""); setFormatLabel(""); setPageCount("");
-      setPrice(""); setComparePrice(""); setType("ebook"); setFeatured(false); setProductFile(null); setCoverFile(null); setInitialFileProvider("google_drive"); setInitialFileUrl(""); setInitialFileTitle("");
+      setPrice(""); setComparePrice(""); setType("ebook"); setEbookLanguage("id"); setFeatured(false); setProductFile(null); setCoverFile(null); setInitialFileProvider("google_drive"); setInitialFileUrl(""); setInitialFileTitle("");
       event.target.reset();
       await loadProducts();
     } catch (e) { setError(e.message); }
@@ -128,7 +129,7 @@ export default function AdminStorePage() {
   }
 
   function startEditProduct(product) {
-    setEditingProduct({ id: product.id, format_label: product.format_label || "", page_count: product.page_count ?? product.pages ?? "" });
+    setEditingProduct({ id: product.id, product_type: product.product_type || "ebook", language: product.language || "id", format_label: product.format_label || "", page_count: product.page_count ?? product.pages ?? "" });
   }
 
   async function saveProductMetadata() {
@@ -141,7 +142,7 @@ export default function AdminStorePage() {
     }
     setSaving(true);
     try {
-      const saved = await updateProduct(editingProduct.id, { format_label: editingProduct.format_label, page_count });
+      const saved = await updateProduct(editingProduct.id, { format_label: editingProduct.format_label, page_count, language: editingProduct.product_type === "ebook" ? editingProduct.language : null });
       if (saved) setEditingProduct(null);
     } finally { setSaving(false); }
   }
@@ -181,6 +182,7 @@ export default function AdminStorePage() {
             <label>Jumlah halaman (opsional)<input type="number" min="1" max="100000" step="1" value={pageCount} onChange={(e) => setPageCount(e.target.value)} placeholder="Kosongkan jika tidak diketahui" /></label>
           </div>
           <label>Deskripsi lengkap<textarea rows="4" maxLength={12000} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Jelaskan isi produk, sasaran pembaca, dan hasil yang realistis." /></label>
+          {type === "ebook" ? <label>Bahasa e-book<select value={ebookLanguage} onChange={e => setEbookLanguage(e.target.value)}><option value="id">Bahasa Indonesia</option><option value="en">English</option><option value="id_en">Bilingual (Indonesia &amp; English)</option><option value="other">Bahasa lainnya</option></select></label> : null}
           <div className={styles.twoCol}>
             <label>Jenis produk<select value={type} onChange={(e) => setType(e.target.value)}><option value="ebook">E-book</option><option value="download">Digital download</option><option value="template">Template</option></select></label>
             <label className={styles.check}><input type="checkbox" checked={featured} onChange={(e) => setFeatured(e.target.checked)} /> Tandai sebagai pilihan utama</label>
@@ -211,6 +213,7 @@ export default function AdminStorePage() {
             <button type="button" className={styles.smallButton} onClick={() => updateProduct(p.id, { featured: !p.featured })}>{p.featured ? "Lepas pilihan" : "Jadikan pilihan"}</button>
             {editingProduct?.id === p.id ? <div className={styles.form}>
               <label>Format / isi produk<input maxLength={120} value={editingProduct.format_label} onChange={e => setEditingProduct(current => ({ ...current, format_label: e.target.value }))} placeholder="PDF + Bonus / Banyak File" /></label>
+              {editingProduct.product_type === "ebook" ? <label>Bahasa e-book<select value={editingProduct.language} onChange={e => setEditingProduct(current => ({ ...current, language: e.target.value }))}><option value="id">Bahasa Indonesia</option><option value="en">English</option><option value="id_en">Bilingual (Indonesia &amp; English)</option><option value="other">Bahasa lainnya</option></select></label> : null}
               <label>Jumlah halaman<input type="number" min="1" max="100000" step="1" value={editingProduct.page_count} onChange={e => setEditingProduct(current => ({ ...current, page_count: e.target.value }))} placeholder="Kosongkan jika tidak diketahui" /></label>
               <div className={styles.twoCol}>
                 <button type="button" disabled={saving} onClick={saveProductMetadata}>{saving ? "Menyimpan..." : "Simpan info"}</button>
