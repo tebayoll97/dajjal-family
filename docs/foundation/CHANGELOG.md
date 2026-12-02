@@ -1,3 +1,10 @@
+## 2026-12-02 — Music public hero artwork
+
+- Added a lightweight decorative audio-orbit composition to the public `/music` hero, using CSS rings, a central disc, glow, and animated equalizer bars.
+- Reused the active Global Theme Preset semantic tokens so the artwork adapts to Light/Dark and published brand presets without hardcoded palette values.
+- Kept the artwork decorative (`aria-hidden`), responsive on compact mobile screens, and motion-safe through `prefers-reduced-motion`.
+- No playback, catalog, API, database, navigation, or route behavior changed. Runtime visual QA remains pending.
+
 ## 2026-11-24 — Shared floating bottom navigation
 
 - Redesigned the reusable BottomNavigation as a centered floating dock with a concave center notch and raised primary action, aligned to the supplied visual reference.
