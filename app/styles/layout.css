@@ -244,3 +244,13 @@
 
 /* Store persistent navigation and floating utilities. */
 .df-store-bottom-nav{position:fixed;inset:auto 0 0;z-index:var(--df-store-nav-z);padding:var(--df-space-2) var(--df-space-3) calc(var(--df-space-2) + env(safe-area-inset-bottom,0px));display:flex;justify-content:center}.df-store-bottom-nav__inner{width:min(100%,34rem);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--df-space-1)}.df-store-nav-menu{position:relative;min-width:0}.df-store-back-top{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(var(--df-store-nav-height) + env(safe-area-inset-bottom,0px) + 16px);z-index:var(--df-store-float-z)}.df-store-category-menu{position:absolute;bottom:calc(100% + var(--df-space-2));left:0;width:min(17rem,calc(100vw - 32px));display:grid;gap:var(--df-space-1);z-index:var(--df-store-nav-z)}.df-store-menu-backdrop{position:fixed;inset:0;z-index:calc(var(--df-store-nav-z) - 1)}.df-store-bottom-nav__inner>*{min-width:0}
+
+
+/* Store shared footer sits above the fixed navigation dock and remains fully reachable. */
+.df-store-global-footer{position:relative;z-index:1;padding:18px 0 calc(var(--df-store-nav-height) + env(safe-area-inset-bottom,0px) + 24px);border-top:1px solid var(--df-border);background:var(--df-bg);color:var(--df-text-muted)}
+.df-store-global-footer__inner{width:min(100%,1320px);margin:0 auto;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;font-size:var(--df-type-mobile-small)}
+.df-store-global-footer__contact{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.df-store-global-footer__contact strong{flex-basis:100%;color:var(--df-text);font-weight:var(--df-weight-bold)}
+.df-store-global-footer__contact a{display:inline-flex;align-items:center;gap:7px;color:var(--df-text-secondary);text-decoration:none}
+.df-store-global-footer__contact a:hover{color:var(--df-primary)}
+@media(max-width:560px){.df-store-global-footer__inner{display:grid;grid-template-columns:1fr;gap:10px}.df-store-global-footer__contact{gap:12px}}
