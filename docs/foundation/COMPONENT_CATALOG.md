@@ -807,3 +807,11 @@ RangeSlider is a controlled numeric range input. Props: `label`, `value`, `onCha
 - **Responsive/accessibility:** equal columns shrink with minmax(0,1fr), labels truncate safely, native buttons support keyboard activation and visible focus, and active destination is exposed through aria-current/aria-pressed.
 - **Tokens:** existing BottomNavigation geometry, icon, label, spacing, surface, focus and safe-area tokens; three-column geometry is defined in shared layout CSS.
 - **Workbench:** live production preview appears in Component Workbench using the same component.
+
+
+### BottomNavigation — flat equal destinations
+
+- API: `BottomNavigation({ items, centerAction?, ariaLabel?, fixed?, variant?, className? })`.
+- All destinations, including the legacy `centerAction`, render through the same equal-height item treatment and shared grid baseline. The legacy prop remains accepted for compatibility but no longer creates a notch or raised button.
+- Active state uses semantic foreground, surface, and border tokens; no elevation or vertical movement is used.
+- Supports up to five destinations, responsive equal columns, keyboard focus, disabled state, safe-area-aware fixed placement, both themes, and reduced motion.
