@@ -144,3 +144,7 @@
 .catalogDetailsButton:focus-visible,.catalogAddButton:focus-visible{outline:3px solid var(--df-focus);outline-offset:2px}
 @media(max-width:420px){.catalogCard{padding:11px}.catalogCardMain{grid-template-columns:minmax(104px,36%) minmax(0,1fr);gap:12px}.catalogCardActions{gap:8px}.catalogDetailsButton,.catalogAddButton{min-height:44px;padding:9px 7px;font-size:12px;gap:6px}.catalogCard .description{-webkit-line-clamp:4;font-size:11px}}
 @media(prefers-reduced-motion:reduce){.catalogCard,.catalogCard:hover{transition:none;transform:none}}
+
+/* Keep product-type and featured badges grouped at the upper-right of the copy column. */
+.catalogCardBodyTop{justify-content:flex-end}
+.catalogCardBodyTop .productType{margin-right:0}
