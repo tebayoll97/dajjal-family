@@ -822,3 +822,12 @@ RangeSlider is a controlled numeric range input. Props: `label`, `value`, `onCha
 - The reusable navigation uses a single CSS Grid row with one equal `minmax(0, 1fr)` column per destination, driven by the component's item-count token. Five destinations therefore remain on one row on narrow mobile screens; three-item IDS navigation remains three equal columns.
 - Navigation items use `min-width: 0`, compact responsive label sizing, centered icon/label stacks, and no horizontal scrolling or wrapping. The legacy four-column selector and center-notch geometry are removed so they cannot override the responsive grid.
 - All destinations share the same flat treatment and active-state semantic tokens. The legacy `centerAction` API remains accepted and is rendered as an ordinary destination.
+
+
+## 3. Store chrome components — 2026-12-02
+
+| Component / pattern | Current status | Source / evidence | Next action |
+|---|---|---|---|
+| StoreChrome | React shared component | `app/components/ui/StoreChrome.jsx`; provides fixed three-destination Store navigation, upward category disclosure, four-second toast host, scroll-aware back-to-top control, safe-area spacing and accessible names | Validate all four theme combinations, touch/keyboard operation, reduced motion and real Store routes |
+| Store toast utility | Shared utility | `app/components/ui/StoreToast.js`; dispatches typed transient Store feedback through the StoreChrome host | Validate success/error/warning/info actions and replacement behavior under rapid events |
+| Store category directory | Feature component | `app/store/ebook/EbookDirectory.js`; tabbed Ebook catalog with All and Osho matching | Replace text-derived Osho collection matching with structured admin-managed collection metadata when schema change is approved |
