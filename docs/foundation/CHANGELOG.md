@@ -321,3 +321,15 @@
 - Consolidated the shared layout into one equal-column CSS Grid row driven by the actual destination count. Five Music destinations now fit on one row with compact responsive labels and no horizontal scrolling.
 - Removed obsolete center-notch/raised-action layout rules and retained the three-item IDS equal-column layout through the shared item-count contract.
 - Updated the four global CSS foundations and Design System / Component Catalog guidance. Runtime visual QA and deployment verification remain pending.
+
+
+## 2026-12-02 — DV FAMILY STORE simple checkout and digital delivery
+
+- Added IndexedDB v2 buyer profile and cart stores while preserving existing local order records.
+- Reworked catalog cards to link to product detail pages; added direct purchase, add-to-cart, and multi-product checkout without product quantity controls.
+- Checkout pre-fills editable buyer name/email and persists edits locally; server re-reads active products and authoritative prices from Supabase.
+- Multi-product checkout writes one Supabase order and immutable item snapshots, then sends all selected items to Midtrans in one transaction.
+- Paid order pages and Pesanan Saya now reveal grouped product delivery links without a second email-verification step; order code is the bearer secret.
+- Added admin product file manager API/UI for private Supabase uploads and HTTPS external/Google Drive links.
+- Added additive migration source 20261202150000_add_store_product_files.sql with legacy-file backfill. **Production DB migration has not been applied** pending explicit owner approval.
+- Verification still required: Vercel build, route QA, and post-migration download tests. Existing local order history remains browser-specific; Supabase remains authoritative for transaction logs.
