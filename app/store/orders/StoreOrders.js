@@ -69,6 +69,6 @@ export default function StoreOrders() {
         {order.payment_status==="paid"?<><button type="button" className={styles.payButton} disabled={busy===order.order_code} onClick={()=>download(order)}>{busy===order.order_code?"Menyiapkan...":"Buka produk & download"}</button>{(downloads[order.order_code]||[]).map((d,i)=><a key={i} className={styles.heroButton} href={d.url} target="_blank" rel="noreferrer">Unduh {d.title}</a>)}</>:null}
       </article>)}</div>:<div className={styles.empty}><h3>Belum ada riwayat di browser ini</h3><p>Pesanan hanya tersimpan pada browser dan perangkat yang digunakan saat pembelian. Jika riwayat hilang, hubungi kami melalui halaman Contact Us dengan kode pesanan atau email transaksi.</p><Link className={styles.heroButton} href="/store">Jelajahi produk</Link></div>}
     </section>
-    <footer className={styles.footer}><span>Riwayat tersimpan di browser ini (IndexedDB).</span><Link href="/contact">Hubungi kami</Link></footer>
+    <footer className={styles.footer}><span>Riwayat tersimpan di browser ini (IndexedDB).</span><span><Link href="/contact">Contact Us</Link> · <a href={"https://wa.me/6285141320943?text="+encodeURIComponent("Halo DAJJAL FAMILY, saya membutuhkan bantuan terkait pesanan toko.")} target="_blank" rel="noopener noreferrer">WhatsApp</a> · <a href="https://t.me/dajjalf4mily" target="_blank" rel="noopener noreferrer">Telegram</a></span></footer>
   </main>;
 }
