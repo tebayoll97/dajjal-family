@@ -6,7 +6,7 @@ import styles from "../store.module.css";
 import {notifyStore} from "@/app/components/ui/StoreToast";
 import SvgIcon from "@/app/components/ui/SvgIcon";
 import {ConfirmDialog} from "@/app/components/ui/ConfirmDialog";
-import {mergeGuestCart,getLocalOrders,updateLocalOrder,clearLocalOrders} from "../store-orders-db";
+import {mergeGuestCart,syncGuestOrders,getLocalOrders,updateLocalOrder} from "../store-orders-db";
 
 const tabs=[{id:"all",label:"Semua"},{id:"pending",label:"Menunggu"},{id:"paid",label:"Berhasil"},{id:"other",label:"Lainnya"}];
 const labels={pending:"Menunggu pembayaran",paid:"Pembayaran sukses",failed:"Pembayaran gagal",expired:"Kedaluwarsa",cancelled:"Dibatalkan"};
@@ -23,6 +23,7 @@ export default function StoreOrders(){
  const [user,setUser]=useState(null);
  const [authReady,setAuthReady]=useState(false);
  const [cancelTarget,setCancelTarget]=useState(null);
+ const [logoutConfirm,setLogoutConfirm]=useState(false);
  const [expandedOrders,setExpandedOrders]=useState({});
  const refreshSequence=useRef(0);
 
@@ -34,6 +35,7 @@ export default function StoreOrders(){
    const current=session?.user&&!session.user.is_anonymous?session.user:null;
    setUser(current);
    if(current){
+    await syncGuestOrders().catch(error=>console.warn("Store guest order sync deferred:",error));
     await mergeGuestCart().catch(()=>{});
     const response=await fetch("/api/store/orders",{
      headers:{Authorization:"Bearer "+session.access_token},
@@ -75,9 +77,7 @@ export default function StoreOrders(){
  },[]);
 
  useEffect(()=>{
-  const clearedKey="df-store-orders-cleared-v1";
-  const prepare=async()=>{try{if(!window.localStorage.getItem(clearedKey)){await clearLocalOrders();window.localStorage.setItem(clearedKey,"1");}}catch(e){console.warn("Store local order cleanup failed",e);}finally{refresh();}};
-  prepare();
+  refresh();
   const {data:listener}=supabase.auth.onAuthStateChange(()=>{window.setTimeout(()=>refresh(),0);});
   const timer=window.setInterval(refresh,12000);
   return()=>{
@@ -103,16 +103,18 @@ export default function StoreOrders(){
  }
 
  async function logout(){
-  const {error}=await supabase.auth.signOut();
-  if(error){
-   notifyStore("Akun belum berhasil dikeluarkan.","error");
-   return;
-  }
-  setUser(null);
-  setOrders([]);
-  setDownloads({});
-  setTab("all");
-  notifyStore("Berhasil keluar dari akun Google.");
+  setBusy("logout");
+  try{
+   const {error}=await supabase.auth.signOut();
+   if(error)throw error;
+   setLogoutConfirm(false);
+   setUser(null);
+   setOrders([]);
+   setDownloads({});
+   setTab("all");
+   notifyStore("Berhasil keluar dari akun Google.");
+  }catch(error){notifyStore("Akun belum berhasil dikeluarkan.","error");}
+  finally{setBusy("");}
  }
 
  async function cancel(order){
@@ -256,7 +258,7 @@ export default function StoreOrders(){
        <span className={styles.accountConnected}><SvgIcon name="check-circle" size="13px"/> Terhubung</span>
       </div>
      </div>
-     <button className={styles.accountLogout} type="button" onClick={logout}>
+     <button className={styles.accountLogout} type="button" onClick={()=>setLogoutConfirm(true)}>
       <SvgIcon name="log-out" size="17px"/> Keluar
      </button>
     </section>
@@ -322,6 +324,7 @@ export default function StoreOrders(){
   </section>
 
   <ConfirmDialog open={!!cancelTarget} onClose={()=>{if(!busy)setCancelTarget(null);}} onConfirm={()=>cancelTarget&&cancel(cancelTarget)} title="Batalkan pesanan?" description={cancelTarget?("Apakah kamu yakin ingin membatalkan pesanan "+cancelTarget.order_code+"?"):""} confirmLabel="Ya, Batalkan" cancelLabel="Tidak" confirmVariant="danger" loading={!!cancelTarget&&busy===cancelTarget.order_code}/>
+  <ConfirmDialog open={logoutConfirm} onClose={()=>{if(busy!=="logout")setLogoutConfirm(false);}} onConfirm={logout} title="Keluar dari akun?" description="Kamu akan keluar dari akun Google DV FAMILY STORE pada perangkat ini. Riwayat pesanan di akun tetap tersimpan." confirmLabel="Ya, Keluar" cancelLabel="Tidak" confirmVariant="danger" loading={busy==="logout"}/>
 
  </main>;
 }
