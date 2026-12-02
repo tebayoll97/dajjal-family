@@ -12,7 +12,7 @@
 1. Storefront server-renders active products through the server-only Supabase service client.
 2. Checkout API re-reads the active product and price from the database. Client-supplied prices are never accepted.
 3. The server creates a pending order and immutable order-item snapshot.
-4. The server requests a Midtrans Snap transaction using the server key and redirects the buyer to hosted checkout.
+4. The server requests a Midtrans Snap transaction using the server key, then the browser embeds the returned Snap token inside the Store order-review panel using the public Client Key.
 5. Midtrans posts a notification to /api/store/notifications/midtrans.
 6. The notification handler validates SHA-512 using MIDTRANS_SIGNATURE_SECRET_KEY, checks amount and optional merchant ID, then updates the order idempotently.
 7. The order page checks status. A paid order can request a 120-second signed URL after matching the checkout email.
@@ -46,16 +46,16 @@ All tables have RLS enabled and no direct anon/authenticated table grants. Publi
 - Initial checkout does not pretend email delivery is available.
 
 
-## Guest order history — IndexedDB
-- Guest checkout remains accountless: no customer registration, password, OTP, or email-link session.
-- After checkout API returns a Snap URL, the browser stores a local order snapshot in IndexedDB database `dajjal-store-local`, object store `orders`. Snapshot includes order code, customer name/email, amount, product snapshot, local creation time, payment status, and pending Snap URL.
-- `/orders` on the Store host reads only the current browser's IndexedDB. A different browser/device or cleared browser data starts with an empty history by design; this is disclosed to buyers. WhatsApp and Telegram remain manual support channels.
-- IndexedDB is a convenience/history cache, never the payment authority. The order status endpoint refreshes the local status from Supabase. Payment is considered successful only after a verified Midtrans notification.
-- Pending orders can be resumed or cancelled. Cancellation calls Midtrans cancel first and only updates the server order if it is still pending; a concurrent paid notification wins and must not be overwritten.
-- Paid orders expose a download action. The download API continues to require the order code, matching checkout email, and server-verified `paid` state before issuing short-lived signed URLs.
-- Admin transaction logs are available at `/api/admin/store/orders`, protected by `verifyAdmin`, and separated into Paid, Failed (including expired), Pending, and Cancelled tabs. Cards show order code, product, buyer, amount, and timestamp.
-- No database schema migration is required; the existing order and immutable item tables already support this workflow.
+## Guest checkout and account order history
 
+- Guest checkout remains accountless: no customer registration, password, OTP, or email-link session.
+- Guest checkout continues to create server-side orders and immutable order-item snapshots in Supabase. IndexedDB may retain a local checkout snapshot for same-browser convenience, but it is not the source of payment truth.
+- The public `/orders` page is account-only for history discovery. Signed-out visitors see the Google sign-in invitation; signed-in visitors see their account identity and orders selected through the verified Supabase Auth user ID.
+- Guest order search has been removed from `/orders`. Guest transactions remain in the database and available to authorized Admin transaction views; the customer order-history page does not search or enumerate them.
+- Signed-in cart contents are stored in `df_store_carts` and synchronized through authenticated server routes. Guest cart items merge into the signed-in cart after Google login.
+- Cancellation and paid downloads for account orders require a valid bearer session and server-side ownership checks. Guest checkout routes retain their own order-code/contact authorization rules; they are not used by the account-history list.
+- Payment is considered successful only after a verified Midtrans notification. Snap frontend callbacks are display feedback only and do not update the authoritative payment status.
+- Admin transaction logs remain available at `/api/admin/store/orders`, protected by `verifyAdmin`.
 
 ## Public route and brand isolation — 2026-12-02
 
