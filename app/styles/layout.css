@@ -311,3 +311,22 @@
  .df-store-theme .df-store-global-footer{padding-bottom:22px}
 }
 @media(prefers-reduced-motion:reduce){.df-store-theme .df-store-sidebar{transition:none}}
+
+
+/* DV FAMILY STORE mobile fixed header: menu, current page title, and cart action. */
+.df-store-mobile-header{display:none}
+@media(max-width:760px){
+ .df-store-theme .df-store-mobile-header{position:fixed;inset:0 0 auto;z-index:154;display:grid;grid-template-columns:44px minmax(0,1fr) 42px;align-items:center;gap:12px;min-height:calc(58px + env(safe-area-inset-top,0px));padding:calc(env(safe-area-inset-top,0px) + 7px) max(14px,env(safe-area-inset-right,0px)) 7px max(14px,env(safe-area-inset-left,0px));border-bottom:1px solid rgba(211,52,75,.22);background:rgba(7,9,14,.96);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+ .df-store-theme .df-store-mobile-header__menu{width:42px;height:42px;display:grid;place-items:center;border:1px solid rgba(211,52,75,.42);border-radius:10px;background:rgba(17,10,15,.96);color:#fff;box-shadow:0 5px 18px rgba(0,0,0,.22)}
+ .df-store-theme .df-store-mobile-header__title{min-width:0;overflow:hidden;color:var(--df-text);font-size:15px;font-weight:800;line-height:1.2;text-overflow:ellipsis;white-space:nowrap}
+ .df-store-theme .df-store-mobile-header__cart{width:42px;height:42px;display:grid;place-items:center;border:1px solid var(--df-border);border-radius:10px;color:var(--df-text-secondary);text-decoration:none}
+ .df-store-theme .df-store-content{padding-top:calc(58px + env(safe-area-inset-top,0px))}
+ .df-store-theme .topline{display:none}
+ .df-store-theme .df-store-drawer-toggle{display:none!important}
+ .df-store-theme .sectionHead h1{font-size:0;line-height:0;margin:0}
+ .df-store-theme .df-store-global-footer{margin-top:32px;padding:28px 16px calc(42px + env(safe-area-inset-bottom,0px));}
+ .df-store-theme .df-store-global-footer__inner{gap:20px}
+ .df-store-theme .df-store-global-footer__contact{display:grid;grid-template-columns:repeat(2,minmax(0,max-content));column-gap:20px;row-gap:14px}
+ .df-store-theme .df-store-global-footer__contact strong{grid-column:1/-1;margin-bottom:2px}
+ .df-store-theme .df-store-global-footer__contact a{min-height:32px}
+}
