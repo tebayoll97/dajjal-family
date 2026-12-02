@@ -38,6 +38,7 @@ const groups = [
     { href: "/admin/blog", icon: "file", id: "Pengelolaan Blog", en: "Blog Management" },
     { href: "/admin/dajjalai-core", icon: "file", id: "DAJJAL AI CORE", en: "DAJJAL AI CORE" },
     { href: "/admin/music", icon: "music", id: "Music Library", en: "Music Library" },
+    { href: "/admin/store", icon: "book", id: "DAJJAL STORE", en: "DAJJAL STORE" },
   ]},
   { id: "couple", idLabel: "Couple", enLabel: "Couple", items: [
     { href: "/admin/manage-couple", icon: "heart", id: "Kelola Couple Profile", en: "Couple Profiles" },
@@ -60,6 +61,7 @@ const titles = {
   "/admin/dajjalai-core": ["DAJJAL AI CORE", "DAJJAL AI CORE"],
   "/admin/contact-center": ["Contact Center", "Contact Center"],
   "/admin/music": ["Music Library", "Music Library"],
+  "/admin/store": ["DAJJAL STORE", "DAJJAL STORE"],
   "/admin/music/new": ["Tambah Musik", "Add Music"],
   "/admin/manage-couple": ["Kelola Couple Profile", "Manage Couple Profiles"],
   "/admin/wedding-gallery": ["Galeri Pernikahan", "Wedding Gallery"],
