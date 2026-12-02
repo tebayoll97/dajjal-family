@@ -28,8 +28,8 @@ export default function ProductDetailClient({product}){
     <div><dt>Judul Buku</dt><dd>{product.title}</dd></div>
     <div><dt>Tipe</dt><dd>{String(product.product_type||"ebook").toLowerCase()==="ebook"?"Ebook":product.product_type}</dd></div>
     <div><dt>Harga</dt><dd><strong>{money(product.price)}</strong>{Number(product.compare_at_price)>Number(product.price)?<del>{money(product.compare_at_price)}</del>:null}</dd></div>
-    {pages?<div><dt>Halaman</dt><dd>{Number(pages).toLocaleString("id-ID")} halaman</dd></div>:null}
-    {tags.length?<div><dt>Kategori</dt><dd className={styles.productTagList}>{tags.map((tag,i)=><span key={tag+"-"+i}>{tag}</span>)}</dd></div>:null}
+    <div><dt>Halaman</dt><dd>{pages?Number(pages).toLocaleString("id-ID")+" halaman":"Belum dicantumkan"}</dd></div>
+    <div><dt>Kategori</dt><dd className={styles.productTagList}>{tags.length?tags.map((tag,i)=><span key={tag+"-"+i}>{tag}</span>):"Belum ada tag kategori"}</dd></div>
     <div className={styles.productSummary}><dt>Ringkasan</dt><dd>{summary}</dd></div>
    </dl>
    <div className={styles.productDetailActions}>
