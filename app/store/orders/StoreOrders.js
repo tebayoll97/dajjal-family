@@ -132,8 +132,8 @@ export default function StoreOrders(){
   if(!order.snap_token){notifyStore("Sesi pembayaran tidak tersedia. Gunakan Lanjutkan Pembayaran atau hubungi admin.","error");return;}
   setBusy(order.order_code);
   try{
-   const production=process.env.NEXT_PUBLIC_MIDTRANS_IS_PRODUCTION==="true";
-   const clientKey=process.env.NEXT_PUBLIC_MIDTRANS_CLIENT_KEY||"";
+   const production=!!order.is_production;
+   const clientKey=order.client_key||"";
    if(!clientKey)throw new Error("Konfigurasi pembayaran belum tersedia.");
    const source=production?"https://app.midtrans.com/snap/snap.js":"https://app.sandbox.midtrans.com/snap/snap.js";
    if(!window.snap?.pay){
