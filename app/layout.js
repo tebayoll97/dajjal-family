@@ -38,10 +38,10 @@ export async function generateMetadata() {
 
   return {
     metadataBase: new URL(metadataOrigin),
-    title: { default: "Dajjal Family — One Family. Many Possibilities.", template: "%s | Dajjal Family" },
-    description: "Explore Dajjal Family, a growing digital ecosystem for gaming, knowledge, articles, digital products, business, and community.",
-    applicationName: "Dajjal Family",
-    icons: {
+    title: isStoreHost ? { default: "DV FAMILY STORE", template: "%s | DV FAMILY STORE" } : { default: "Dajjal Family — One Family. Many Possibilities.", template: "%s | Dajjal Family" },
+    description: isStoreHost ? "Digital products, guides, and learning resources from DV FAMILY STORE." : "Explore Dajjal Family, a growing digital ecosystem for gaming, knowledge, articles, digital products, business, and community.",
+    applicationName: isStoreHost ? "DV FAMILY STORE" : "Dajjal Family",
+    icons: isStoreHost ? { icon: [{ url: "/dv-family-store-icon.svg", type: "image/svg+xml" }], shortcut: ["/dv-family-store-icon.svg"], apple: [{ url: "/dv-family-store-icon.svg", type: "image/svg+xml" }] } : {
       icon: [
         { url: "/favicon/favicon.ico", sizes: "any" },
         { url: "/favicon/favicon-16x16.png", sizes: "16x16", type: "image/png" },
@@ -53,8 +53,8 @@ export async function generateMetadata() {
       shortcut: ["/favicon/favicon.ico"],
       apple: [{ url: "/favicon/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
     },
-    manifest: "/favicon/site.webmanifest",
-    keywords: ["Dajjal Family", "digital ecosystem", "online games", "digital products", "knowledge and learning", "digital community"],
+    ...(isStoreHost ? {} : { manifest: "/favicon/site.webmanifest" }),
+    keywords: isStoreHost ? ["DV FAMILY STORE", "digital products", "ebooks", "digital downloads"] : ["Dajjal Family", "digital ecosystem", "online games", "digital products", "knowledge and learning", "digital community"],
     ...(isPrivatePath(pathname) ? { robots: { index: false, follow: false } } : {}),
     // Canonical is safe to derive for every localized route. hreflang is page-specific:
     // only pages with verified published translations may declare language alternates.
