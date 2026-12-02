@@ -14,6 +14,7 @@ export default function ProductDetailClient({product}){
  async function add(){try{await addCartProduct(product);notifyStore("Berhasil ditambahkan ke keranjang.");}catch(error){notifyStore(error.message||"Keranjang tidak dapat diperbarui.","error");}}
  const tags=productTags(product);
  const pages=product.page_count??product.pages??product.total_pages??null;
+ const formatLabel=String(product.format_label||"").trim();
  const summary=product.content_summary||product.description||"Ringkasan produk belum tersedia.";
  return <section className={styles.catalog+" "+styles.productDetail}>
   <Link href="/" className={styles.secure}><SvgIcon name="arrow-left" size="16px"/> Kembali ke katalog</Link>
@@ -28,7 +29,8 @@ export default function ProductDetailClient({product}){
     <div><dt>Judul Buku</dt><dd>{product.title}</dd></div>
     <div><dt>Tipe</dt><dd>{String(product.product_type||"ebook").toLowerCase()==="ebook"?"Ebook":product.product_type}</dd></div>
     <div><dt>Harga</dt><dd><strong>{money(product.price)}</strong>{Number(product.compare_at_price)>Number(product.price)?<del>{money(product.compare_at_price)}</del>:null}</dd></div>
-    <div><dt>Halaman</dt><dd>{pages?Number(pages).toLocaleString("id-ID")+" halaman":"Belum dicantumkan"}</dd></div>
+    {formatLabel?<div><dt>Format / Isi</dt><dd>{formatLabel}</dd></div>:null}
+    {pages!==null&&pages!==undefined&&Number.isFinite(Number(pages))&&Number(pages)>0?<div><dt>Halaman</dt><dd>{Number(pages).toLocaleString("id-ID")+" halaman"}</dd></div>:null}
     <div><dt>Kategori</dt><dd className={styles.productTagList}>{tags.length?tags.map((tag,i)=><span key={tag+"-"+i}>{tag}</span>):"Belum ada tag kategori"}</dd></div>
     <div className={styles.productSummary}><dt>Ringkasan</dt><dd>{summary}</dd></div>
    </dl>
