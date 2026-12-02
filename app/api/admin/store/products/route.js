@@ -66,6 +66,8 @@ export async function POST(request) {
       status: "draft", featured: form.get("featured") === "true",
     }).select("id,slug,title,status").single();
     if (error) throw new Error("Data produk gagal disimpan.");
+    const { error: deliveryError } = await supabaseAdmin.from("df_store_product_files").insert({ product_id: product.id, title: productFile.name, provider: "supabase", storage_path: productPath, file_name: safeName(productFile.name), mime_type: productFile.type, sort_order: 0, is_active: true });
+    if (deliveryError) console.warn("Initial delivery file row not saved; legacy file_path fallback remains active:", deliveryError.message);
     return reply({ success: true, product });
   } catch (error) {
     if (uploadedProductPath) await supabaseAdmin.storage.from("df-store-products").remove([uploadedProductPath]);
