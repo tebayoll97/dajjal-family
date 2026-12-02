@@ -274,15 +274,17 @@ export default function StoreOrders(){
        </div>
        <div id={"order-detail-"+order.order_code} className={styles.orderDetailPanel} data-expanded={expanded?"true":"false"}>
         <div className={styles.orderDetailInner}>
-         {(order.items||[]).map((item,itemIndex)=><div key={itemIndex} className={styles.orderProductRow}>
-          <div className={styles.orderProductCover}>{item.cover_image_url?<img src={item.cover_image_url} alt="" loading="lazy"/>:<SvgIcon name="file" size="22px"/>}</div>
-          <div className={styles.orderProductInfo}>
-           <div className={styles.orderProductField}><span className={styles.orderFieldLabel}>Nama produk</span><b>{item.product_title||"Produk digital"}</b></div>
-           <div className={styles.orderProductField}><span className={styles.orderFieldLabel}>Harga</span><strong>{money(item.line_total)}</strong></div>
-           {isPaid?<div className={styles.orderProductDownloads}>
-            {(downloads[order.order_code]||[]).filter(file=>file.product_title===(item.product_title||"Produk digital")).map((file,fileIndex)=><a key={fileIndex} className={styles.orderDownloadButton} href={file.url} target="_blank" rel="noopener noreferrer"><SvgIcon name="download" size="16px"/>Download File</a>)}
-           </div>:null}
+         {(order.items||[]).map((item,itemIndex)=><div key={itemIndex} className={styles.orderProductBlock}>
+          <div className={styles.orderProductRow}>
+           <div className={styles.orderProductCover}>{item.cover_image_url?<img src={item.cover_image_url} alt="" loading="lazy"/>:<SvgIcon name="file" size="22px"/>}</div>
+           <div className={styles.orderProductInfo}>
+            <div className={styles.orderProductField}><span className={styles.orderFieldLabel}>Nama produk</span><b>{item.product_title||"Produk digital"}</b></div>
+            <div className={styles.orderProductField}><span className={styles.orderFieldLabel}>Harga</span><strong>{money(item.line_total)}</strong></div>
+           </div>
           </div>
+          {isPaid?<div className={styles.orderProductDownloads}>
+           {(downloads[order.order_code]||[]).filter(file=>file.product_title===(item.product_title||"Produk digital")).map((file,fileIndex)=><a key={fileIndex} className={styles.orderDownloadButton} href={file.url} target="_blank" rel="noopener noreferrer"><SvgIcon name="download" size="16px"/>Download File</a>)}
+          </div>:null}
          </div>)}
          <p className={styles.orderMeta}>{money(order.amount)} · {order.created_at?new Date(order.created_at).toLocaleString("id-ID"):"Tanggal tidak tersedia"}</p>
          {isPending?<div className={styles.pendingOrderActions}>
