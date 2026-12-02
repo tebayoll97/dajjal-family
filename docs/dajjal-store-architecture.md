@@ -157,3 +157,11 @@ All tables have RLS enabled and no direct anon/authenticated table grants. Publi
 - Midtrans checkout uses Snap Embedded inside the order-review panel. The backend creates the transaction using `MIDTRANS_SERVER_KEY`; the frontend loads Snap JS with the public `MIDTRANS_CLIENT_KEY` and embeds the returned Snap token. Keep the Server Key and notification Signature Secret server-only. `MIDTRANS_IS_PRODUCTION=false` remains the sandbox mode until merchant production onboarding is complete.
 - Product detail metadata supports optional `tags`, `category_tags`, `page_count`, and `pages`. Production migration `20261202145936_add_store_product_metadata` adds these columns without changing existing product rows.
 - The order page continues to rely on the server-authenticated account-order endpoint; guest order detail and guest checkout routes remain separate from account history.
+
+
+## Optional ebook metadata — 2026-12-02
+
+- `df_store_products.format_label` is optional free text for a product's format or contents label (for example `PDF`, `PDF + Bonus`, or `Banyak File`). An empty value is stored as `NULL` and hidden from the public product detail.
+- `page_count` remains an optional integer. Admins may leave it blank when the number of pages is unknown; blank is stored as `NULL`, and the public detail omits the page row. The existing legacy `pages` field remains a read fallback only.
+- Admin product creation and metadata editing expose both fields. Server routes validate page counts as whole numbers from 1 to 100,000 or `NULL`; format labels are trimmed and capped at 120 characters.
+- Google Drive directory URLs remain managed through the existing multi-file delivery manager. Use the folder URL as one delivery entry, give it a clear title such as `Folder materi ebook`, and ensure Drive sharing permissions allow intended buyers to open it.
