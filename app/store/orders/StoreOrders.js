@@ -19,6 +19,7 @@ export default function StoreOrders(){
  const [error,setError]=useState("");
  const [downloads,setDownloads]=useState({});
  const [user,setUser]=useState(null);
+ const [authReady,setAuthReady]=useState(false);
 
  const refresh=useCallback(async()=>{
   try{
@@ -44,6 +45,7 @@ export default function StoreOrders(){
    setError(e.message||"Riwayat pesanan belum dapat dimuat.");
   }finally{
    setLoading(false);
+   setAuthReady(true);
   }
  },[]);
 
@@ -172,7 +174,9 @@ export default function StoreOrders(){
     <Link className={styles.heroButton} href="/">Belanja lagi</Link>
    </div>
 
-   {!user?
+   {!authReady?
+    <div className={styles.bottomNote} style={{padding:16,marginBottom:20}} aria-live="polite">Memeriksa status akun Google...</div>
+    :!user?
     <div className={styles.bottomNote} style={{padding:20,marginBottom:20}}>
      <h2 style={{fontSize:21,margin:"0 0 8px"}}>Simpan pesanan di akun Google</h2>
      <p>Masuk menggunakan akun Google agar riwayat pembelian dan keranjang tersinkronisasi di perangkat lain.</p>
