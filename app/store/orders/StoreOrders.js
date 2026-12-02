@@ -5,6 +5,7 @@ import {supabase} from "@/lib/supabase";
 import styles from "../store.module.css";
 import {notifyStore} from "@/app/components/ui/StoreToast";
 import SvgIcon from "@/app/components/ui/SvgIcon";
+import {ConfirmDialog} from "@/app/components/ui/ConfirmDialog";
 import {mergeGuestCart,getLocalOrders,updateLocalOrder} from "../store-orders-db";
 
 const tabs=[{id:"all",label:"Semua"},{id:"pending",label:"Menunggu"},{id:"paid",label:"Berhasil"},{id:"other",label:"Lainnya"}];
@@ -22,6 +23,7 @@ export default function StoreOrders(){
  const [user,setUser]=useState(null);
  const [authReady,setAuthReady]=useState(false);
  const [cancelTarget,setCancelTarget]=useState(null);
+ const [expandedOrders,setExpandedOrders]=useState({});
 
  const refresh=useCallback(async()=>{
   try{
@@ -126,6 +128,33 @@ export default function StoreOrders(){
   }
  }
 
+ async function changePaymentMethod(order){
+  if(!order.snap_token){notifyStore("Sesi pembayaran tidak tersedia. Gunakan Lanjutkan Pembayaran atau hubungi admin.","error");return;}
+  setBusy(order.order_code);
+  try{
+   const production=process.env.NEXT_PUBLIC_MIDTRANS_IS_PRODUCTION==="true";
+   const clientKey=process.env.NEXT_PUBLIC_MIDTRANS_CLIENT_KEY||"";
+   if(!clientKey)throw new Error("Konfigurasi pembayaran belum tersedia.");
+   const source=production?"https://app.midtrans.com/snap/snap.js":"https://app.sandbox.midtrans.com/snap/snap.js";
+   if(!window.snap?.pay){
+    await new Promise((resolve,reject)=>{
+     const existing=document.querySelector('script[data-df-midtrans-snap="true"]');
+     if(existing){existing.addEventListener("load",resolve,{once:true});existing.addEventListener("error",()=>reject(new Error("Gagal memuat pembayaran Midtrans.")),{once:true});return;}
+     const script=document.createElement("script");script.src=source;script.dataset.clientKey=clientKey;script.dataset.dfMidtransSnap="true";script.async=true;
+     script.onload=resolve;script.onerror=()=>reject(new Error("Gagal memuat pembayaran Midtrans."));document.head.appendChild(script);
+    });
+   }
+   if(!window.snap?.pay)throw new Error("Panel pembayaran belum siap. Coba lagi.");
+   window.snap.pay(order.snap_token,{
+    onSuccess:()=>{notifyStore("Pembayaran berhasil dikirim. Status akan diperbarui setelah verifikasi Midtrans.");refresh();},
+    onPending:()=>{notifyStore("Silakan selesaikan pembayaran dengan metode yang dipilih.");refresh();},
+    onError:()=>notifyStore("Pembayaran belum berhasil. Silakan coba metode lain.","error"),
+    onClose:()=>refresh()
+   });
+  }catch(e){notifyStore(e.message||"Metode pembayaran belum dapat dibuka.","error");}
+  finally{setBusy("");}
+ }
+
  async function loadDownloads(order){
   setBusy(order.order_code);
   try{
@@ -225,23 +254,47 @@ export default function StoreOrders(){
    {error?<p className={styles.error}>{error}</p>:null}
    {loading?<p>Memuat pesanan...</p>:visible.length?
     <div style={{display:"grid",gap:14}}>
-     {visible.map(order=><article key={order.order_code} className={styles.orderCard}>
-      <div className={styles.orderCardHead}><b>{order.order_code}</b><span className={styles.orderStatus+" "+styles["orderStatus_"+(statusStyles[order.payment_status]||"unknown")]}>{labels[order.payment_status]||order.payment_status}</span></div>
-      {(order.items||[]).map((item,index)=><div key={index} className={styles.orderProductRow}>
-       <div className={styles.orderProductCover}>{item.cover_image_url?<img src={item.cover_image_url} alt="" loading="lazy"/>:<SvgIcon name="file" size="22px"/>}</div>
-       <div className={styles.orderProductInfo}>
-        <div className={styles.orderProductField}><span className={styles.orderFieldLabel}>Nama produk</span><b>{item.product_title||"Produk digital"}</b></div>
-        <div className={styles.orderProductField}><span className={styles.orderFieldLabel}>Harga</span><strong>{money(item.line_total)}</strong></div>
-        {order.payment_status==="paid"?<div className={styles.orderProductDownloads}>
-         {(downloads[order.order_code]||[]).filter(file=>file.product_title===(item.product_title||"Produk digital")).map((file,index)=><a key={index} className={styles.orderDownloadButton} href={file.url} target="_blank" rel="noopener noreferrer"><SvgIcon name="download" size="15px"/>{file.title}</a>)}
-        </div>:null}
+     {visible.map((order,index)=>{
+      const expanded=!!expandedOrders[order.order_code];
+      const status=order.payment_status;
+      const isPending=status==="pending";
+      const isPaid=status==="paid";
+      return <article key={order.order_code} className={styles.orderCard}>
+       <div className={styles.orderCompactHead}>
+        <div className={styles.orderCompactIdentity}>
+         <span className={styles.orderIndex}>{index+1}.</span>
+         <b>{order.order_code}</b>
+        </div>
+        <span className={styles.orderStatus+" "+styles["orderStatus_"+(statusStyles[status]||"unknown")]}>{labels[status]||status}</span>
        </div>
-      </div>)}
-      <p className={styles.orderMeta}>{money(order.amount)} · {order.created_at?new Date(order.created_at).toLocaleString("id-ID"):"Tanggal tidak tersedia"}</p>
-      {order.payment_status==="pending"&&order.redirect_url?<a className={styles.payButton} href={order.redirect_url}>Lanjutkan pembayaran</a>:null}
-      {order.payment_status==="pending"?<button type="button" disabled={busy===order.order_code} onClick={()=>setCancelTarget(order)} style={{margin:"8px 0 0",padding:"10px 14px"}}>{busy===order.order_code?"Memproses...":"Batalkan pesanan"}</button>:null}
-      {order.payment_status==="paid"&&!(downloads[order.order_code]||[]).length?<button type="button" className={styles.payButton} disabled={busy===order.order_code} onClick={()=>loadDownloads(order)}>{busy===order.order_code?"Menyiapkan...":"Tampilkan file download"}</button>:null}
-     </article>)}
+       <div className={styles.orderDetailToggleRow}>
+        <button type="button" className={styles.orderDetailToggle} aria-expanded={expanded} aria-controls={"order-detail-"+order.order_code} onClick={()=>setExpandedOrders(old=>({...old,[order.order_code]:!old[order.order_code]}))}>
+         {expanded?"Tutup":"Tampilkan Detail"} <SvgIcon name="chevron-down" size="16px" className={expanded?styles.chevronExpanded:""}/>
+        </button>
+       </div>
+       <div id={"order-detail-"+order.order_code} className={styles.orderDetailPanel} data-expanded={expanded?"true":"false"}>
+        <div className={styles.orderDetailInner}>
+         {(order.items||[]).map((item,itemIndex)=><div key={itemIndex} className={styles.orderProductRow}>
+          <div className={styles.orderProductCover}>{item.cover_image_url?<img src={item.cover_image_url} alt="" loading="lazy"/>:<SvgIcon name="file" size="22px"/>}</div>
+          <div className={styles.orderProductInfo}>
+           <div className={styles.orderProductField}><span className={styles.orderFieldLabel}>Nama produk</span><b>{item.product_title||"Produk digital"}</b></div>
+           <div className={styles.orderProductField}><span className={styles.orderFieldLabel}>Harga</span><strong>{money(item.line_total)}</strong></div>
+           {isPaid?<div className={styles.orderProductDownloads}>
+            {(downloads[order.order_code]||[]).filter(file=>file.product_title===(item.product_title||"Produk digital")).map((file,fileIndex)=><a key={fileIndex} className={styles.orderDownloadButton} href={file.url} target="_blank" rel="noopener noreferrer"><SvgIcon name="download" size="16px"/>Download File</a>)}
+           </div>:null}
+          </div>
+         </div>)}
+         <p className={styles.orderMeta}>{money(order.amount)} · {order.created_at?new Date(order.created_at).toLocaleString("id-ID"):"Tanggal tidak tersedia"}</p>
+         {isPending?<div className={styles.pendingOrderActions}>
+          {order.redirect_url?<a className={styles.orderPaymentAction} href={order.redirect_url} target="_blank" rel="noopener noreferrer"><SvgIcon name="credit-card" size="17px"/>Lanjutkan Pembayaran</a>:<button className={styles.orderPaymentAction} type="button" disabled><SvgIcon name="credit-card" size="17px"/>Lanjutkan Pembayaran</button>}
+          <button className={styles.orderPaymentAction} type="button" disabled={!order.snap_token||busy===order.order_code} onClick={()=>changePaymentMethod(order)}><SvgIcon name="refresh-cw" size="17px"/>Ubah Metode Pembayaran</button>
+         </div>:null}
+         {isPending?<button type="button" className={styles.orderCancelAction} disabled={busy===order.order_code} onClick={()=>setCancelTarget(order)}>{busy===order.order_code?"Memproses...":"Batalkan Pesanan"}</button>:null}
+         {isPaid&&!(downloads[order.order_code]||[]).length?<button type="button" className={styles.orderDownloadAction} disabled={busy===order.order_code} onClick={()=>loadDownloads(order)}><SvgIcon name="download" size="17px"/>{busy===order.order_code?"Menyiapkan file...":"Download File"}</button>:null}
+        </div>
+       </div>
+      </article>;
+     })}
     </div>
     :
     <div className={styles.empty}>
@@ -252,16 +305,7 @@ export default function StoreOrders(){
    }
   </section>
 
-  {cancelTarget?<div className={styles.cancelDialogBackdrop} role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget&&busy!==cancelTarget.order_code)setCancelTarget(null);}}>
-   <section className={styles.cancelDialog} role="dialog" aria-modal="true" aria-labelledby="cancel-order-title" aria-describedby="cancel-order-description">
-    <div className={styles.cancelDialogIcon}><SvgIcon name="alert-circle" size="23px"/></div>
-    <h2 id="cancel-order-title">Batalkan pesanan?</h2>
-    <p id="cancel-order-description">Kamu yakin ingin membatalkan pesanan <strong>{cancelTarget.order_code}</strong>?</p>
-    <div className={styles.cancelDialogActions}>
-     <button type="button" className={styles.cancelDialogNo} disabled={busy===cancelTarget.order_code} onClick={()=>setCancelTarget(null)}>Tidak</button>
-     <button type="button" className={styles.cancelDialogYes} disabled={busy===cancelTarget.order_code} onClick={()=>cancel(cancelTarget)}>{busy===cancelTarget.order_code?"Memproses...":"Ya, batalkan"}</button>
-    </div>
-   </section>
-  </div>:null}
+  <ConfirmDialog open={!!cancelTarget} onClose={()=>{if(!busy)setCancelTarget(null);}} onConfirm={()=>cancelTarget&&cancel(cancelTarget)} title="Batalkan pesanan?" description={cancelTarget?("Apakah kamu yakin ingin membatalkan pesanan "+cancelTarget.order_code+"?"):""} confirmLabel="Ya, Batalkan" cancelLabel="Tidak" confirmVariant="danger" loading={!!cancelTarget&&busy===cancelTarget.order_code}/>
+
  </main>;
 }
