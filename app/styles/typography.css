@@ -209,3 +209,7 @@
 .ids-event-card__title{font-size:var(--df-text-sm);font-weight:var(--df-weight-bold);line-height:1.2}
 .ids-event-card__time{font-size:var(--df-text-xs);font-weight:var(--df-weight-medium);line-height:1.2}
 .ids-event-empty-label{font-size:var(--df-text-xs);line-height:1.25}
+
+
+/* One typography role for every flat navigation destination, including former center actions. */
+.ui-bottom-navigation-label,.ui-bottom-navigation-center-label{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--df-font-sans);font-size:var(--df-bottom-nav-label-size);font-weight:var(--df-weight-semibold);line-height:var(--df-bottom-nav-label-leading)}
