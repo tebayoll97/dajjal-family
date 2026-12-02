@@ -7,7 +7,7 @@ export async function generateMetadata() {
     title: "Koleksi Ebook | DV FAMILY STORE",
     description: "Jelajahi koleksi ebook pilihan dari berbagai penulis dan tema di DV FAMILY STORE.",
     alternates: { canonical: "https://store.dajjalfamily.com/ebook" },
-    openGraph: { title: "Koleksi Ebook | DV FAMILY STORE", description: "Koleksi ebook digital pilihan.", url: "https://store.dajjalfamily.com/ebook", siteName: "DV FAMILY STORE", type: "website" },
+    openGraph: { title: "Koleksi Ebook | DV FAMILY STORE", description: "Koleksi ebook digital pilihan.", url: "https://store.dajjalfamily.com/ebook", siteName: "DV FAMILY STORE", type: "website", images: [{ url: "/store/logo-dv-store.png", alt: "DV FAMILY STORE" }] },
   };
 }
 export default async function EbookPage() {
