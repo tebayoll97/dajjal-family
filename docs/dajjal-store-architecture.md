@@ -133,3 +133,16 @@ All tables have RLS enabled and no direct anon/authenticated table grants. Publi
 - Pesanan Saya shows a portrait product cover beside title, item price, and per-file download actions. Order item cover URLs are resolved server-side from product records.
 - Migration `20261202150000_add_store_product_files.sql` was applied to Supabase Production on 2026-12-02. It is additive, enables RLS, revokes anon/authenticated access, and backfills legacy private Storage files.
 - Browser QA, payment-to-download end-to-end verification, and production deployment verification remain pending until actually run.
+
+## Buyer accounts, guest phone checkout, and synced Store cart — 2026-12-02
+
+- Store buyer authentication reuses the existing Supabase Auth project and Google provider. Store login is hosted on the Store origin so the browser session is available to Store routes; the Supabase Auth user identity remains the same ecosystem account. No second buyer-auth system or buyer-profile identity table is created.
+- `df_store_orders.user_id` is nullable and references `auth.users(id)`. A non-null owner is required for account order access. Guest orders retain `user_id = NULL`.
+- Guest checkout now asks for buyer name and active phone number, not email. The verified Google account email is taken from the server-validated Supabase session for signed-in checkout; the browser cannot assign an arbitrary owner ID or account email.
+- `customer_email` becomes nullable for new guest orders and `customer_phone` stores the guest contact. Existing guest orders with email remain readable through their legacy email check while no phone exists.
+- `df_store_carts` is a private server-managed Store cart keyed by `(user_id, product_id)`. RLS is enabled and browser-role privileges are revoked. Server APIs verify the Supabase access token before cart operations.
+- Guest cart remains in IndexedDB. On account login, local product IDs are merged into the account cart without duplicates, then the local cart is cleared. Product price and active status are always re-read server-side at checkout.
+- `/orders` loads account-owned orders from Supabase for logged-in buyers. Guest history remains discoverable from the current browser's local order list and is verified using its phone contact; this is not an SMS/OTP phone recovery flow and does not let a guest enumerate all orders using a phone number alone.
+- Order detail, cancellation, and download endpoints now require the authenticated account owner for account orders, or the matching guest phone for new guest orders. Legacy email matching is retained only for old guest orders without a phone. Paid status is still checked server-side before any delivery URL is returned.
+- Migration `20261202180000_store_buyer_accounts_and_carts.sql` was approved by the owner and applied to Supabase Production. It adds nullable ownership/contact fields and the private cart table; existing order rows are preserved.
+- Verification still required: run application build/lint, inspect exact-HEAD Vercel deployment, exercise Google OAuth on the Store host, test guest phone checkout, account checkout, cross-device cart/history, merge behavior, order ownership denial, cancellation, and paid downloads. Do not treat the migration alone as end-to-end verification.
