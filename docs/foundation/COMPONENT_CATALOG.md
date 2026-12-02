@@ -831,3 +831,13 @@ RangeSlider is a controlled numeric range input. Props: `label`, `value`, `onCha
 | StoreChrome | React shared component | `app/components/ui/StoreChrome.jsx`; provides fixed three-destination Store navigation, upward category disclosure, four-second toast host, scroll-aware back-to-top control, safe-area spacing and accessible names | Validate all four theme combinations, touch/keyboard operation, reduced motion and real Store routes |
 | Store toast utility | Shared utility | `app/components/ui/StoreToast.js`; dispatches typed transient Store feedback through the StoreChrome host | Validate success/error/warning/info actions and replacement behavior under rapid events |
 | Store category directory | Feature component | `app/store/ebook/EbookDirectory.js`; tabbed Ebook catalog with All and Osho matching | Replace text-derived Osho collection matching with structured admin-managed collection metadata when schema change is approved |
+
+
+## Store footer and navigation refinement — 2026-12-02
+
+- StoreChrome remains the shared host for the fixed three-action dock, upward category menu, Toast and back-to-top control.
+- The dock is visually integrated with the page footer; the shared footer reserves bottom space so its copyright/contact content is never hidden behind the fixed dock.
+- Store footer contact channels are WhatsApp and Telegram using shared SvgIcon names `whatsapp` and `telegram`.
+- Cart action uses shared `shopping-cart` trolley icon. Purchase action buttons use `zap` and `shopping-cart` with distinct semantic surface roles.
+- Icon preview is included in Design System section 09 and Component Workbench.
+- Store-specific page components remain consumers of shared chrome; no page should duplicate the global contact footer.
