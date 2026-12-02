@@ -112,3 +112,14 @@ All tables have RLS enabled and no direct anon/authenticated table grants. Publi
 - Fixed bottom navigation has four edge-flush destinations in this order: STORE (/), Pesanan (/orders), Keranjang (/cart), Kontak Kami. Contact opens an upward dropdown containing WhatsApp and Telegram with the same shared SVG icons as the footer.
 - Navigation has no floating dock, raised/notched item, or rounded top/bottom corners. Safe-area and content clearance are preserved.
 - No database, order, checkout, or payment behavior is changed by this presentation refinement.
+
+
+## Store responsive navigation drawer and crimson catalog — 2026-12-02
+
+- Replaced the former four-item fixed bottom dock with a shared Store navigation drawer.
+- Desktop uses a persistent left sidebar; mobile uses a square-corner off-canvas drawer opened by a modern hamburger control positioned to the left of the DV brand.
+- Drawer groups: Menu Utama (Beranda, Pesanan saya, Keranjang) and Kontak Kami (WhatsApp, Telegram). Shared SvgIcon is used for every icon.
+- Removed bottom-dock clearance from the Store content and footer. Back to Top remains fixed at the lower-right with safe edge spacing.
+- Store hero/header panels now use a visibly crimson radial treatment inspired by the public Music page header, scoped only to the Store shell's Black Crimson identity.
+- Store catalog uses two columns on desktop and one column on mobile. Product cards remain horizontal with a 3:4 cover, price below the cover, copy on the right, clamped description with ellipsis, and aligned Details/Add to cart actions.
+- No order, checkout, payment, or database behavior is changed by this presentation update.
