@@ -26,6 +26,7 @@ export default function StoreOrders(){
  const [logoutConfirm,setLogoutConfirm]=useState(false);
  const [expandedOrders,setExpandedOrders]=useState({});
  const refreshSequence=useRef(0);
+ const guestSyncUser=useRef("");
 
  const refresh=useCallback(async()=>{
   const sequence=++refreshSequence.current;
@@ -35,7 +36,10 @@ export default function StoreOrders(){
    const current=session?.user&&!session.user.is_anonymous?session.user:null;
    setUser(current);
    if(current){
-    await syncGuestOrders().catch(error=>console.warn("Store guest order sync deferred:",error));
+    if(guestSyncUser.current!==current.id){
+     guestSyncUser.current=current.id;
+     await syncGuestOrders().catch(error=>console.warn("Store guest order sync deferred:",error));
+    }
     await mergeGuestCart().catch(()=>{});
     const response=await fetch("/api/store/orders",{
      headers:{Authorization:"Bearer "+session.access_token},
@@ -47,6 +51,7 @@ export default function StoreOrders(){
     setOrders(data.orders||[]);
     setError("");
    }else{
+    guestSyncUser.current="";
     // Guest orders are device-local first; refresh their authoritative status from the server.
     const localOrders=await getLocalOrders();
     const synced=await Promise.all(localOrders.map(async localOrder=>{
