@@ -31,6 +31,17 @@ export default function StoreOrders(){
   try{const r=await fetch("/api/store/download",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({orderCode:order.order_code}),cache:"no-store"});const d=await r.json();if(!r.ok)throw new Error(d.error||"Unduhan belum tersedia.");setDownloads(old=>({...old,[order.order_code]:d.downloads||[]}));}
   catch(e){setError(e.message);}finally{setBusy("");}
  }
+ useEffect(()=>{
+  let active=true;
+  const pending=orders.filter(o=>o.payment_status==="paid"&&!downloads[o.order_code]);
+  if(!pending.length)return;
+  Promise.all(pending.map(async order=>{
+   try{const r=await fetch("/api/store/download",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({orderCode:order.order_code}),cache:"no-store"});const d=await r.json();if(r.ok)return [order.order_code,d.downloads||[]];}
+   catch(_){}
+   return [order.order_code,[]];
+  })).then(rows=>{if(active)setDownloads(old=>{const next={...old};for(const [code,files] of rows)if(next[code]===undefined)next[code]=files;return next;});});
+  return()=>{active=false;};
+ },[orders,downloads]);
  const visible=orders.filter(o=>tab==="all"||(tab==="other"?["failed","expired","cancelled"].includes(o.payment_status):o.payment_status===tab));
  const grouped=items=>items.reduce((acc,file)=>{const key=file.product_title||"Produk digital";(acc[key] ||= []).push(file);return acc;},{});
  return <main className={styles.store}>
