@@ -11,6 +11,11 @@ export async function PATCH(request, { params }) {
     const update = {};
     if (["draft", "active", "archived"].includes(body.status)) update.status = body.status;
     if (typeof body.featured === "boolean") update.featured = body.featured;
+    if (Object.prototype.hasOwnProperty.call(body, "language")) {
+      const value = body.language === null || body.language === "" ? null : String(body.language);
+      if (value !== null && !["id", "en", "id_en", "other"].includes(value)) return NextResponse.json({ error: "Bahasa e-book tidak valid." }, { status: 400 });
+      update.language = value;
+    }
     if (Object.prototype.hasOwnProperty.call(body, "format_label")) {
       if (typeof body.format_label !== "string") return NextResponse.json({ error: "Format produk harus berupa teks." }, { status: 400 });
       update.format_label = body.format_label.trim().slice(0, 120) || null;
@@ -24,7 +29,7 @@ export async function PATCH(request, { params }) {
     }
     if (!Object.keys(update).length) return NextResponse.json({ error: "Tidak ada perubahan yang valid." }, { status: 400 });
     update.updated_at = new Date().toISOString();
-    const { data, error } = await supabaseAdmin.from("df_store_products").update(update).eq("id", id).select("id,status,featured,format_label,page_count").single();
+    const { data, error } = await supabaseAdmin.from("df_store_products").update(update).eq("id", id).select("id,status,featured,format_label,page_count,language").single();
     if (error) return NextResponse.json({ error: "Produk gagal diperbarui." }, { status: 400 });
     return NextResponse.json({ success: true, product: data }, { headers: { "Cache-Control": "no-store" } });
   } catch (_) {
