@@ -26,7 +26,7 @@ export default function Storefront({ products = [] }) {
       try {
         await saveLocalOrder({ order_code: result.order_code, customer_name: name.trim(), customer_email: email.trim().toLowerCase(), amount: Number(selected.price), currency: "IDR", payment_status: "pending", created_at: new Date().toISOString(), redirect_url: result.redirect_url, items: [{ product_title: selected.title, quantity: 1, line_total: Number(selected.price) }] });
       } catch (storageError) {
-        console.warn("DAJJAL STORE local order history could not be saved:", storageError);
+        console.warn("DV FAMILY STORE local order history could not be saved:", storageError);
         window.alert("Pembayaran tetap dapat dilanjutkan, tetapi riwayat pesanan tidak berhasil disimpan di browser ini. Simpan kode pesanan: " + result.order_code);
       }
       window.location.assign(result.redirect_url);
@@ -37,19 +37,19 @@ export default function Storefront({ products = [] }) {
   return (
     <main className={styles.store}>
       <div className={styles.topline}>
-        <a className={styles.brand} href="https://dajjalfamily.com"><span className={styles.brandMark}>DF</span><span>DAJJAL <b>STORE</b></span></a>
+        <a className={styles.brand} href="/"><span className={styles.brandMark}>DV</span><span>FAMILY <b>STORE</b></span></a>
         <Link className={styles.secure} href="https://store.dajjalfamily.com/orders">Pesanan saya ↗</Link>
       </div>
       <section className={styles.hero}>
         <div className={styles.heroCopy}>
-          <span className={styles.eyebrow}>DAJJAL FAMILY · DIGITAL COLLECTION</span>
+          <span className={styles.eyebrow}>DV FAMILY STORE · DIGITAL COLLECTION</span>
           <h1>Knowledge that moves you <em>forward.</em></h1>
           <p>Temukan panduan, e-book, dan sumber digital yang dirancang untuk memberi manfaat nyata. Pilih produk, bayar dengan aman, lalu akses secara digital.</p>
           <a href="#catalog" className={styles.heroButton}>Jelajahi produk <span>↓</span></a>
         </div>
         <div className={styles.heroVisual} aria-hidden="true">
           <div className={styles.orbit + " " + styles.orbitOne} /><div className={styles.orbit + " " + styles.orbitTwo} />
-          <div className={styles.book}><span className={styles.bookKicker}>DF DIGITAL EDITION</span><span className={styles.bookTitle}>IDEAS<br />INTO<br /><i>ACTION.</i></span><span className={styles.bookFoot}>DAJJAL FAMILY</span></div>
+          <div className={styles.book}><span className={styles.bookKicker}>DV DIGITAL EDITION</span><span className={styles.bookTitle}>IDEAS<br />INTO<br /><i>ACTION.</i></span><span className={styles.bookFoot}>DV FAMILY STORE</span></div>
           <div className={styles.visualGlow} />
         </div>
       </section>
@@ -75,10 +75,10 @@ export default function Storefront({ products = [] }) {
               </div>
             </div>
           </article>
-        ))}</div> : <div className={styles.empty}><span className={styles.emptyIcon}>＋</span><h3>Koleksi pertama sedang disiapkan</h3><p>Produk digital DAJJAL FAMILY akan ditampilkan di sini setelah diterbitkan.</p></div>}
+        ))}</div> : <div className={styles.empty}><span className={styles.emptyIcon}>＋</span><h3>Koleksi pertama sedang disiapkan</h3><p>Produk digital pilihan akan ditampilkan di sini setelah diterbitkan.</p></div>}
       </section>
       <section className={styles.bottomNote}><span className={styles.eyebrow}>SIMPLE · SECURE · DIGITAL</span><h2>One purchase.<br /><em>Instant access.</em></h2><p>Pembayaran diverifikasi oleh penyedia pembayaran. File produk disimpan secara privat dan hanya dapat diakses setelah pesanan dinyatakan lunas.</p></section>
-      <footer className={styles.footer}><span>© {new Date().getFullYear()} DAJJAL FAMILY</span><span><a href="https://store.dajjalfamily.com/orders">Pesanan saya</a> · <a href="https://dajjalfamily.com/id/contact">Hubungi kami</a> · <a href="https://dajjalfamily.com">DAJJAL FAMILY ↗</a></span></footer>
+      <footer className={styles.footer}><span>© {new Date().getFullYear()} DV FAMILY STORE</span><span><a href="https://store.dajjalfamily.com/orders">Pesanan saya</a> · <a href="https://dajjalfamily.com/id/contact">Hubungi kami</a></span></footer>
       {selected ? <div className={styles.modalBackdrop} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !busy) setSelected(null); }}>
         <section className={styles.modal} role="dialog" aria-modal="true" aria-labelledby="checkout-title">
           <button className={styles.close} type="button" aria-label="Tutup" onClick={() => setSelected(null)} disabled={busy}>×</button>
