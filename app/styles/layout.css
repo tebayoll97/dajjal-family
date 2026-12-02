@@ -43,7 +43,7 @@
 .ui-bottom-navigation-icon{display:grid;place-items:center;width:var(--df-bottom-nav-icon-size);height:var(--df-bottom-nav-icon-size);flex:0 0 auto;color:inherit}
 .ui-bottom-navigation-item:hover,.ui-bottom-navigation-item:focus-visible,.ui-bottom-navigation-item[aria-current="page"],.ui-bottom-navigation-item[aria-pressed="true"]{color:var(--df-bottom-nav-accent,var(--df-primary))}
 .ui-bottom-navigation-item:focus-visible{outline:var(--df-focus-ring-width) solid var(--df-focus);outline-offset:var(--df-focus-ring-offset)}
-@media(max-width:420px){.ui-bottom-navigation{--df-bottom-nav-padding-x:.2rem;--df-bottom-nav-icon-size:1.2rem;--df-bottom-nav-label-size:clamp(.52rem,2.45vw,.62rem);--df-bottom-nav-flat-gap:0;--df-space-1: .2rem}}
+@media(max-width:420px){.ui-bottom-navigation{--df-bottom-nav-padding-x:.2rem;--df-bottom-nav-icon-size:1.2rem;--df-bottom-nav-label-size:clamp(.52rem,2.45vw,.62rem);--df-bottom-nav-flat-gap:0}.ui-bottom-navigation-item{padding-inline:.1rem}}
 /* Reusable verification composition layout. */
 .df-verification{display:flex;align-items:center;gap:var(--df-verification-mark-gap);width:min(100%,38rem);min-width:0;margin-inline:auto;padding:var(--df-verification-panel-padding);border:1px solid var(--df-verification-border);border-radius:var(--df-verification-panel-radius);background:var(--df-verification-surface);box-shadow:var(--df-shadow-md)}
 .df-verification__copy{display:grid;gap:var(--df-verification-copy-gap);min-width:0;flex:1}
@@ -229,7 +229,6 @@
 
 
 /* Three-destination bottom dock: side actions flank the centered default action. */
-.ui-bottom-navigation.is-three-item{grid-template-columns:repeat(3,minmax(0,1fr))}
 .ui-accordion{display:grid;gap:var(--df-space-2);min-width:0}
 .ui-accordion-panel{display:grid;grid-template-rows:0fr;padding:0;transition:grid-template-rows var(--df-accordion-motion-duration) var(--df-motion-standard)}
 .ui-accordion-panel[data-open="true"]{grid-template-rows:1fr}
