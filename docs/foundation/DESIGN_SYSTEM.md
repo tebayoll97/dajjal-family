@@ -722,3 +722,8 @@ The shared UI inventory now includes `AudioPlayer` at `app/components/ui/AudioPl
 - The BGB team panel uses the shared Tabs component with Team A and Team B panels.
 - The event calendar uses the active Global Theme Preset semantic tokens and compact mobile layout. The seven-day grid scrolls inside its own bounded region on narrow screens rather than causing page-wide horizontal overflow.
 - The dedicated database migration is staged but awaits explicit production schema approval. Until it is applied, the calendar reports storage pending and does not expose nonfunctional Admin edit controls.
+
+
+## BottomNavigation — flat navigation update
+
+The shared production `BottomNavigation` now renders every destination on one aligned baseline. The legacy center action remains API-compatible but adopts the same visual treatment; notch, raised positioning, and elevated hover behavior are removed at the global reusable layer. The change is integrated across tokens, typography, layout, and components foundation CSS.
