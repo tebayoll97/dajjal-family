@@ -25,6 +25,9 @@ export default function AdminStorePage() {
   const [type, setType] = useState("ebook");
   const [featured, setFeatured] = useState(false);
   const [productFile, setProductFile] = useState(null);
+  const [initialFileProvider, setInitialFileProvider] = useState("google_drive");
+  const [initialFileUrl, setInitialFileUrl] = useState("");
+  const [initialFileTitle, setInitialFileTitle] = useState("");
   const [coverFile, setCoverFile] = useState(null);
   const [deliveryProduct, setDeliveryProduct] = useState(null);
   const [deliveryFiles, setDeliveryFiles] = useState([]);
@@ -62,6 +65,9 @@ export default function AdminStorePage() {
       form.set("tagline", tagline); form.set("content_summary", summary); form.set("description", description);
       form.set("price", price); form.set("compare_at_price", comparePrice); form.set("product_type", type);
       form.set("featured", String(featured));
+      form.set("delivery_provider", initialFileProvider);
+      form.set("delivery_url", initialFileUrl);
+      form.set("delivery_title", initialFileTitle);
       if (productFile) form.set("product_file", productFile);
       if (coverFile) form.set("cover_file", coverFile);
       const response = await fetch("/api/admin/store/products", { method: "POST", headers: { Authorization: "Bearer " + token }, body: form });
@@ -69,7 +75,7 @@ export default function AdminStorePage() {
       if (!response.ok) throw new Error(result.error || "Produk gagal dibuat.");
       setMessage("Produk berhasil disimpan sebagai draft.");
       setTitle(""); setSlug(""); setSlugEdited(false); setTagline(""); setSummary(""); setDescription("");
-      setPrice(""); setComparePrice(""); setType("ebook"); setFeatured(false); setProductFile(null); setCoverFile(null);
+      setPrice(""); setComparePrice(""); setType("ebook"); setFeatured(false); setProductFile(null); setCoverFile(null); setInitialFileProvider("google_drive"); setInitialFileUrl(""); setInitialFileTitle("");
       event.target.reset();
       await loadProducts();
     } catch (e) { setError(e.message); }
