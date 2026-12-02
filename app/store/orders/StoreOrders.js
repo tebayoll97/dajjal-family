@@ -63,9 +63,8 @@ export default function StoreOrders(){
     <p className={styles.orderMeta}>{money(order.amount)} · {order.created_at?new Date(order.created_at).toLocaleString("id-ID"):"Tanggal tidak tersedia"}</p>
     {order.payment_status==="pending"&&order.redirect_url?<a className={styles.payButton} href={order.redirect_url}>Lanjutkan pembayaran</a>:null}
     {order.payment_status==="pending"?<button type="button" disabled={busy===order.order_code} onClick={()=>cancel(order)} style={{margin:"8px 0 0",padding:"10px 14px"}}>{busy===order.order_code?"Memproses...":"Batalkan pesanan"}</button>:null}
-    {order.payment_status==="paid"?<section className={styles.orderFiles}><div className={styles.orderFilesHead}><strong>File produk</strong><button type="button" className={styles.payButton} disabled={busy===order.order_code} onClick={()=>loadDownloads(order)}>{busy===order.order_code?"Menyiapkan...":downloads[order.order_code]?"Perbarui link":"Tampilkan link download"}</button></div>
-     {Object.entries(grouped(downloads[order.order_code]||[])).map(([product,files])=><div key={product} className={styles.orderFileGroup}><b>{product}</b>{files.map((file,i)=><div key={i} className={styles.orderFileRow}><span>{file.title}</span><a className={styles.orderDownloadButton} href={file.url} target="_blank" rel="noopener noreferrer"><SvgIcon name="download" size="16px"/>{file.action==="download"?"Unduh":"Buka"}<SvgIcon name="external" size="13px"/></a></div>)}</div>)}
-    </section>:null}
+    {order.payment_status==="paid"&&!(downloads[order.order_code]||[]).length?<button type="button" className={styles.payButton} disabled={busy===order.order_code} onClick={()=>loadDownloads(order)}>{busy===order.order_code?"Menyiapkan...":"Tampilkan file download"}</button>:null}
+
    </article>)}</div>:<div className={styles.empty}><h3>Belum ada riwayat di browser ini</h3><p>Pesanan yang dibuat akan muncul di sini. Mulai jelajahi koleksi produk digital kami.</p><Link className={styles.heroButton} href="/">Jelajahi produk</Link></div>}
   </section>
   
