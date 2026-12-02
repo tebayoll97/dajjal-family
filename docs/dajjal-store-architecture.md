@@ -123,3 +123,13 @@ All tables have RLS enabled and no direct anon/authenticated table grants. Publi
 - Store hero/header panels now use a visibly crimson radial treatment inspired by the public Music page header, scoped only to the Store shell's Black Crimson identity.
 - Store catalog uses two columns on desktop and one column on mobile. Product cards remain horizontal with a 3:4 cover, price below the cover, copy on the right, clamped description with ellipsis, and aligned Details/Add to cart actions.
 - No order, checkout, payment, or database behavior is changed by this presentation update.
+
+
+## DV FAMILY STORE — multi-file delivery update (2026-12-02)
+
+- Admin product creation now accepts a primary delivery file source: Google Drive HTTPS URL, another HTTPS URL, or private Supabase Storage upload. Admin can add further files through the existing product file manager.
+- `df_store_product_files` stores multiple delivery records per product. Google Drive URLs are restricted to the supported Drive hosts; external URLs require HTTPS.
+- `/api/store/download` checks the authoritative order payment status on the server before revealing external URLs or creating short-lived Supabase signed URLs. External Drive links remain shareable according to Drive permissions; they are not private signed downloads.
+- Pesanan Saya shows a portrait product cover beside title, item price, and per-file download actions. Order item cover URLs are resolved server-side from product records.
+- Migration `20261202150000_add_store_product_files.sql` was applied to Supabase Production on 2026-12-02. It is additive, enables RLS, revokes anon/authenticated access, and backfills legacy private Storage files.
+- Browser QA, payment-to-download end-to-end verification, and production deployment verification remain pending until actually run.
