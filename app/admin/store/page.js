@@ -81,11 +81,11 @@ export default function AdminStorePage() {
     } catch (e) { setError(e.message); }
   }
 
-  if (!isAdmin) return <main className={styles.page}><section className={styles.notice}>Akses administrator diperlukan untuk mengelola DAJJAL STORE.</section></main>;
+  if (!isAdmin) return <main className={styles.page}><section className={styles.notice}>Akses administrator diperlukan untuk mengelola DV FAMILY STORE.</section></main>;
 
   return (
     <main className={styles.page}>
-      <header className={styles.header}><div><span>DAJJAL FAMILY / COMMERCE</span><h1>DAJJAL STORE</h1><p>Kelola katalog produk digital, harga, dan publikasi.</p></div><a href="/store" target="_blank" rel="noreferrer">Lihat toko ↗</a></header>
+      <header className={styles.header}><div><span>DV FAMILY STORE / COMMERCE</span><h1>DV FAMILY STORE</h1><p>Kelola katalog produk digital, harga, dan publikasi.</p></div><a href="/store" target="_blank" rel="noreferrer">Lihat toko ↗</a></header>
       {message ? <p className={styles.success}>{message}</p> : null}{error ? <p className={styles.error}>{error}</p> : null}
       <StoreTransactionLogs token={token} />
       <section className={styles.panel}>
