@@ -1,7 +1,7 @@
-# DAJJAL STORE — Architecture & Rollout
+# DV FAMILY STORE — Architecture & Rollout
 
 ## Product decision
-- Business model: first-party DAJJAL FAMILY digital products only.
+- Business model: first-party digital products published for DV FAMILY STORE.
 - Public storefront: https://store.dajjalfamily.com
 - Application: existing tebayoll97/dajjal-family Next.js app and Vercel project.
 - Data: existing Supabase project dajjal-family (kdcetzubnjtjcedusxav).
@@ -49,9 +49,17 @@ All tables have RLS enabled and no direct anon/authenticated table grants. Publi
 ## Guest order history — IndexedDB
 - Guest checkout remains accountless: no customer registration, password, OTP, or email-link session.
 - After checkout API returns a Snap URL, the browser stores a local order snapshot in IndexedDB database `dajjal-store-local`, object store `orders`. Snapshot includes order code, customer name/email, amount, product snapshot, local creation time, payment status, and pending Snap URL.
-- `/store/orders` reads only the current browser's IndexedDB. A different browser/device or cleared browser data starts with an empty history by design; this is disclosed to buyers. WhatsApp and Telegram remain manual support channels.
+- `/orders` on the Store host reads only the current browser's IndexedDB. A different browser/device or cleared browser data starts with an empty history by design; this is disclosed to buyers. WhatsApp and Telegram remain manual support channels.
 - IndexedDB is a convenience/history cache, never the payment authority. The order status endpoint refreshes the local status from Supabase. Payment is considered successful only after a verified Midtrans notification.
 - Pending orders can be resumed or cancelled. Cancellation calls Midtrans cancel first and only updates the server order if it is still pending; a concurrent paid notification wins and must not be overwritten.
 - Paid orders expose a download action. The download API continues to require the order code, matching checkout email, and server-verified `paid` state before issuing short-lived signed URLs.
 - Admin transaction logs are available at `/api/admin/store/orders`, protected by `verifyAdmin`, and separated into Paid, Failed (including expired), Pending, and Cancelled tabs. Cards show order code, product, buyer, amount, and timestamp.
 - No database schema migration is required; the existing order and immutable item tables already support this workflow.
+
+
+## Public route and brand isolation — 2026-12-02
+
+- The public host `store.dajjalfamily.com` exposes clean paths (`/`, `/orders`, `/order/[orderCode]`). Internal Next.js routes remain under `/store/*` and are reached only through middleware rewrites.
+- Legacy public paths beginning `/store` on the Store host redirect with HTTP 307 to the equivalent clean path. Store-host middleware must never prepend `/store` to a path that already contains that prefix.
+- Store navigation uses root-relative public paths (`/`, `/orders`, `/order/[orderCode]`); API paths remain `/api/store/*` and are not rewritten.
+- Customer-facing brand, page metadata, Open Graph identity, and favicon use **DV FAMILY STORE** with the `DV` mark. Internal database/table names and API namespaces remain implementation identifiers and are not public brand copy.
