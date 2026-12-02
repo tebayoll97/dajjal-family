@@ -7,7 +7,7 @@ export async function GET(request,{params}){
  const {orderCode}=await params;const code=String(orderCode||"");
  const {user,error:authError}=await getStoreUser(request);
  if(authError)return NextResponse.json({error:authError},{status:401,headers});
- const {data:order,error}=await supabaseAdmin.from("df_store_orders").select("id,order_code,user_id,customer_phone,payment_status,amount,currency,created_at,paid_at,snap_redirect_url").eq("order_code",code).maybeSingle();
+ const {data:order,error}=await supabaseAdmin.from("df_store_orders").select("id,order_code,user_id,customer_phone,customer_email,payment_status,amount,currency,created_at,paid_at,snap_redirect_url").eq("order_code",code).maybeSingle();
  if(error||!order)return NextResponse.json({error:"Pesanan tidak ditemukan."},{status:404,headers});
  if(order.user_id){if(!user||user.id!==order.user_id)return NextResponse.json({error:"Pesanan tidak ditemukan."},{status:404,headers});}
  else{
