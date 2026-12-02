@@ -26,6 +26,12 @@ export default function AdminStorePage() {
   const [featured, setFeatured] = useState(false);
   const [productFile, setProductFile] = useState(null);
   const [coverFile, setCoverFile] = useState(null);
+  const [deliveryProduct, setDeliveryProduct] = useState(null);
+  const [deliveryFiles, setDeliveryFiles] = useState([]);
+  const [deliveryTitle, setDeliveryTitle] = useState("");
+  const [deliveryUrl, setDeliveryUrl] = useState("");
+  const [deliveryProvider, setDeliveryProvider] = useState("google_drive");
+  const [deliveryLoading, setDeliveryLoading] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -67,6 +73,45 @@ export default function AdminStorePage() {
       await loadProducts();
     } catch (e) { setError(e.message); }
     finally { setSaving(false); }
+  }
+
+  async function loadDeliveryFiles(product) {
+    setDeliveryProduct(product); setDeliveryFiles([]); setDeliveryLoading(true); setError("");
+    try {
+      const response = await fetch("/api/admin/store/products/" + product.id + "/files", { headers: { Authorization: "Bearer " + token }, cache: "no-store" });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Daftar file gagal dimuat.");
+      setDeliveryFiles(result.files || []);
+    } catch (e) { setError(e.message); }
+    finally { setDeliveryLoading(false); }
+  }
+
+  async function addDeliveryFile(event) {
+    event.preventDefault(); if (!deliveryProduct) return;
+    setSaving(true); setError(""); setMessage("");
+    try {
+      const response = await fetch("/api/admin/store/products/" + deliveryProduct.id + "/files", {
+        method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+        body: JSON.stringify({ title: deliveryTitle, provider: deliveryProvider, external_url: deliveryUrl }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "File gagal ditambahkan.");
+      setDeliveryTitle(""); setDeliveryUrl(""); setMessage("File delivery berhasil ditambahkan.");
+      await loadDeliveryFiles(deliveryProduct);
+    } catch (e) { setError(e.message); }
+    finally { setSaving(false); }
+  }
+
+  async function toggleDeliveryFile(file) {
+    try {
+      const response = await fetch("/api/admin/store/products/" + deliveryProduct.id + "/files", {
+        method: "PATCH", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+        body: JSON.stringify({ file_id: file.id, is_active: !file.is_active }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Status file gagal diperbarui.");
+      await loadDeliveryFiles(deliveryProduct);
+    } catch (e) { setError(e.message); }
   }
 
   async function updateProduct(id, patch) {
@@ -119,10 +164,29 @@ export default function AdminStorePage() {
             <div className={styles.productInfo}><b>{p.title}</b><span>/{p.slug} · {rupiah(p.price)}</span></div>
             <span className={styles.status} data-status={p.status}>{p.status.toUpperCase()}</span>
             <button type="button" className={styles.smallButton} onClick={() => updateProduct(p.id, { status: p.status === "active" ? "draft" : "active" })}>{p.status === "active" ? "Jadikan draft" : "Terbitkan"}</button>
+            <button type="button" className={styles.smallButton} onClick={() => loadDeliveryFiles(p)}>Kelola file</button>
             <button type="button" className={styles.smallButton} onClick={() => updateProduct(p.id, { featured: !p.featured })}>{p.featured ? "Lepas pilihan" : "Jadikan pilihan"}</button>
           </article>
         ))}</div> : <p className={styles.hint}>Belum ada produk. Tambahkan produk pertama melalui formulir di atas.</p>}
       </section>
+      {deliveryProduct ? <section className={styles.panel}>
+        <div className={styles.panelHead}><div><span>PRODUCT DELIVERY</span><h2>File: {deliveryProduct.title}</h2></div><button type="button" className={styles.refresh} onClick={() => setDeliveryProduct(null)}>Tutup</button></div>
+        <form className={styles.form} onSubmit={addDeliveryFile}>
+          <label>Nama file<input required maxLength={180} value={deliveryTitle} onChange={e => setDeliveryTitle(e.target.value)} placeholder="Contoh: Workbook bonus.pdf" /></label>
+          <div className={styles.twoCol}>
+            <label>Sumber file<select value={deliveryProvider} onChange={e => setDeliveryProvider(e.target.value)}><option value="google_drive">Google Drive</option><option value="external_url">URL eksternal HTTPS</option></select></label>
+            <label>URL file<input required type="url" value={deliveryUrl} onChange={e => setDeliveryUrl(e.target.value)} placeholder="https://drive.google.com/..." /></label>
+          </div>
+          <p className={styles.hint}>Google Drive: atur izin file agar pembeli dapat membuka link. Link eksternal harus menggunakan HTTPS.</p>
+          <button disabled={saving || !token}>{saving ? "Menyimpan..." : "Tambah file ke produk"}</button>
+        </form>
+        <div className={styles.list}>
+          {deliveryLoading ? <p className={styles.hint}>Memuat file...</p> : deliveryFiles.length ? deliveryFiles.map(file => <article className={styles.product} key={file.id}>
+            <div className={styles.productInfo}><b>{file.title}</b><span>{file.provider} · {file.is_active ? "Aktif" : "Nonaktif"}</span></div>
+            <button type="button" className={styles.smallButton} onClick={() => toggleDeliveryFile(file)}>{file.is_active ? "Nonaktifkan" : "Aktifkan"}</button>
+          </article>) : <p className={styles.hint}>Belum ada file tambahan. File utama lama tetap tersedia.</p>}
+        </div>
+      </section> : null}
     </main>
   );
 }
