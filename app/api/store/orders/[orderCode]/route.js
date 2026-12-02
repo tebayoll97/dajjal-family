@@ -11,8 +11,10 @@ export async function GET(request,{params}){
  if(error||!order)return NextResponse.json({error:"Pesanan tidak ditemukan."},{status:404,headers});
  if(order.user_id){if(!user||user.id!==order.user_id)return NextResponse.json({error:"Pesanan tidak ditemukan."},{status:404,headers});}
  else{
-  const phone=new URL(request.url).searchParams.get("phone")||"";
-  if(!phone||phone.replace(/[^0-9+]/g,"")!==String(order.customer_phone||"").replace(/[^0-9+]/g,""))return NextResponse.json({error:"Pesanan tidak ditemukan. Periksa nomor HP yang digunakan saat checkout."},{status:404,headers});
+  const params=new URL(request.url).searchParams;const phone=params.get("phone")||"";const email=(params.get("email")||"").trim().toLowerCase();
+  const phoneMatches=phone&&phone.replace(/[^0-9+]/g,"")===String(order.customer_phone||"").replace(/[^0-9+]/g,"");
+  const legacyEmailMatches=!order.customer_phone&&email&&email===String(order.customer_email||"").toLowerCase();
+  if(!phoneMatches&&!legacyEmailMatches)return NextResponse.json({error:"Pesanan tidak ditemukan. Periksa data kontak saat checkout."},{status:404,headers});
  }
  const {data:items}=await supabaseAdmin.from("df_store_order_items").select("product_id,product_title,quantity,line_total").eq("order_id",order.id);
  const productIds=[...new Set((items||[]).map(item=>item.product_id).filter(Boolean))];
