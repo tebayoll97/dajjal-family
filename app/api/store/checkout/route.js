@@ -53,7 +53,7 @@ export async function POST(request){
    console.error("Midtrans Snap request failed:",{status:gatewayResponse.status,orderCode,error:gatewayData.error||null});
    return json({error:"Penyedia pembayaran belum dapat membuat transaksi. Silakan coba kembali."},502);
   }
-  const {error:updateError}=await supabaseAdmin.from("df_store_orders").update({snap_token:gatewayData.token,updated_at:new Date().toISOString()}).eq("id",order.id);
+  const {error:updateError}=await supabaseAdmin.from("df_store_orders").update({snap_token:gatewayData.token,snap_redirect_url:gatewayData.redirect_url||null,updated_at:new Date().toISOString()}).eq("id",order.id);
   if(updateError)return json({error:"Transaksi dibuat, tetapi status checkout belum dapat disimpan. Hubungi admin dengan kode "+orderCode+"."},500);
   return json({order_code:orderCode,snap_token:gatewayData.token,client_key:clientKey,is_production:production,items:ordered.map(p=>({product_title:p.title,line_total:Number(p.price)}))});
  }catch(error){console.error("Store checkout error:",error);return json({error:"Terjadi kesalahan saat memproses pembayaran."},500);}
