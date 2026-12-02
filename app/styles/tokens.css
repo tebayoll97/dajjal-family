@@ -410,4 +410,4 @@
 
 
 /* Flat shared navigation geometry — every destination uses one baseline. */
-:root{--df-bottom-nav-flat-item-height:var(--df-touch-target-min);--df-bottom-nav-flat-gap:var(--df-space-2);--df-bottom-nav-flat-padding-block:var(--df-space-2);--df-bottom-nav-flat-radius:var(--df-radius-md);--df-bottom-nav-flat-active-surface:var(--df-primary-soft)}
+:root{--df-bottom-nav-flat-item-height:var(--df-touch-target-min);--df-bottom-nav-flat-gap:var(--df-space-1);--df-bottom-nav-flat-padding-block:var(--df-space-2);--df-bottom-nav-flat-radius:var(--df-radius-md);--df-bottom-nav-flat-active-surface:var(--df-primary-soft)}
