@@ -36,7 +36,7 @@ export default function OrderAccess({ orderCode }) {
   }
   return (
     <main className={styles.store}>
-      <div className={styles.topline}><a className={styles.brand} href="/"><span className={styles.brandMark}>DF</span><span>DAJJAL <b>STORE</b></span></a><span className={styles.secure}><span /> ORDER CENTER</span></div>
+      <div className={styles.topline}><Link className={styles.brand} href="/"><span className={styles.brandMark}>DF</span><span>DAJJAL <b>STORE</b></span></Link><span className={styles.secure}><span /> ORDER CENTER</span></div>
       <section className={styles.bottomNote} style={{ maxWidth: 650, margin: "90px auto", padding: 32 }}>
         <span className={styles.eyebrow}>ORDER CONFIRMATION</span><h2>Status <em>pesanan</em></h2>
         <p>Kode pesanan: <strong style={{ color: "white" }}>{orderCode}</strong></p>
