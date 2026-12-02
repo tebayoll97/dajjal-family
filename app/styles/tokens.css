@@ -411,3 +411,6 @@
 
 /* Flat shared navigation geometry — every destination uses one baseline. */
 :root{--df-bottom-nav-flat-item-height:var(--df-touch-target-min);--df-bottom-nav-flat-gap:var(--df-space-1);--df-bottom-nav-flat-padding-block:var(--df-space-2);--df-bottom-nav-flat-radius:var(--df-radius-md);--df-bottom-nav-flat-active-surface:var(--df-primary-soft)}
+
+/* Store shared sizing and layering tokens. */
+:root{--df-store-nav-height:4.25rem;--df-store-toast-offset:calc(env(safe-area-inset-top,0px) + var(--df-space-3));--df-store-control-size:2.875rem;--df-store-nav-z:1100;--df-store-toast-z:1300;--df-store-float-z:1150}
