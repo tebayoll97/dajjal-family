@@ -24,13 +24,13 @@ export default function StoreOrders(){
  async function cancel(order){
   if(!window.confirm("Batalkan pesanan "+order.order_code+"?"))return;
   setBusy(order.order_code);setError("");
-  try{const r=await fetch("/api/store/orders/cancel",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({orderCode:order.order_code,email:order.customer_email})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Pesanan gagal dibatalkan.");await updateLocalOrder(order.order_code,{payment_status:"cancelled"});await refresh();}
+  try{const r=await fetch("/api/store/orders/cancel",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({orderCode:order.order_code,email:order.customer_email})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Pesanan gagal dibatalkan.");await updateLocalOrder(order.order_code,{payment_status:"cancelled"});await refresh();notifyStore("Pesanan berhasil dibatalkan.");}
   catch(e){notifyStore(e.message,"error");}finally{setBusy("");}
  }
  async function loadDownloads(order){
   setBusy(order.order_code);setError("");
   try{const r=await fetch("/api/store/download",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({orderCode:order.order_code}),cache:"no-store"});const d=await r.json();if(!r.ok)throw new Error(d.error||"Unduhan belum tersedia.");setDownloads(old=>({...old,[order.order_code]:d.downloads||[]}));notifyStore("Link produk siap diakses.");}
-  catch(e){setError(e.message);}finally{setBusy("");}
+  catch(e){notifyStore(e.message,"error");}finally{setBusy("");}
  }
  useEffect(()=>{
   let active=true;
