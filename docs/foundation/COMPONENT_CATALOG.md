@@ -815,3 +815,10 @@ RangeSlider is a controlled numeric range input. Props: `label`, `value`, `onCha
 - All destinations, including the legacy `centerAction`, render through the same equal-height item treatment and shared grid baseline. The legacy prop remains accepted for compatibility but no longer creates a notch or raised button.
 - Active state uses semantic foreground, surface, and border tokens; no elevation or vertical movement is used.
 - Supports up to five destinations, responsive equal columns, keyboard focus, disabled state, safe-area-aware fixed placement, both themes, and reduced motion.
+
+
+## BottomNavigation — responsive five-item single row
+
+- The reusable navigation uses a single CSS Grid row with one equal `minmax(0, 1fr)` column per destination, driven by the component's item-count token. Five destinations therefore remain on one row on narrow mobile screens; three-item IDS navigation remains three equal columns.
+- Navigation items use `min-width: 0`, compact responsive label sizing, centered icon/label stacks, and no horizontal scrolling or wrapping. The legacy four-column selector and center-notch geometry are removed so they cannot override the responsive grid.
+- All destinations share the same flat treatment and active-state semantic tokens. The legacy `centerAction` API remains accepted and is rendered as an ordinary destination.
