@@ -63,6 +63,6 @@ export default function StoreOrders(){
     </section>:null}
    </article>)}</div>:<div className={styles.empty}><h3>Belum ada riwayat di browser ini</h3><p>Pesanan yang dibuat akan muncul di sini. Mulai jelajahi koleksi produk digital kami.</p><Link className={styles.heroButton} href="/">Jelajahi produk</Link></div>}
   </section>
-  <footer className={styles.footer}><span>© {new Date().getFullYear()} DV FAMILY STORE</span><div className={styles.footerContact}><strong>Kontak Kami :</strong><a href={"https://wa.me/6285141320943?text="+encodeURIComponent("Halo DV FAMILY STORE, saya membutuhkan bantuan terkait pesanan toko.")} target="_blank" rel="noopener noreferrer"><SvgIcon name="whatsapp" size="18px"/> WhatsApp</a><a href="https://t.me/dajjalf4mily" target="_blank" rel="noopener noreferrer"><SvgIcon name="telegram" size="18px"/> Telegram</a></div></footer>
+  
  </main>;
 }
