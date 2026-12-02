@@ -54,7 +54,6 @@ export default function StoreOrders(){
      }catch(_){return localOrder;}
     }));
     setOrders(synced);
-    setDownloads({});
     setError("");
    }
   }catch(e){
@@ -195,10 +194,10 @@ export default function StoreOrders(){
     <div className={styles.bottomNote} style={{padding:16,marginBottom:20}} aria-live="polite">Memeriksa status akun Google...</div>
     :!user?
     <div className={styles.bottomNote} style={{padding:20,marginBottom:20}}>
-     <h2 style={{fontSize:21,margin:"0 0 8px"}}>Simpan pesanan di akun Google</h2>
-     <p>Masuk menggunakan akun Google agar riwayat pembelian dan keranjang tersinkronisasi di perangkat lain.</p>
+     <h2 style={{fontSize:21,margin:"0 0 8px"}}>Belanja sebagai tamu</h2>
+     <p>Riwayat pesanan guest tersimpan di perangkat dan browser ini melalui IndexedDB. Login Google bersifat opsional untuk menyinkronkan keranjang dan riwayat akun ke perangkat lain.</p>
      <button className={styles.payButton} type="button" onClick={login} style={{marginTop:15}}>
-      <SvgIcon name="user" size="18px"/> Masuk dengan Google
+      <SvgIcon name="user" size="18px"/> Login Google untuk sinkronisasi
      </button>
     </div>
     :
