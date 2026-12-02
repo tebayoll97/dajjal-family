@@ -4,10 +4,10 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 export async function generateMetadata() {
   return {
-    title: "DAJJAL STORE — Produk Digital",
-    description: "Temukan e-book, panduan, dan produk digital pilihan dari DAJJAL FAMILY.",
+    title: "DV FAMILY STORE — Produk Digital",
+    description: "Temukan e-book, panduan, dan produk digital pilihan di DV FAMILY STORE.",
     alternates: { canonical: "https://store.dajjalfamily.com/" },
-    openGraph: { title: "DAJJAL STORE", description: "Produk digital pilihan dari DAJJAL FAMILY.", url: "https://store.dajjalfamily.com/", siteName: "DAJJAL FAMILY", type: "website" },
+    openGraph: { title: "DV FAMILY STORE", description: "Produk digital pilihan di DV FAMILY STORE.", url: "https://store.dajjalfamily.com/", siteName: "DV FAMILY STORE", type: "website" },
   };
 }
 export default async function StorePage() {
@@ -15,6 +15,6 @@ export default async function StorePage() {
     .select("id,slug,title,tagline,description,content_summary,product_type,price,compare_at_price,cover_image_url,featured")
     .eq("status", "active").order("featured", { ascending: false })
     .order("sort_order", { ascending: true }).order("created_at", { ascending: false });
-  if (error) console.error("DAJJAL STORE catalog load failed:", error);
+  if (error) console.error("DV FAMILY STORE catalog load failed:", error);
   return <Storefront products={data || []} />;
 }
