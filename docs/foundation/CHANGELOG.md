@@ -305,3 +305,11 @@
 - Updated customer-facing storefront, order history, order access, admin labels, metadata, Open Graph identity, and favicon to DV FAMILY STORE / DV.
 - Store API endpoints remain under `/api/store/*`; payment, order, and database contracts were not renamed.
 - Verification status: source changes committed to `main`; production deployments were queued at checkpoint time. Anonymous live route and mobile visual verification remain pending.
+
+
+## 2026-12-02 — Flat reusable navigation
+
+- Standardized the shared `BottomNavigation` so every destination has equal height, aligned icon/label placement, and the same flat visual treatment.
+- Removed the concave notch and raised center-action presentation from the reusable component; retained the legacy `centerAction` API by rendering it as a regular destination.
+- Integrated semantic geometry and interaction rules across `tokens.css`, `typography.css`, `layout.css`, and `components.css` so existing consumers inherit the update without page-local patches.
+- Runtime visual QA and deployment verification remain pending.
