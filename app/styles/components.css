@@ -543,11 +543,13 @@
 @media(prefers-reduced-motion:reduce){.ui-accordion-trigger{transition:none}}
 
 
-/* Flat navigation interaction contract: active state is color/surface only, never elevation. */
+
+
+/* BottomNavigation controls share one flat, equal-column interaction model. */
 .ui-bottom-navigation{font-family:var(--df-font-sans)}
-.ui-bottom-navigation-item,.ui-bottom-navigation-center{appearance:none;border:1px solid transparent;background:transparent;color:var(--df-text-secondary);font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:none;transform:none}
-.ui-bottom-navigation-item:hover,.ui-bottom-navigation-center:hover:not(:disabled){background:var(--df-bottom-nav-flat-active-surface);box-shadow:none;transform:none}
-.ui-bottom-navigation-item[aria-current="page"],.ui-bottom-navigation-item[aria-pressed="true"],.ui-bottom-navigation-center[aria-pressed="true"]{color:var(--df-bottom-nav-accent,var(--df-primary));background:var(--df-bottom-nav-flat-active-surface);border-color:var(--df-border)}
+.ui-bottom-navigation-item{appearance:none;min-width:0;border:1px solid transparent;background:transparent;color:var(--df-text-secondary);font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:none;transform:none;transition:color var(--df-duration-fast),background-color var(--df-duration-fast),border-color var(--df-duration-fast)}
+.ui-bottom-navigation-item:hover:not(:disabled){background:var(--df-bottom-nav-flat-active-surface);box-shadow:none;transform:none}
+.ui-bottom-navigation-item[aria-current="page"],.ui-bottom-navigation-item[aria-pressed="true"]{color:var(--df-bottom-nav-accent,var(--df-primary));background:var(--df-bottom-nav-flat-active-surface);border-color:var(--df-border)}
 .ui-bottom-navigation :is(button):focus-visible{outline:var(--df-focus-ring-width) solid var(--df-focus);outline-offset:var(--df-focus-ring-offset)}
 .ui-bottom-navigation button:disabled{opacity:.45;cursor:not-allowed}
 @media(prefers-reduced-motion:reduce){.ui-bottom-navigation :is(button){transition:none}}
