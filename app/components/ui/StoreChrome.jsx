@@ -34,6 +34,7 @@ export default function StoreChrome({ children }) {
   useEffect(() => { setMenuOpen(false); }, [pathname]);
   return <>
     {children}
+    <footer className="df-store-global-footer"><div className="df-store-global-footer__inner"><span>© {new Date().getFullYear()} DV FAMILY STORE</span><div className="df-store-global-footer__contact"><strong>Kontak Kami :</strong><a href="https://wa.me/6285141320943" target="_blank" rel="noopener noreferrer"><SvgIcon name="whatsapp" size="18px"/> WhatsApp</a><a href="https://t.me/dajjalf4mily" target="_blank" rel="noopener noreferrer"><SvgIcon name="telegram" size="18px"/> Telegram</a></div></div></footer>
     {toast ? <div className="df-store-toast-layer" aria-live="polite" aria-atomic="true">
       <div key={toast.id} className={"df-store-toast df-store-toast--" + toast.type} role={toast.type === "error" ? "alert" : "status"}>
         <SvgIcon name={toast.type === "error" ? "alert-circle" : toast.type === "info" ? "info" : toast.type === "warning" ? "alert" : "check-circle"} size="20px"/>
