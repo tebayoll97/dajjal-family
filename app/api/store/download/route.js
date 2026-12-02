@@ -20,7 +20,7 @@ export async function POST(request){
    }
    // Legacy fallback keeps existing paid orders downloadable until the additive
    // product-files migration is applied or for older products without file rows.
-   if(filesError||!productFiles.length)productFiles=[{title:item.product_title,provider:"supabase",storage_path:item.file_path,file_name:null}];
+   if(filesError)productFiles=[{title:item.product_title,provider:"supabase",storage_path:item.file_path,file_name:null}];
    for(const file of productFiles){
     if(file.provider==="google_drive"||file.provider==="external_url"){
      if(!/^https:\/\//i.test(file.external_url||""))continue;
