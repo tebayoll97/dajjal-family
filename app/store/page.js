@@ -7,7 +7,7 @@ export async function generateMetadata() {
     title: "DV FAMILY STORE — Produk Digital",
     description: "Temukan e-book, panduan, dan produk digital pilihan di DV FAMILY STORE.",
     alternates: { canonical: "https://store.dajjalfamily.com/" },
-    openGraph: { title: "DV FAMILY STORE", description: "Produk digital pilihan di DV FAMILY STORE.", url: "https://store.dajjalfamily.com/", siteName: "DV FAMILY STORE", type: "website" },
+    openGraph: { title: "DV FAMILY STORE", description: "Produk digital pilihan di DV FAMILY STORE.", url: "https://store.dajjalfamily.com/", siteName: "DV FAMILY STORE", type: "website", images: [{ url: "/store/logo-dv-store.png", alt: "DV FAMILY STORE" }] },
   };
 }
 export default async function StorePage() {
