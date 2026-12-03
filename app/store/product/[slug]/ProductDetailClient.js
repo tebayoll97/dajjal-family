@@ -39,8 +39,8 @@ export default function ProductDetailClient({product}){
       </div>
       {tags.length ? <div className={styles.specLong}><dt><SvgIcon name="layers" size="15px"/> Kategori</dt><dd className={styles.productTagList}>{tags.map((tag,i)=><span key={tag+"-"+i}>{tag}</span>)}</dd></div> : null}
     </> : <div><dt><SvgIcon name="info" size="15px"/> Harga</dt><dd><strong>{money(product.price)}</strong>{Number(product.compare_at_price)>Number(product.price)?<del>{money(product.compare_at_price)}</del>:null}</dd></div>}
-    {product.content_summary ? <div className={styles.specLong}><dt><SvgIcon name="info" size="15px"/> Ringkasan</dt><dd>{product.content_summary}</dd></div> : null}
-    <div className={styles.specLong}><dt><SvgIcon name="file" size="15px"/> Deskripsi</dt><dd>{product.description||summary}</dd></div>
+    {product.content_summary ? <div className={styles.specLong}><dt><SvgIcon name="info" size="15px"/> Ringkasan</dt><dd className={styles.productDescriptionText}>{product.content_summary}</dd></div> : null}
+    <div className={styles.specLong}><dt><SvgIcon name="file" size="15px"/> Deskripsi</dt><dd className={styles.productDescriptionText}>{product.description||summary}</dd></div>
    </dl>
    <div className={styles.productDetailActions}>
     <button type="button" className={styles.buyNowButton} onClick={()=>setShowCheckout(true)}><SvgIcon name="credit-card" size="19px"/> Checkout</button>
