@@ -21,6 +21,8 @@ export default function AdminStorePage() {
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [toast, setToast] = useState(null);
   const [title, setTitle] = useState("");
+  const [categoryInput, setCategoryInput] = useState("");
+  const [author, setAuthor] = useState("");
   const [slug, setSlug] = useState("");
   const [slugEdited, setSlugEdited] = useState(false);
   const [tagline, setTagline] = useState("");
@@ -81,7 +83,7 @@ export default function AdminStorePage() {
     event.preventDefault(); setSaving(true); notifyStore("", "error"); notifyStore("");
     try {
       const form = new FormData();
-      form.set("title", title); form.set("slug", slug || slugify(title));
+      form.set("title", title); form.set("category_tags", categoryInput); form.set("author", author);
       form.set("tagline", tagline); form.set("content_summary", summary); form.set("description", description);
       form.set("format_label", formatLabel); form.set("page_count", pageCount);
       form.set("price", price); form.set("compare_at_price", comparePrice); form.set("product_type", type); form.set("language", type === "ebook" ? ebookLanguage : "");
@@ -96,7 +98,7 @@ export default function AdminStorePage() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Produk gagal dibuat.");
       notifyStore("Produk berhasil disimpan sebagai draft.");
-      setTitle(""); setSlug(""); setSlugEdited(false); setTagline(""); setSummary(""); setDescription(""); setFormatLabel(""); setPageCount("");
+      setTitle(""); setSlug(""); setSlugEdited(false); setCategoryInput(""); setAuthor(""); setTagline(""); setSummary(""); setDescription(""); setFormatLabel(""); setPageCount("");
       setPrice(""); setComparePrice(""); setType("ebook"); setEbookLanguage("id"); setFeatured(false); setProductFile(null); setCoverFile(null); setInitialFileProvider("google_drive"); setInitialFileUrl(""); setInitialFileTitle("");
       event.target.reset();
       await loadProducts();
@@ -146,7 +148,7 @@ export default function AdminStorePage() {
   }
 
   function startEditProduct(product) {
-    setEditingProduct({ id: product.id, title: product.title || "", slug: product.slug || "", tagline: product.tagline || "", description: product.description || "", content_summary: product.content_summary || "", price: String(product.price ?? ""), compare_at_price: String(product.compare_at_price ?? ""), product_type: product.product_type || "ebook", language: product.language || "id", format_label: product.format_label || "", page_count: product.page_count ?? product.pages ?? "", status: product.status || "draft", featured: !!product.featured, cover_file: null });
+    setEditingProduct({ id: product.id, title: product.title || "", slug: product.slug || "", author: product.author || "", category_tags: Array.isArray(product.category_tags) ? product.category_tags.join(", ") : "", tagline: product.tagline || "", description: product.description || "", content_summary: product.content_summary || "", price: String(product.price ?? ""), compare_at_price: String(product.compare_at_price ?? ""), product_type: product.product_type || "ebook", language: product.language || "id", format_label: product.format_label || "", page_count: product.page_count ?? product.pages ?? "", status: product.status || "draft", featured: !!product.featured, cover_file: null });
   }
 
   async function saveProductMetadata() {
@@ -160,7 +162,7 @@ export default function AdminStorePage() {
     setSaving(true);
     try {
       const form = new FormData();
-      for (const key of ["title","slug","tagline","description","content_summary","price","compare_at_price","product_type","language","format_label","status"]) form.set(key, String(editingProduct[key] ?? ""));
+      for (const key of ["title","slug","author","category_tags","tagline","description","content_summary","price","compare_at_price","product_type","language","format_label","status"]) form.set(key, String(editingProduct[key] ?? ""));
       form.set("page_count", page_count === null ? "" : String(page_count)); form.set("featured", String(editingProduct.featured));
       if (editingProduct.cover_file) form.set("cover_file", editingProduct.cover_file);
       const response = await fetch("/api/admin/store/products/" + editingProduct.id, { method: "PATCH", headers: { Authorization: "Bearer " + token }, body: form });
