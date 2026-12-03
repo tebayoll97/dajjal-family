@@ -241,7 +241,7 @@ export default function AdminStorePage() {
               <label className={styles.check}><input type="checkbox" checked={editingProduct.featured} onChange={e=>setEditingProduct(v=>({...v,featured:e.target.checked}))}/> Produk pilihan</label>
               <div className={styles.coverEdit}><ImageDropzone label="Ganti cover produk" description="JPG, PNG atau WebP · maksimal 8 MB · disimpan ke Google Drive pusat" actionLabel="Pilih cover" onFiles={files=>setEditingProduct(v=>({...v,cover_file:files[0]}))}/>{editingProduct.cover_file ? <span>{editingProduct.cover_file.name}</span> : null}</div>
               <div className={styles.editActions}><button type="button" disabled={saving} onClick={saveProductMetadata}>{saving ? "Menyimpan..." : "Simpan perubahan"}</button><button type="button" className={styles.refresh} onClick={()=>setEditingProduct(null)}>Batal</button></div>
-            </div> : null}}
+            </div> : null}
           </article>
         ))}</div> : <p className={styles.hint}>Belum ada produk. Tambahkan produk pertama melalui formulir di atas.</p>}
       </section>
