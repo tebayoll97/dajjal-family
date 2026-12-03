@@ -214,11 +214,6 @@ export default function AdminStorePage() {
           <fieldset className={styles.formGroup}><legend>Informasi utama</legend>
           <label>Judul E-book<input required minLength={3} maxLength={140} value={title} onChange={(e) => { setTitle(e.target.value); if (!slugEdited) setSlug(slugify(e.target.value)); }} placeholder="Contoh: Panduan Strategi Kill Day" /></label>
           <label>Kategori<input required maxLength={500} value={categoryInput} onChange={e=>setCategoryInput(e.target.value)} placeholder="Spiritual, Pengembangan Diri, Filsafat"/></label>
-          <label>Deskripsi lengkap<textarea required rows="4" maxLength="12000" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Jelaskan isi produk, sasaran pembaca, dan hasil yang realistis."/></label>
-          <div className={styles.twoCol}>
-            <label>Harga jual (IDR)<input required type="number" min="1" step="1" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="49000" /></label>
-            <label>Harga pembanding (opsional)<input type="number" min="1" step="1" value={comparePrice} onChange={(e) => setComparePrice(e.target.value)} placeholder="69000" /></label>
-          </div>
           <label>Deskripsi singkat<textarea required rows="2" maxLength={500} value={summary} onChange={e=>setSummary(e.target.value)} placeholder="Ringkasan manfaat utama E-book"/></label>
           <label>Deskripsi lengkap<textarea required rows="4" maxLength={12000} value={description} onChange={e=>setDescription(e.target.value)} placeholder="Jelaskan isi dan manfaat E-book"/></label>
           </fieldset>
@@ -230,6 +225,10 @@ export default function AdminStorePage() {
           <label>Bahasa e-book<select value={ebookLanguage} onChange={e => setEbookLanguage(e.target.value)}><option value="id">Bahasa Indonesia</option><option value="en">English</option><option value="id_en">Bilingual (Indonesia &amp; English)</option><option value="other">Bahasa lainnya</option></select></label>
           </fieldset>
           <fieldset className={styles.formGroup}><legend>File dan harga</legend>
+          <div className={styles.twoCol}>
+            <label>Harga jual (IDR)<input required type="number" min="1" step="1" value={price} onChange={e=>setPrice(e.target.value)} placeholder="49000"/></label>
+            <label>Harga coret (opsional)<input type="number" min="1" step="1" value={comparePrice} onChange={e=>setComparePrice(e.target.value)} placeholder="69000"/></label>
+          </div>
           <label>Format file<input required maxLength="120" value={formatLabel} onChange={e=>setFormatLabel(e.target.value)} placeholder="Contoh: PDF"/></label>
           <div className={styles.twoCol}>
             <label className={styles.check}><input type="checkbox" checked={featured} onChange={(e) => setFeatured(e.target.checked)} /> Tandai sebagai pilihan utama</label>
