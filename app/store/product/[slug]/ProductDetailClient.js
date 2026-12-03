@@ -8,6 +8,7 @@ import {notifyStore} from "@/app/components/ui/StoreToast";
 import CheckoutClient from "../../CheckoutClient";
 const money=v=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(v||0));
 function productTags(product){const value=product.category_tags??product.tags??product.categories??[];if(Array.isArray(value))return value.map(x=>typeof x==="string"?x:x?.name||x?.label).filter(Boolean);if(typeof value==="string")return value.split(",").map(x=>x.trim()).filter(Boolean);return [];}
+function DescriptionContent({value}){const source=String(value||"").replace(/\\r\\n?/g,"\\n").replace(/\\s+-\\s+(?=[A-ZÀ-Ý][^\\n:]{1,90}:)/g,"\\n• ");const lines=source.split("\\n");const blocks=[];let bullets=[];const flush=()=>{if(bullets.length){blocks.push({type:"list",items:bullets});bullets=[];}};for(const raw of lines){const line=raw.trim();if(!line){flush();continue;}const match=line.match(/^(?:[-•*]|\\d+[.)])\\s+(.+)$/);if(match){bullets.push(match[1]);continue;}flush();blocks.push({type:line.endsWith(":")?"heading":"paragraph",text:line});}flush();return <div className={styles.productDescriptionText}>{blocks.map((block,index)=>block.type==="list"?<ul key={index}>{block.items.map((item,i)=><li key={i}>{item}</li>)}</ul>:block.type==="heading"?<h3 key={index}>{block.text}</h3>:<p key={index}>{block.text}</p>)}</div>;}
 export default function ProductDetailClient({product}){
  const [showCheckout,setShowCheckout]=useState(false);
  useEffect(()=>{if(showCheckout)document.getElementById("store-product-checkout")?.scrollIntoView({behavior:"smooth",block:"start"});},[showCheckout]);
@@ -39,8 +40,8 @@ export default function ProductDetailClient({product}){
       </div>
       {tags.length ? <div className={styles.specLong}><dt><SvgIcon name="layers" size="15px"/> Kategori</dt><dd className={styles.productTagList}>{tags.map((tag,i)=><span key={tag+"-"+i}>{tag}</span>)}</dd></div> : null}
     </> : <div><dt><SvgIcon name="info" size="15px"/> Harga</dt><dd><strong>{money(product.price)}</strong>{Number(product.compare_at_price)>Number(product.price)?<del>{money(product.compare_at_price)}</del>:null}</dd></div>}
-    {product.content_summary ? <div className={styles.specLong}><dt><SvgIcon name="info" size="15px"/> Ringkasan</dt><dd className={styles.productDescriptionText}>{product.content_summary}</dd></div> : null}
-    <div className={styles.specLong}><dt><SvgIcon name="file" size="15px"/> Deskripsi</dt><dd className={styles.productDescriptionText}>{product.description||summary}</dd></div>
+    {product.content_summary ? <div className={styles.specLong}><dt><SvgIcon name="info" size="15px"/> Ringkasan</dt><dd><DescriptionContent value={product.content_summary}/></dd></div> : null}
+    <div className={styles.specLong}><dt><SvgIcon name="file" size="15px"/> Deskripsi</dt><dd><DescriptionContent value={product.description||summary}/></dd></div>
    </dl>
    <div className={styles.productDetailActions}>
     <button type="button" className={styles.buyNowButton} onClick={()=>setShowCheckout(true)}><SvgIcon name="credit-card" size="19px"/> Checkout</button>
