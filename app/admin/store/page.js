@@ -273,7 +273,6 @@ export default function AdminStorePage() {
             </div> : null}
           </article>
         ))}</div> : <p className={styles.hint}>Belum ada produk. Tambahkan produk pertama melalui formulir di atas.</p>}
-      </section>
       {deliveryProduct ? <section className={styles.deliveryPanel}>
         <div className={styles.panelHead}><div><span>PRODUCT DELIVERY</span><h2>File: {deliveryProduct.title}</h2></div><button type="button" className={styles.refresh} onClick={() => setDeliveryProduct(null)}>Tutup</button></div>
         <form className={styles.form} onSubmit={addDeliveryFile}>
