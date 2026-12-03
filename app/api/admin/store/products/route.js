@@ -36,6 +36,8 @@ export async function POST(request) {
     const tagline = String(form.get("tagline") || "").trim().slice(0, 180);
     const contentSummary = String(form.get("content_summary") || "").trim().slice(0, 500);
     const formatLabel = String(form.get("format_label") || "").trim().slice(0, 120);
+    const categories = String(form.get("category_tags") || "").split(",").map(value => value.trim()).filter(Boolean).slice(0, 20);
+    const author = String(form.get("author") || "").trim().slice(0, 180);
     const pageCountRaw = String(form.get("page_count") || "").trim();
     const pageCount = pageCountRaw ? Number(pageCountRaw) : null;
     const price = Number(form.get("price"));
@@ -51,7 +53,7 @@ export async function POST(request) {
     if (title.length < 3 || !slug || !Number.isSafeInteger(price) || price < 1) return reply({ error: "Judul, slug, dan harga wajib diisi dengan benar." }, 400);
     if (compareAtPrice !== null && (!Number.isSafeInteger(compareAtPrice) || compareAtPrice < price)) return reply({ error: "Harga pembanding harus sama atau lebih tinggi dari harga jual." }, 400);
     if (pageCount !== null && (!Number.isSafeInteger(pageCount) || pageCount < 1 || pageCount > 100000)) return reply({ error: "Jumlah halaman harus berupa angka bulat antara 1 dan 100.000, atau dikosongkan." }, 400);
-    if (!["ebook", "download", "template"].includes(productType)) return reply({ error: "Jenis produk tidak valid." }, 400);
+    if (!["ebook", "download", "template", "license", "gaming"].includes(productType)) return reply({ error: "Jenis produk tidak valid." }, 400);
     if (productType === "ebook" && !["id", "en", "id_en", "other"].includes(language)) return reply({ error: "Bahasa e-book tidak valid." }, 400);
     if (!["google_drive"].includes(deliveryProvider) || deliveryTitle.length < 1) return reply({ error: "Nama dan sumber file utama wajib diisi." }, 400);
     
@@ -83,11 +85,11 @@ export async function POST(request) {
     const { data: product, error } = await supabaseAdmin.from("df_store_products").insert({
       slug, title, tagline, description, content_summary: contentSummary, product_type: productType, language,
       price, compare_at_price: compareAtPrice, cover_image_url: coverUrl, cover_google_drive_file_id: coverDriveId, file_path: productPath,
-      format_label: formatLabel || null, page_count: pageCount, pages: pageCount,
+      format_label: formatLabel || null, page_count: pageCount, pages: pageCount, category_tags: categories,
       status: "draft", featured: form.get("featured") === "true",
     }).select("id,slug,title,status").single();
     if (error) throw new Error("Data produk gagal disimpan.");
-    const { error: deliveryError } = await supabaseAdmin.from("df_store_product_files").insert({
+    if (productType === "ebook") {\n      const { error: ebookError } = await supabaseAdmin.from("df_store_ebook_details").upsert({ product_id: product.id, author: author || null, publisher: null, updated_at: new Date().toISOString() });\n      if (ebookError) { await supabaseAdmin.from("df_store_products").delete().eq("id", product.id); throw new Error("Informasi E-book gagal disimpan."); }\n    }\n    const { error: deliveryError } = await supabaseAdmin.from("df_store_product_files").insert({
       product_id: product.id, title: deliveryTitle, provider: deliveryProvider,
       storage_path: null, external_url: deliveryUrl,
       file_name: null, mime_type: null,
