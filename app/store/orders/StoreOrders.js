@@ -308,7 +308,6 @@ export default function StoreOrders(){
          {isPaid&&!(downloads[order.order_code]||[]).length?<button type="button" className={styles.orderDownloadAction} disabled={busy===order.order_code} onClick={()=>loadDownloads(order)}><SvgIcon name="download" size="17px"/>{busy===order.order_code?"Menyiapkan file...":"Download File"}</button>:null}
         </div>
         </div>
-       </div>
        {expanded?<div className={styles.orderDetailToggleRow+" "+styles.orderDetailToggleBottom}>
         <button type="button" className={styles.orderDetailToggle} aria-expanded="true" aria-controls={"order-detail-"+order.order_code} onClick={()=>setExpandedOrders(old=>({...old,[order.order_code]:false}))}>
          Tutup Detail <SvgIcon name="chevron-down" size="16px" className={styles.chevronExpanded}/>
