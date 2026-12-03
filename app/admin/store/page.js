@@ -40,7 +40,10 @@ export default function AdminStorePage() {
   const [deliveryUrl, setDeliveryUrl] = useState("");
   const [deliveryProvider, setDeliveryProvider] = useState("google_drive");
   const [deliveryUpload, setDeliveryUpload] = useState(null);
-  const [deliveryLoading, setDeliveryLoading] = useState(false);\n  const [search, setSearch] = useState("");\n  const [statusFilter, setStatusFilter] = useState("all");\n  const [coverPreview, setCoverPreview] = useState("");
+  const [deliveryLoading, setDeliveryLoading] = useState(false);
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [coverPreview, setCoverPreview] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -60,7 +63,8 @@ export default function AdminStorePage() {
     finally { setLoading(false); }
   }, [token]);
 
-  useEffect(() => { if (isAdmin && token) loadProducts(); }, [isAdmin, token, loadProducts]);\n  useEffect(() => { if (!coverFile) { setCoverPreview(""); return; } const url = URL.createObjectURL(coverFile); setCoverPreview(url); return () => URL.revokeObjectURL(url); }, [coverFile]);
+  useEffect(() => { if (isAdmin && token) loadProducts(); }, [isAdmin, token, loadProducts]);
+  useEffect(() => { if (!coverFile) { setCoverPreview(""); return; } const url = URL.createObjectURL(coverFile); setCoverPreview(url); return () => URL.revokeObjectURL(url); }, [coverFile]);
 
   async function createProduct(event) {
     event.preventDefault(); setSaving(true); setError(""); setMessage("");
@@ -70,7 +74,8 @@ export default function AdminStorePage() {
       form.set("tagline", tagline); form.set("content_summary", summary); form.set("description", description);
       form.set("format_label", formatLabel); form.set("page_count", pageCount);
       form.set("price", price); form.set("compare_at_price", comparePrice); form.set("product_type", type); form.set("language", type === "ebook" ? ebookLanguage : "");
-      form.set("featured", String(featured));\n      form.set("status", "draft");
+      form.set("featured", String(featured));
+      form.set("status", "draft");
       form.set("delivery_provider", initialFileProvider);
       form.set("delivery_url", initialFileUrl);
       form.set("delivery_title", initialFileTitle);
@@ -143,9 +148,15 @@ export default function AdminStorePage() {
     }
     setSaving(true);
     try {
-      const form = new FormData();\n      for (const key of ["title","slug","tagline","description","content_summary","price","compare_at_price","product_type","language","format_label","status"]) form.set(key, String(editingProduct[key] ?? ""));\n      form.set("page_count", page_count === null ? "" : String(page_count)); form.set("featured", String(editingProduct.featured));\n      if (editingProduct.cover_file) form.set("cover_file", editingProduct.cover_file);\n      const response = await fetch("/api/admin/store/products/" + editingProduct.id, { method: "PATCH", headers: { Authorization: "Bearer " + token }, body: form });\n      const result = await response.json(); if (!response.ok) throw new Error(result.error || "Produk gagal diperbarui.");\n      setMessage("Produk berhasil diperbarui."); await loadProducts(); const saved = true;
-      if (saved) setEditingProduct(null);
-    } finally { setSaving(false); }
+      const form = new FormData();
+      for (const key of ["title","slug","tagline","description","content_summary","price","compare_at_price","product_type","language","format_label","status"]) form.set(key, String(editingProduct[key] ?? ""));
+      form.set("page_count", page_count === null ? "" : String(page_count)); form.set("featured", String(editingProduct.featured));
+      if (editingProduct.cover_file) form.set("cover_file", editingProduct.cover_file);
+      const response = await fetch("/api/admin/store/products/" + editingProduct.id, { method: "PATCH", headers: { Authorization: "Bearer " + token }, body: form });
+      const result = await response.json(); if (!response.ok) throw new Error(result.error || "Produk gagal diperbarui.");
+      setMessage("Produk berhasil diperbarui."); await loadProducts(); setEditingProduct(null);
+    } catch (e) { setError(e.message || "Produk gagal diperbarui."); }
+    finally { setSaving(false); }
   }
 
   async function updateProduct(id, patch) {
