@@ -89,7 +89,11 @@ export async function POST(request) {
       status: "draft", featured: form.get("featured") === "true",
     }).select("id,slug,title,status").single();
     if (error) throw new Error("Data produk gagal disimpan.");
-    if (productType === "ebook") {\n      const { error: ebookError } = await supabaseAdmin.from("df_store_ebook_details").upsert({ product_id: product.id, author: author || null, publisher: null, updated_at: new Date().toISOString() });\n      if (ebookError) { await supabaseAdmin.from("df_store_products").delete().eq("id", product.id); throw new Error("Informasi E-book gagal disimpan."); }\n    }\n    const { error: deliveryError } = await supabaseAdmin.from("df_store_product_files").insert({
+    if (productType === "ebook") {
+      const { error: ebookError } = await supabaseAdmin.from("df_store_ebook_details").upsert({ product_id: product.id, author: author || null, publisher: null, updated_at: new Date().toISOString() });
+      if (ebookError) { await supabaseAdmin.from("df_store_products").delete().eq("id", product.id); throw new Error("Informasi E-book gagal disimpan."); }
+    }
+    const { error: deliveryError } = await supabaseAdmin.from("df_store_product_files").insert({
       product_id: product.id, title: deliveryTitle, provider: deliveryProvider,
       storage_path: null, external_url: deliveryUrl,
       file_name: null, mime_type: null,
