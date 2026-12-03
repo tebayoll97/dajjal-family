@@ -209,22 +209,28 @@ export default function AdminStorePage() {
       {activeTab === "add" ? <section className={styles.panel}>
         <div className={styles.panelHead}><div><span>PRODUCT MANAGEMENT</span><h2>Tambah produk</h2></div><small>File produk disimpan privat</small></div>
         <form className={styles.form} onSubmit={createProduct}>
+          <label>Jenis produk<select value={type} onChange={e=>setType(e.target.value)}><option value="ebook">E-book</option><option value="license">License</option><option value="gaming">Gaming</option><option value="template">Template</option></select></label>
+          {type === "ebook" ? <>
+          <fieldset className={styles.formGroup}><legend>Informasi utama</legend>
           <label>Nama produk<input required minLength={3} maxLength={140} value={title} onChange={(e) => { setTitle(e.target.value); if (!slugEdited) setSlug(slugify(e.target.value)); }} placeholder="Contoh: Panduan Strategi Kill Day" /></label>
-          <label>Slug URL<input required value={slug} onChange={(e) => { setSlug(slugify(e.target.value)); setSlugEdited(true); }} placeholder="panduan-strategi-kill-day" /></label>
-          <label>Tagline<input maxLength={180} value={tagline} onChange={(e) => setTagline(e.target.value)} placeholder="Satu kalimat manfaat utama" /></label>
+          <label>Kategori<input required maxLength={500} value={categoryInput} onChange={e=>setCategoryInput(e.target.value)} placeholder="Spiritual, Pengembangan Diri, Filsafat"/></label>
           <div className={styles.twoCol}>
             <label>Harga jual (IDR)<input required type="number" min="1" step="1" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="49000" /></label>
             <label>Harga pembanding (opsional)<input type="number" min="1" step="1" value={comparePrice} onChange={(e) => setComparePrice(e.target.value)} placeholder="69000" /></label>
           </div>
           <label>Ringkasan produk<textarea rows="2" maxLength={500} value={summary} onChange={(e) => setSummary(e.target.value)} placeholder="Manfaat utama yang akan diterima pembeli." /></label>
+          </fieldset>
+          <fieldset className={styles.formGroup}><legend>Informasi tambahan</legend>
+          <label>Penulis / Penerbit (opsional)<input maxLength={180} value={author} onChange={e=>setAuthor(e.target.value)} placeholder="Nama penulis atau penerbit"/></label>
           <div className={styles.twoCol}>
             <label>Format / isi produk (opsional)<input maxLength={120} value={formatLabel} onChange={(e) => setFormatLabel(e.target.value)} placeholder="Contoh: PDF + Bonus / Banyak File" /></label>
             <label>Jumlah halaman (opsional)<input type="number" min="1" max="100000" step="1" value={pageCount} onChange={(e) => setPageCount(e.target.value)} placeholder="Kosongkan jika tidak diketahui" /></label>
           </div>
           <label>Deskripsi lengkap<textarea rows="4" maxLength={12000} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Jelaskan isi produk, sasaran pembaca, dan hasil yang realistis." /></label>
-          {type === "ebook" ? <label>Bahasa e-book<select value={ebookLanguage} onChange={e => setEbookLanguage(e.target.value)}><option value="id">Bahasa Indonesia</option><option value="en">English</option><option value="id_en">Bilingual (Indonesia &amp; English)</option><option value="other">Bahasa lainnya</option></select></label> : null}
+          <label>Bahasa e-book<select value={ebookLanguage} onChange={e => setEbookLanguage(e.target.value)}><option value="id">Bahasa Indonesia</option><option value="en">English</option><option value="id_en">Bilingual (Indonesia &amp; English)</option><option value="other">Bahasa lainnya</option></select></label>
+          </fieldset>
+          <fieldset className={styles.formGroup}><legend>File dan harga</legend>
           <div className={styles.twoCol}>
-            <label>Jenis produk<select value={type} onChange={(e) => setType(e.target.value)}><option value="ebook">E-book</option><option value="download">Digital download</option><option value="template">Template</option></select></label>
             <label className={styles.check}><input type="checkbox" checked={featured} onChange={(e) => setFeatured(e.target.checked)} /> Tandai sebagai pilihan utama</label>
           </div>
           <div className={styles.twoCol}>
@@ -235,8 +241,10 @@ export default function AdminStorePage() {
           </div>
           <label>URL file / folder Google Drive<input required type="url" value={initialFileUrl} onChange={e => setInitialFileUrl(e.target.value)} placeholder="https://drive.google.com/drive/folders/..." /></label>
           <div className={styles.coverUpload}><ImageDropzone label="Cover produk" description="JPG, PNG atau WebP · maksimal 8 MB · disimpan di Google Drive pusat" actionLabel="Pilih cover" onFiles={files=>setCoverFile(files[0])}/>{coverPreview ? <img className={styles.coverPreview} src={coverPreview} alt="Preview cover produk"/> : null}{coverFile ? <small>{coverFile.name}</small> : null}</div>
-          <p className={styles.hint}>Cover maksimal 8 MB. File produk dan folder delivery dikelola melalui Google Drive. Pastikan izin berbagi Google Drive sesuai agar pembeli dapat membuka file. Produk baru disimpan sebagai draft untuk diperiksa sebelum diterbitkan.</p>
-          <button disabled={saving || !token}>{saving ? "Menyimpan produk..." : "Simpan produk sebagai draft"}</button>
+          </fieldset>
+          <p className={styles.hint}>Slug, SEO, Open Graph, dan alt cover dibuat otomatis. Produk baru disimpan sebagai draft.</p>
+          <button disabled={saving || !token || !coverFile}>{saving ? "Menyimpan produk..." : "Simpan produk sebagai draft"}</button>
+          </> : <p className={styles.hint}>Form untuk jenis produk ini akan disiapkan pada tahap berikutnya.</p>}
         </form>
       </section> : null}
       {activeTab === "catalog" ? <section className={styles.panel}>
