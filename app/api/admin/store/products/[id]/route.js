@@ -1,38 +1,105 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { verifyAdmin } from "@/lib/adminAuth";
+import { getGoogleDriveAccessToken, findOrCreateDriveFolder, uploadDriveFile, makeDriveFilePubliclyReadable, deleteDriveFile } from "@/lib/googleDriveStorage";
+export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+const headers = { "Cache-Control": "private, no-store, max-age=0" };
+function reply(data, status = 200) { return NextResponse.json(data, { status, headers }); }
+function slugify(value) { return String(value || "").toLowerCase().normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 90); }
+const coverTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
 export async function PATCH(request, { params }) {
   const auth = await verifyAdmin(request);
-  if (!auth.authorized) return NextResponse.json({ error: auth.error }, { status: auth.status, headers: { "Cache-Control": "no-store" } });
+  if (!auth.authorized) return reply({ error: auth.error }, auth.status);
+  let uploadedCover = null;
   try {
     const { id } = await params;
-    const body = await request.json();
+    const contentType = request.headers.get("content-type") || "";
+    const isForm = contentType.includes("multipart/form-data");
+    const body = isForm ? await request.formData() : await request.json();
+    const get = (key) => isForm ? body.get(key) : body[key];
+    const { data: current, error: currentError } = await supabaseAdmin.from("df_store_products")
+      .select("id,slug,title,cover_google_drive_file_id").eq("id", id).maybeSingle();
+    if (currentError || !current) return reply({ error: "Produk tidak ditemukan." }, 404);
     const update = {};
-    if (["draft", "active", "archived"].includes(body.status)) update.status = body.status;
-    if (typeof body.featured === "boolean") update.featured = body.featured;
-    if (Object.prototype.hasOwnProperty.call(body, "language")) {
-      const value = body.language === null || body.language === "" ? null : String(body.language);
-      if (value !== null && !["id", "en", "id_en", "other"].includes(value)) return NextResponse.json({ error: "Bahasa e-book tidak valid." }, { status: 400 });
+    const fields = ["title", "tagline", "description", "content_summary"];
+    for (const field of fields) if (get(field) !== undefined && get(field) !== null) {
+      const limits = { title: 140, tagline: 180, description: 12000, content_summary: 500 };
+      const value = String(get(field)).trim().slice(0, limits[field]);
+      if (field === "title" && value.length < 3) return reply({ error: "Judul minimal 3 karakter." }, 400);
+      update[field] = value || (field === "title" || field === "description" ? current[field] : null);
+    }
+    if (get("slug") !== undefined && get("slug") !== null) {
+      const slug = slugify(get("slug"));
+      if (!slug) return reply({ error: "Slug tidak valid." }, 400);
+      if (slug !== current.slug) {
+        const { data: duplicate } = await supabaseAdmin.from("df_store_products").select("id").eq("slug", slug).neq("id", id).maybeSingle();
+        if (duplicate) return reply({ error: "Slug sudah digunakan produk lain." }, 409);
+      }
+      update.slug = slug;
+    }
+    if (get("price") !== undefined && get("price") !== null && get("price") !== "") {
+      const price = Number(get("price"));
+      if (!Number.isSafeInteger(price) || price < 1) return reply({ error: "Harga jual tidak valid." }, 400);
+      update.price = price;
+    }
+    if (get("compare_at_price") !== undefined) {
+      const raw = get("compare_at_price");
+      const value = raw === null || raw === "" ? null : Number(raw);
+      if (value !== null && (!Number.isSafeInteger(value) || value < (update.price ?? 1))) return reply({ error: "Harga pembanding harus sama atau lebih tinggi dari harga jual." }, 400);
+      update.compare_at_price = value;
+    }
+    if (get("product_type") !== undefined && get("product_type") !== null) {
+      const value = String(get("product_type"));
+      if (!["ebook", "download", "template"].includes(value)) return reply({ error: "Jenis produk tidak valid." }, 400);
+      update.product_type = value;
+    }
+    if (get("status") !== undefined && ["draft", "active", "archived"].includes(get("status"))) update.status = get("status");
+    if (get("featured") !== undefined) update.featured = get("featured") === true || get("featured") === "true";
+    if (get("language") !== undefined) {
+      const value = get("language") === "" || get("language") === null ? null : String(get("language"));
+      if (value !== null && !["id", "en", "id_en", "other"].includes(value)) return reply({ error: "Bahasa e-book tidak valid." }, 400);
       update.language = value;
     }
-    if (Object.prototype.hasOwnProperty.call(body, "format_label")) {
-      if (typeof body.format_label !== "string") return NextResponse.json({ error: "Format produk harus berupa teks." }, { status: 400 });
-      update.format_label = body.format_label.trim().slice(0, 120) || null;
-    }
-    if (Object.prototype.hasOwnProperty.call(body, "page_count")) {
-      const raw = body.page_count;
+    if (get("format_label") !== undefined) update.format_label = String(get("format_label") || "").trim().slice(0, 120) || null;
+    if (get("page_count") !== undefined) {
+      const raw = get("page_count");
       const value = raw === null || raw === "" ? null : Number(raw);
-      if (value !== null && (!Number.isSafeInteger(value) || value < 1 || value > 100000)) return NextResponse.json({ error: "Jumlah halaman harus berupa angka bulat antara 1 dan 100.000, atau dikosongkan." }, { status: 400 });
-      update.page_count = value;
-      update.pages = value;
+      if (value !== null && (!Number.isSafeInteger(value) || value < 1 || value > 100000)) return reply({ error: "Jumlah halaman tidak valid." }, 400);
+      update.page_count = value; update.pages = value;
     }
-    if (!Object.keys(update).length) return NextResponse.json({ error: "Tidak ada perubahan yang valid." }, { status: 400 });
+    const coverFile = get("cover_file");
+    if (coverFile && typeof coverFile.arrayBuffer === "function" && coverFile.size > 0) {
+      if (coverFile.size > 8388608 || !coverTypes.has(coverFile.type)) return reply({ error: "Cover harus JPG, PNG, atau WebP maksimal 8 MB." }, 400);
+      const accessToken = await getGoogleDriveAccessToken();
+      const { data: connection, error: connectionError } = await supabaseAdmin.from("df_storage_connections").select("drive_root_folder_id").eq("singleton", true).maybeSingle();
+      if (connectionError) throw connectionError;
+      if (!connection?.drive_root_folder_id) return reply({ error: "Google Drive pusat belum terhubung." }, 409);
+      const nextSlug = update.slug || current.slug;
+      const storeFolder = await findOrCreateDriveFolder({ accessToken, name: "DV FAMILY STORE", parentId: connection.drive_root_folder_id });
+      const productsFolder = await findOrCreateDriveFolder({ accessToken, name: "Products", parentId: storeFolder.id });
+      const productFolder = await findOrCreateDriveFolder({ accessToken, name: nextSlug, parentId: productsFolder.id });
+      uploadedCover = await uploadDriveFile({ accessToken, file: coverFile, folderId: productFolder.id, slot: (nextSlug.slice(0, 65).replace(/-+$/,"") || "product") + "-cover" });
+      await makeDriveFilePubliclyReadable({ accessToken, fileId: uploadedCover.id });
+      update.cover_google_drive_file_id = uploadedCover.id;
+      update.cover_image_url = "https://drive.google.com/uc?export=view&id=" + encodeURIComponent(uploadedCover.id);
+    }
+    if (!Object.keys(update).length) return reply({ error: "Tidak ada perubahan yang dikirim." }, 400);
     update.updated_at = new Date().toISOString();
-    const { data, error } = await supabaseAdmin.from("df_store_products").update(update).eq("id", id).select("id,status,featured,format_label,page_count,language").single();
-    if (error) return NextResponse.json({ error: "Produk gagal diperbarui." }, { status: 400 });
-    return NextResponse.json({ success: true, product: data }, { headers: { "Cache-Control": "no-store" } });
-  } catch (_) {
-    return NextResponse.json({ error: "Permintaan tidak valid." }, { status: 400 });
+    const { data, error } = await supabaseAdmin.from("df_store_products").update(update).eq("id", id)
+      .select("id,slug,title,tagline,description,content_summary,price,compare_at_price,product_type,cover_image_url,cover_google_drive_file_id,status,featured,format_label,page_count,language").single();
+    if (error) throw new Error("Produk gagal diperbarui.");
+    if (uploadedCover && current.cover_google_drive_file_id) {
+      try { await deleteDriveFile({ accessToken: await getGoogleDriveAccessToken(), fileId: current.cover_google_drive_file_id }); }
+      catch (cleanupError) { console.error("Previous Store cover cleanup failed:", cleanupError); }
+    }
+    return reply({ success: true, product: data });
+  } catch (error) {
+    if (uploadedCover?.id) {
+      try { await deleteDriveFile({ accessToken: await getGoogleDriveAccessToken(), fileId: uploadedCover.id }); }
+      catch (cleanupError) { console.error("New Store cover cleanup failed:", cleanupError); }
+    }
+    console.error("Admin Store product update failed:", error);
+    return reply({ error: error.message || "Produk gagal diperbarui." }, 400);
   }
 }
