@@ -1,6 +1,6 @@
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
-import EbookDirectory from "./EbookDirectory";
-export const dynamic = "force-dynamic";
+import { withStoreDriveImage } from "@/lib/storeDriveMedia";
+import EbookDirectory from "./EbookDirectory";export const dynamic = "force-dynamic";
 export const revalidate = 0;
 export async function generateMetadata() {
   return {
@@ -16,5 +16,5 @@ export default async function EbookPage() {
     .eq("status", "active").eq("product_type", "ebook")
     .order("featured", { ascending: false }).order("sort_order", { ascending: true }).order("created_at", { ascending: false });
   if (error) console.error("Ebook catalog load failed:", error);
-  return <EbookDirectory products={data || []}/>;
+  return <EbookDirectory products={(data || []).map(withStoreDriveImage)}/>;
 }
