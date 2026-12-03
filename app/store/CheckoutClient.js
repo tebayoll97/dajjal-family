@@ -24,10 +24,11 @@ export default function CheckoutClient({products=[],mode="cart",embedded=false})
    const {data:{session}}=await supabase.auth.getSession();
    const headers={"Content-Type":"application/json"};if(session?.access_token&&!session.user?.is_anonymous)headers.Authorization="Bearer "+session.access_token;
    const response=await fetch("/api/store/checkout",{method:"POST",headers,body:JSON.stringify({productIds:products.map(p=>p.id),customerName:cleanName,customerPhone:cleanPhone})});
-   const result=await response.json();if(!response.ok||!result.snap_token||!result.redirect_url)throw new Error(result.error||"Tautan pembayaran Midtrans belum tersedia. Pesanan belum dapat dilanjutkan.");
+   const result=await response.json();if(!response.ok||!result.snap_token)throw new Error(result.error||"Checkout belum dapat diproses.");
+   const midtransUrl=result.redirect_url||((result.is_production?"https://app.midtrans.com":"https://app.sandbox.midtrans.com")+"/snap/v2/vtweb/"+encodeURIComponent(result.snap_token));
    try{await saveLocalOrder({order_code:result.order_code,customer_name:cleanName,customer_phone:cleanPhone,customer_email:user?.email||"",amount:total,currency:"IDR",payment_status:"pending",created_at:new Date().toISOString(),snap_token:result.snap_token,items:products.map(p=>({product_title:p.title,line_total:Number(p.price)}))});}catch(_){notifyStore("Pesanan dibuat. Simpan kode pesanan: "+result.order_code,"warning");}
    if(mode==="cart")await clearCart().catch(()=>{});
-   window.location.assign(result.redirect_url);
+   window.location.assign(midtransUrl);
   }catch(err){setError(err.message||"Terjadi kesalahan.");}
   finally{setBusy(false);}
  }
@@ -37,7 +38,7 @@ export default function CheckoutClient({products=[],mode="cart",embedded=false})
    <span className={styles.eyebrow}>CHECKOUT / {mode==="cart"?"KERANJANG":"PEMBELIAN LANGSUNG"}</span>
    <h2 className={styles.checkoutHeading}>Periksa pesanan</h2>
    <fieldset className={styles.checkoutFieldset+" "+styles.checkoutSummary}><legend>Ringkasan pembelian</legend>{products.map(p=><div key={p.id} className={styles.checkoutSummaryRow}><span>{p.title}</span><strong>{money(p.price)}</strong></div>)}<div className={styles.checkoutTotal}><strong>Total pembayaran</strong><strong>{money(total)}</strong></div></fieldset>
-   {!payment&&products.length?<form className={styles.checkoutForm} onSubmit={submit}>
+   {products.length?<form className={styles.checkoutForm} onSubmit={submit}>
     <fieldset className={styles.checkoutFieldset}><legend>Data pembeli</legend>
     {user?<p className={styles.emailHint}>Login sebagai <strong>{email}</strong>. Riwayat pesanan tersimpan di akun dan dapat dibuka dari perangkat lain.</p>:<p className={styles.emailHint}>Belanja sebagai tamu. Nomor HP digunakan bersama kode pesanan untuk akses pesanan.</p>}
     <label>Nama lengkap<input value={name} onChange={e=>{setName(e.target.value);saveBuyerProfile({name:e.target.value,phone}).catch(()=>{});}} required minLength={2} maxLength={100} autoComplete="name" placeholder="Nama lengkap"/></label>
