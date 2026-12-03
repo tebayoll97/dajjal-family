@@ -22,7 +22,7 @@ export async function POST(request){
   const serverKey=process.env.MIDTRANS_SERVER_KEY;
   const clientKey=process.env.MIDTRANS_CLIENT_KEY||process.env.NEXT_PUBLIC_MIDTRANS_CLIENT_KEY;
   if(!serverKey||!clientKey)return json({error:"Konfigurasi pembayaran Midtrans belum lengkap. Silakan hubungi admin toko."},503);
-  const {data:products,error:productError}=await supabaseAdmin.from("df_store_products").select("id,slug,title,price,file_path,status").in("id",productIds).eq("status","active");
+  const {data:products,error:productError}=await supabaseAdmin.from("df_store_products").select("id,slug,title,price,status").in("id",productIds).eq("status","active");
   if(productError||!products||products.length!==productIds.length)return json({error:"Salah satu produk tidak tersedia. Muat ulang keranjang."},404);
   const ordered=productIds.map(id=>products.find(p=>p.id===id)).filter(Boolean);
   const amount=ordered.reduce((sum,p)=>sum+Number(p.price),0);
@@ -33,7 +33,7 @@ export async function POST(request){
    user_id:user?.id||null,amount,currency:"IDR",payment_provider:"midtrans",provider_order_id:orderCode,payment_status:"pending"
   }).select("id,order_code,amount").single();
   if(orderError||!order){console.error("Store order creation failed:",orderError);return json({error:"Pesanan belum dapat dibuat. Silakan coba lagi."},500);}
-  const itemRows=ordered.map(p=>({order_id:order.id,product_id:p.id,product_slug:p.slug,product_title:p.title,unit_price:Number(p.price),quantity:1,line_total:Number(p.price),file_path:p.file_path}));
+  const itemRows=ordered.map(p=>({order_id:order.id,product_id:p.id,product_slug:p.slug,product_title:p.title,unit_price:Number(p.price),quantity:1,line_total:Number(p.price)}));
   const {error:itemError}=await supabaseAdmin.from("df_store_order_items").insert(itemRows);
   if(itemError){await supabaseAdmin.from("df_store_orders").delete().eq("id",order.id);console.error("Store order items creation failed:",itemError);return json({error:"Detail pesanan gagal disimpan."},500);}
   const production=process.env.MIDTRANS_IS_PRODUCTION==="true";
