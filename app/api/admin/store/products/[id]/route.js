@@ -40,7 +40,7 @@ export async function PATCH(request, { params }) {
     const body = isForm ? await request.formData() : await request.json();
     const get = (key) => isForm ? body.get(key) : body[key];
     const { data: current, error: currentError } = await supabaseAdmin.from("df_store_products")
-      .select("id,slug,title,cover_google_drive_file_id").eq("id", id).maybeSingle();
+      .select("id,slug,title,product_type,cover_google_drive_file_id").eq("id", id).maybeSingle();
     if (currentError || !current) return reply({ error: "Produk tidak ditemukan." }, 404);
     const update = {};
     const fields = ["title", "tagline", "description", "content_summary"];
@@ -72,8 +72,12 @@ export async function PATCH(request, { params }) {
     }
     if (get("product_type") !== undefined && get("product_type") !== null) {
       const value = String(get("product_type"));
-      if (!["ebook", "download", "template"].includes(value)) return reply({ error: "Jenis produk tidak valid." }, 400);
+      if (!["ebook", "download", "template", "license", "gaming"].includes(value)) return reply({ error: "Jenis produk tidak valid." }, 400);
       update.product_type = value;
+    }
+    if (get("category_tags") !== undefined) {
+      const raw = Array.isArray(get("category_tags")) ? get("category_tags").join(",") : String(get("category_tags") || "");
+      update.category_tags = raw.split(",").map(value => value.trim()).filter(Boolean).slice(0, 20);
     }
     if (get("status") !== undefined && ["draft", "active", "archived"].includes(get("status"))) update.status = get("status");
     if (get("featured") !== undefined) update.featured = get("featured") === true || get("featured") === "true";
@@ -105,11 +109,16 @@ export async function PATCH(request, { params }) {
       update.cover_google_drive_file_id = uploadedCover.id;
       update.cover_image_url = "/api/store/media/" + encodeURIComponent(uploadedCover.id);
     }
-    if (!Object.keys(update).length) return reply({ error: "Tidak ada perubahan yang dikirim." }, 400);
+    const author = get("author") === undefined ? undefined : String(get("author") || "").trim().slice(0, 180);
+    if (!Object.keys(update).length && author === undefined) return reply({ error: "Tidak ada perubahan yang dikirim." }, 400);
     update.updated_at = new Date().toISOString();
     const { data, error } = await supabaseAdmin.from("df_store_products").update(update).eq("id", id)
       .select("id,slug,title,tagline,description,content_summary,price,compare_at_price,product_type,cover_image_url,cover_google_drive_file_id,status,featured,format_label,page_count,language").single();
     if (error) throw new Error("Produk gagal diperbarui.");
+    if ((update.product_type || current.product_type) === "ebook" && author !== undefined) {
+      const { error: ebookError } = await supabaseAdmin.from("df_store_ebook_details").upsert({ product_id: id, author: author || null, publisher: null, updated_at: new Date().toISOString() });
+      if (ebookError) throw new Error("Informasi E-book gagal diperbarui.");
+    }
     if (uploadedCover && current.cover_google_drive_file_id) {
       try { await deleteDriveFile({ accessToken: await getGoogleDriveAccessToken(), fileId: current.cover_google_drive_file_id }); }
       catch (cleanupError) { console.error("Previous Store cover cleanup failed:", cleanupError); }
