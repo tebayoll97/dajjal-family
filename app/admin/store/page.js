@@ -228,14 +228,12 @@ export default function AdminStorePage() {
           <div className={styles.twoCol}>
             <label>Sumber file utama<select value={initialFileProvider} onChange={e => setInitialFileProvider(e.target.value)}>
               <option value="google_drive">Google Drive (file / folder)</option>
-              <option value="external_url">URL eksternal HTTPS</option>
-              <option value="supabase">Upload ke Supabase Storage</option>
             </select></label>
             <label>Nama file / folder<input required maxLength={180} value={initialFileTitle} onChange={e => setInitialFileTitle(e.target.value)} placeholder="Contoh: Folder materi ebook" /></label>
           </div>
-          {initialFileProvider === "supabase" ? <label>File produk (PDF / EPUB / ZIP / DOCX)<input required type="file" accept=".pdf,.epub,.zip,.docx" onChange={e => setProductFile(e.target.files?.[0] || null)} /></label> : <label>URL file / folder<input required type="url" value={initialFileUrl} onChange={e => setInitialFileUrl(e.target.value)} placeholder={initialFileProvider === "google_drive" ? "https://drive.google.com/drive/folders/..." : "https://..." } /></label>}
+          <label>URL file / folder Google Drive<input required type="url" value={initialFileUrl} onChange={e => setInitialFileUrl(e.target.value)} placeholder="https://drive.google.com/drive/folders/..." /></label>
           <div className={styles.coverUpload}><ImageDropzone label="Cover produk" description="JPG, PNG atau WebP · maksimal 8 MB · disimpan di Google Drive pusat" actionLabel="Pilih cover" onFiles={files=>setCoverFile(files[0])}/>{coverPreview ? <img className={styles.coverPreview} src={coverPreview} alt="Preview cover produk"/> : null}{coverFile ? <small>{coverFile.name}</small> : null}</div>
-          <p className={styles.hint}>File utama Supabase maksimal 50 MB; cover maksimal 8 MB. Untuk folder Google Drive, pastikan izin berbagi folder sudah sesuai agar pembeli dapat membuka seluruh file di dalamnya. Produk baru disimpan sebagai draft untuk diperiksa sebelum diterbitkan.</p>
+          <p className={styles.hint}>Cover maksimal 8 MB. File produk dan folder delivery dikelola melalui Google Drive. Pastikan izin berbagi Google Drive sesuai agar pembeli dapat membuka file. Produk baru disimpan sebagai draft untuk diperiksa sebelum diterbitkan.</p>
           <button disabled={saving || !token}>{saving ? "Menyimpan produk..." : "Simpan produk sebagai draft"}</button>
         </form>
       </section> : null}
@@ -278,10 +276,10 @@ export default function AdminStorePage() {
         <form className={styles.form} onSubmit={addDeliveryFile}>
           <label>Nama file<input required maxLength={180} value={deliveryTitle} onChange={e => setDeliveryTitle(e.target.value)} placeholder="Contoh: Workbook bonus.pdf" /></label>
           <div className={styles.twoCol}>
-            <label>Sumber file<select value={deliveryProvider} onChange={e => setDeliveryProvider(e.target.value)}><option value="supabase">Upload Supabase Storage</option><option value="google_drive">Google Drive</option><option value="external_url">URL eksternal HTTPS</option></select></label>
-            {deliveryProvider === "supabase" ? <label>File PDF / EPUB / ZIP / DOCX<input required type="file" accept=".pdf,.epub,.zip,.docx" onChange={e => setDeliveryUpload(e.target.files?.[0] || null)} /></label> : <label>URL file / folder<input required type="url" value={deliveryUrl} onChange={e => setDeliveryUrl(e.target.value)} placeholder="https://drive.google.com/..." /></label>}
+            <label>Sumber file<select value={deliveryProvider} onChange={e => setDeliveryProvider(e.target.value)}><option value="google_drive">Google Drive</option></select></label>
+            <label>URL file / folder Google Drive<input required type="url" value={deliveryUrl} onChange={e => setDeliveryUrl(e.target.value)} placeholder="https://drive.google.com/..." /></label>
           </div>
-          <p className={styles.hint}>Upload Supabase menyimpan file secara privat. Untuk Google Drive, atur izin agar pembeli dapat membuka link. Link eksternal wajib HTTPS.</p>
+          <p className={styles.hint}>Gunakan link file atau folder Google Drive. Pastikan izin berbagi sudah diatur agar pembeli dapat mengakses file.</p>
           <button disabled={saving || !token}>{saving ? "Menyimpan..." : "Tambah file ke produk"}</button>
         </form>
         <div className={styles.list}>
@@ -292,7 +290,7 @@ export default function AdminStorePage() {
         </div>
       </section> : null}
       </section> : null}
-      <ConfirmDialog open={!!deleteTarget} onClose={() => { if (!deleteLoading) setDeleteTarget(null); }} onConfirm={deleteProduct} title="Hapus produk?" description={deleteTarget ? `Produk “${deleteTarget.title}” akan dihapus dari katalog. Riwayat pesanan tetap dipertahankan.` : ""} confirmLabel="Ya, hapus produk" cancelLabel="Tidak, batalkan" confirmVariant="danger" loading={deleteLoading}><p className={styles.confirmNote}>Tindakan ini tidak dapat dibatalkan. File delivery di Storage dan cover produk di Google Drive juga akan dihapus.</p></ConfirmDialog>
+      <ConfirmDialog open={!!deleteTarget} onClose={() => { if (!deleteLoading) setDeleteTarget(null); }} onConfirm={deleteProduct} title="Hapus produk?" description={deleteTarget ? `Produk “${deleteTarget.title}” akan dihapus dari katalog. Riwayat pesanan tetap dipertahankan.` : ""} confirmLabel="Ya, hapus produk" cancelLabel="Tidak, batalkan" confirmVariant="danger" loading={deleteLoading}><p className={styles.confirmNote}>Tindakan ini tidak dapat dibatalkan. File delivery dan cover produk di Google Drive juga akan dihapus.</p></ConfirmDialog>
       {toast ? <div className={styles.toastLayer} role={toast.type === "error" ? "alert" : "status"}><div className={toast.type === "error" ? styles.toastError : styles.toastSuccess}>{toast.message}</div></div> : null}
     </main>
   );
