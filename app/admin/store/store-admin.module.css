@@ -35,3 +35,9 @@
 .toastSuccess{background:var(--df-surface-raised);border:1px solid var(--df-success);color:var(--df-success)}
 .toastError{background:var(--df-surface-raised);border:1px solid var(--df-danger);color:var(--df-danger)}
 @media(max-width:680px){.adminTabs{gap:5px}.adminTab,.adminTabActive{padding:10px 9px;font-size:10px}.productActions{grid-column:2;grid-row:2}}
+
+/* Product form grouped sections — legend sits across the fieldset border. */
+.formGroup{min-width:0;margin:3px 0 5px;padding:13px 13px 14px;border:1px solid var(--df-border);border-radius:13px;display:grid;gap:12px}
+.formGroup legend{padding:0 9px;color:var(--df-primary);font-size:13px;font-weight:800;letter-spacing:-.02em}
+.formGroup label{min-width:0}
+.editPanel .formGroup{background:var(--df-surface)}
