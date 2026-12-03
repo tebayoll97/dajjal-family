@@ -219,19 +219,18 @@ export default function AdminStorePage() {
             <label>Harga jual (IDR)<input required type="number" min="1" step="1" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="49000" /></label>
             <label>Harga pembanding (opsional)<input type="number" min="1" step="1" value={comparePrice} onChange={(e) => setComparePrice(e.target.value)} placeholder="69000" /></label>
           </div>
-          <label>Ringkasan produk<textarea rows="2" maxLength={500} value={summary} onChange={(e) => setSummary(e.target.value)} placeholder="Manfaat utama yang akan diterima pembeli." /></label>
+          <label>Deskripsi singkat<textarea required rows="2" maxLength={500} value={summary} onChange={e=>setSummary(e.target.value)} placeholder="Ringkasan manfaat utama E-book"/></label>
+          <label>Deskripsi lengkap<textarea required rows="4" maxLength={12000} value={description} onChange={e=>setDescription(e.target.value)} placeholder="Jelaskan isi dan manfaat E-book"/></label>
           </fieldset>
           <fieldset className={styles.formGroup}><legend>Informasi tambahan</legend>
           <label>Penulis / Penerbit (opsional)<input maxLength={180} value={author} onChange={e=>setAuthor(e.target.value)} placeholder="Nama penulis atau penerbit"/></label>
           <div className={styles.twoCol}>
-            <label>Format file<input required maxLength="120" value={formatLabel} onChange={(e) => setFormatLabel(e.target.value)} placeholder="Contoh: PDF"/></label>
-            <label>Jumlah halaman (opsional)<input maxLength={120} value={formatLabel} onChange={(e) => setFormatLabel(e.target.value)} placeholder="Contoh: PDF + Bonus / Banyak File" /></label>
             <label>Jumlah halaman (opsional)<input type="number" min="1" max="100000" step="1" value={pageCount} onChange={(e) => setPageCount(e.target.value)} placeholder="Kosongkan jika tidak diketahui" /></label>
           </div>
-          <label>Deskripsi lengkap<textarea rows="4" maxLength={12000} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Jelaskan isi produk, sasaran pembaca, dan hasil yang realistis." /></label>
           <label>Bahasa e-book<select value={ebookLanguage} onChange={e => setEbookLanguage(e.target.value)}><option value="id">Bahasa Indonesia</option><option value="en">English</option><option value="id_en">Bilingual (Indonesia &amp; English)</option><option value="other">Bahasa lainnya</option></select></label>
           </fieldset>
           <fieldset className={styles.formGroup}><legend>File dan harga</legend>
+          <label>Format file<input required maxLength="120" value={formatLabel} onChange={e=>setFormatLabel(e.target.value)} placeholder="Contoh: PDF"/></label>
           <div className={styles.twoCol}>
             <label className={styles.check}><input type="checkbox" checked={featured} onChange={(e) => setFeatured(e.target.checked)} /> Tandai sebagai pilihan utama</label>
           </div>
