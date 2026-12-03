@@ -246,11 +246,11 @@ export default function AdminStorePage() {
             <div className={styles.productInfo}>{p.cover_image_url ? <img className={styles.productCover} src={p.cover_image_url} alt="" /> : <span className={styles.coverFallback}>DV</span>}<div><b>{p.title}</b><span>/{p.slug} · {rupiah(p.price)}</span></div></div>
             <span className={styles.status} data-status={p.status}>{p.status.toUpperCase()}</span>
             <DropdownMenu label="Aksi" className={styles.productActions}>
-              <button type="button" onClick={() => startEditProduct(p)}>Edit info</button>
-              <button type="button" onClick={() => loadDeliveryFiles(p)}>Kelola file</button>
-              <button type="button" onClick={() => updateProduct(p.id, { status: p.status === "active" ? "draft" : "active" })}>{p.status === "active" ? "Jadikan draft" : "Terbitkan"}</button>
-              <button type="button" onClick={() => updateProduct(p.id, { featured: !p.featured })}>{p.featured ? "Lepas pilihan" : "Jadikan pilihan"}</button>
-              <button type="button" className={styles.dangerAction} onClick={() => setDeleteTarget(p)}>Hapus produk</button>
+              <button type="button" onClick={e => { e.currentTarget.closest("details")?.removeAttribute("open"); startEditProduct(p); }}>Edit info</button>
+              <button type="button" onClick={e => { e.currentTarget.closest("details")?.removeAttribute("open"); loadDeliveryFiles(p); }}>Kelola file</button>
+              <button type="button" onClick={e => { e.currentTarget.closest("details")?.removeAttribute("open"); updateProduct(p.id, { status: p.status === "active" ? "draft" : "active" }); }}>{p.status === "active" ? "Jadikan draft" : "Terbitkan"}</button>
+              <button type="button" onClick={e => { e.currentTarget.closest("details")?.removeAttribute("open"); updateProduct(p.id, { featured: !p.featured }); }}>{p.featured ? "Lepas pilihan" : "Jadikan pilihan"}</button>
+              <button type="button" className={styles.dangerAction} onClick={e => { e.currentTarget.closest("details")?.removeAttribute("open"); setDeleteTarget(p); }}>Hapus produk</button>
             </DropdownMenu>
             {editingProduct?.id === p.id ? <div className={styles.editPanel}>
               <div className={styles.editGrid}>
