@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { storeDriveImageUrl } from "@/lib/storeDriveMedia";
@@ -27,8 +26,7 @@ export async function GET(request) {
 export async function POST(request) {
   const auth = await verifyAdmin(request);
   if (!auth.authorized) return reply({ error: auth.error }, auth.status);
-  let uploadedProductPath = null;
-  let uploadedCoverPath = null;
+
   let uploadedDriveCover = null;
   try {
     const form = await request.formData();
@@ -46,7 +44,7 @@ export async function POST(request) {
     const productType = String(form.get("product_type") || "ebook");
     const language = productType === "ebook" ? String(form.get("language") || "id") : null;
     const productFile = form.get("product_file");
-    const deliveryProvider = String(form.get("delivery_provider") || (productFile ? "supabase" : "google_drive"));
+    const deliveryProvider = String(form.get("delivery_provider") || "google_drive");
     const deliveryUrl = String(form.get("delivery_url") || "").trim().slice(0, 2000);
     const deliveryTitle = String(form.get("delivery_title") || (productFile?.name || "")).trim().slice(0, 180);
     const coverFile = form.get("cover_file");
@@ -55,21 +53,15 @@ export async function POST(request) {
     if (pageCount !== null && (!Number.isSafeInteger(pageCount) || pageCount < 1 || pageCount > 100000)) return reply({ error: "Jumlah halaman harus berupa angka bulat antara 1 dan 100.000, atau dikosongkan." }, 400);
     if (!["ebook", "download", "template"].includes(productType)) return reply({ error: "Jenis produk tidak valid." }, 400);
     if (productType === "ebook" && !["id", "en", "id_en", "other"].includes(language)) return reply({ error: "Bahasa e-book tidak valid." }, 400);
-    if (!["supabase", "google_drive", "external_url"].includes(deliveryProvider) || deliveryTitle.length < 1) return reply({ error: "Nama dan sumber file utama wajib diisi." }, 400);
-    if (deliveryProvider === "supabase" && (!productFile || typeof productFile.arrayBuffer !== "function" || productFile.size < 1 || productFile.size > 52428800 || !fileTypes.has(productFile.type))) return reply({ error: "Unggah file PDF, EPUB, ZIP, atau DOCX maksimal 50 MB." }, 400);
-    if (deliveryProvider !== "supabase") {
-      try { const url = new URL(deliveryUrl); if (url.protocol !== "https:" || (deliveryProvider === "google_drive" && !["drive.google.com", "docs.google.com"].includes(url.hostname))) throw new Error(); }
-      catch { return reply({ error: deliveryProvider === "google_drive" ? "URL Google Drive tidak valid." : "URL eksternal harus HTTPS." }, 400); }
+    if (!["google_drive"].includes(deliveryProvider) || deliveryTitle.length < 1) return reply({ error: "Nama dan sumber file utama wajib diisi." }, 400);
+    
+    {
+      try { const url = new URL(deliveryUrl); if (url.protocol !== "https:" || !["drive.google.com", "docs.google.com"].includes(url.hostname)) throw new Error(); }
+      catch { return reply({ error: "URL Google Drive tidak valid." }, 400); }
     }
     const { data: existing } = await supabaseAdmin.from("df_store_products").select("id").eq("slug", slug).maybeSingle();
     if (existing) return reply({ error: "Slug produk sudah digunakan." }, 409);
-    let productPath = null;
-    if (deliveryProvider === "supabase") {
-      productPath = "products/" + randomUUID() + "-" + safeName(productFile.name);
-      const productUpload = await supabaseAdmin.storage.from("df-store-products").upload(productPath, productFile, { contentType: productFile.type, upsert: false });
-      if (productUpload.error) throw new Error("File produk gagal diunggah.");
-      uploadedProductPath = productPath;
-    }
+    const productPath = null;
     let coverUrl = null;
     let coverDriveId = null;
     if (coverFile && typeof coverFile.arrayBuffer === "function" && coverFile.size > 0) {
@@ -97,8 +89,8 @@ export async function POST(request) {
     if (error) throw new Error("Data produk gagal disimpan.");
     const { error: deliveryError } = await supabaseAdmin.from("df_store_product_files").insert({
       product_id: product.id, title: deliveryTitle, provider: deliveryProvider,
-      storage_path: productPath, external_url: deliveryProvider === "supabase" ? null : deliveryUrl,
-      file_name: productFile ? safeName(productFile.name) : null, mime_type: productFile?.type || null,
+      storage_path: null, external_url: deliveryUrl,
+      file_name: null, mime_type: null,
       sort_order: 0, is_active: true,
     });
     if (deliveryError) {
@@ -107,8 +99,6 @@ export async function POST(request) {
     }
     return reply({ success: true, product });
   } catch (error) {
-    if (uploadedProductPath) await supabaseAdmin.storage.from("df-store-products").remove([uploadedProductPath]);
-    if (uploadedCoverPath) await supabaseAdmin.storage.from("df-store-covers").remove([uploadedCoverPath]);
     if (uploadedDriveCover?.id) { try { const accessToken = await getGoogleDriveAccessToken(); await deleteDriveFile({ accessToken, fileId: uploadedDriveCover.id }); } catch (cleanupError) { console.error("Store Drive cover cleanup failed:", cleanupError); } }
     console.error("Admin store product create failed:", error);
     return reply({ error: error.message || "Produk gagal dibuat." }, 400);
