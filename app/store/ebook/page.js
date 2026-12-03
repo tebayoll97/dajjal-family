@@ -1,6 +1,7 @@
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { withStoreDriveImage } from "@/lib/storeDriveMedia";
-import EbookDirectory from "./EbookDirectory";export const dynamic = "force-dynamic";
+import EbookDirectory from "./EbookDirectory";
+export const dynamic = "force-dynamic";
 export const revalidate = 0;
 export async function generateMetadata() {
   return {
