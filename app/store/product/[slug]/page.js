@@ -1,6 +1,7 @@
 import {notFound} from "next/navigation";
 import Link from "next/link";
 import {supabaseAdmin} from "@/lib/supabaseAdmin";
+import {storeDriveImageUrl} from "@/lib/storeDriveMedia";import {supabaseAdmin} from "@/lib/supabaseAdmin";
 import styles from "../../store.module.css";
 import ProductDetailClient from "./ProductDetailClient";
 import SvgIcon from "@/app/components/ui/SvgIcon";
@@ -8,7 +9,7 @@ export const dynamic="force-dynamic";
 export async function generateMetadata({params}){
  const {slug}=await params;const {data}=await supabaseAdmin.from("df_store_products").select("title,content_summary,description,cover_image_url").eq("slug",slug).eq("status","active").maybeSingle();
  const description=data?.content_summary||data?.description||"Lihat detail produk digital di DV FAMILY STORE.";
- const image=data?.cover_image_url||"/store/logo-dv-store.png";
+ const image=(data?.cover_google_drive_file_id ? storeDriveImageUrl(data) : null)||"/store/logo-dv-store.png";
  const productUrl=`https://store.dajjalfamily.com/product/${encodeURIComponent(slug)}`;
  return data?{
   title:data.title+" | DV FAMILY STORE",
@@ -21,5 +22,5 @@ export async function generateMetadata({params}){
 export default async function ProductPage({params}){
  const {slug}=await params;const {data,error}=await supabaseAdmin.from("df_store_products").select("*").eq("slug",slug).eq("status","active").maybeSingle();
  if(error||!data)notFound();
- return <main className={styles.store}><div className={styles.topline}><Link className={styles.brand} href="/"><img className={styles.brandLogo} src="/store/logo-dv-store.png" alt="DV FAMILY STORE"/><span>FAMILY <b>STORE</b></span></Link><div className="df-store-header-actions"><Link href="/cart" aria-label="Keranjang"><SvgIcon name="shopping-cart" size="20px"/></Link></div></div><ProductDetailClient product={data}/></main>;
+ return <main className={styles.store}><div className={styles.topline}><Link className={styles.brand} href="/"><img className={styles.brandLogo} src="/store/logo-dv-store.png" alt="DV FAMILY STORE"/><span>FAMILY <b>STORE</b></span></Link><div className="df-store-header-actions"><Link href="/cart" aria-label="Keranjang"><SvgIcon name="shopping-cart" size="20px"/></Link></div></div><ProductDetailClient product={{...data,cover_image_url:storeDriveImageUrl(data)}}/></main>;
 }
