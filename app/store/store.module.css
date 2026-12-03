@@ -350,3 +350,15 @@
 .orderDownloadAction:disabled{opacity:.6;cursor:wait}
 @media(max-width:560px){.orderCompactHead{gap:7px}.orderCompactIdentity>b{font-size:12px}.orderCompactHead .orderStatus{font-size:10px;padding:4px 7px}.orderProductRow{grid-template-columns:88px minmax(0,1fr);gap:11px}.pendingOrderActions{gap:7px}.orderPaymentAction{min-height:48px;padding:8px 6px;font-size:11px;gap:5px}.orderCancelAction,.orderDownloadAction{min-height:46px}}
 @media(prefers-reduced-motion:reduce){.orderDetailPanel,.orderDetailToggle svg{transition:none}}
+
+
+/* Product attributes: short values share two columns; long values span full width. */
+.productSpecs{display:grid;grid-template-columns:1fr;gap:0}
+.productSpecs>div{display:block;padding:14px 2px;border-bottom:1px solid var(--df-border)}
+.productSpecs dt{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;color:var(--df-text)}
+.productSpecs dt :global(svg){flex:0 0 auto;color:var(--df-primary)}
+.productSpecs dd{margin:5px 0 0 23px;color:var(--df-text-secondary);font-size:12px;font-weight:400;line-height:1.7;overflow-wrap:anywhere}
+.productSpecs .specGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px;row-gap:0}
+.productSpecs .specGrid>section{min-width:0;padding:13px 2px;border-bottom:1px solid var(--df-border)}
+.productSpecs .specLong{grid-column:1/-1}
+@media(max-width:420px){.productSpecs .specGrid{grid-template-columns:1fr}}
