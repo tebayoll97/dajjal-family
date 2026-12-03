@@ -145,7 +145,7 @@ export default function StoreOrders(){
  }
 
  function continuePayment(order){
-  if(!order.snap_token){notifyStore("Sesi pembayaran tidak tersedia. Hubungi admin toko untuk bantuan.", "error");return;}
+  if(!order.redirect_url&&!order.snap_token){notifyStore("Tautan pembayaran tidak tersedia. Hubungi admin toko untuk bantuan.", "error");return;}
   const production=!!order.is_production;
   const url=order.redirect_url||((production?"https://app.midtrans.com":"https://app.sandbox.midtrans.com")+"/snap/v2/vtweb/"+encodeURIComponent(order.snap_token));
   window.location.assign(url);
