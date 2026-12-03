@@ -1,7 +1,7 @@
 import {notFound} from "next/navigation";
 import Link from "next/link";
 import {supabaseAdmin} from "@/lib/supabaseAdmin";
-import {storeDriveImageUrl} from "@/lib/storeDriveMedia";import {supabaseAdmin} from "@/lib/supabaseAdmin";
+import {storeDriveImageUrl} from "@/lib/storeDriveMedia";
 import styles from "../../store.module.css";
 import ProductDetailClient from "./ProductDetailClient";
 import SvgIcon from "@/app/components/ui/SvgIcon";
