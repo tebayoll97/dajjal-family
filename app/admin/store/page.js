@@ -4,6 +4,7 @@ import useAdminAccess from "@/app/components/useAdminAccess";
 import { supabaseAdminClient } from "@/lib/supabaseAdminClient";
 import styles from "./store-admin.module.css";
 import StoreTransactionLogs from "./StoreTransactionLogs";
+import { ImageDropzone } from "@/app/components/ui/ImageDropzone";
 function rupiah(value) { return new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(value || 0)); }
 function slugify(value) { return String(value || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
 export default function AdminStorePage() {
@@ -39,7 +40,7 @@ export default function AdminStorePage() {
   const [deliveryUrl, setDeliveryUrl] = useState("");
   const [deliveryProvider, setDeliveryProvider] = useState("google_drive");
   const [deliveryUpload, setDeliveryUpload] = useState(null);
-  const [deliveryLoading, setDeliveryLoading] = useState(false);
+  const [deliveryLoading, setDeliveryLoading] = useState(false);\n  const [search, setSearch] = useState("");\n  const [statusFilter, setStatusFilter] = useState("all");\n  const [coverPreview, setCoverPreview] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -59,7 +60,7 @@ export default function AdminStorePage() {
     finally { setLoading(false); }
   }, [token]);
 
-  useEffect(() => { if (isAdmin && token) loadProducts(); }, [isAdmin, token, loadProducts]);
+  useEffect(() => { if (isAdmin && token) loadProducts(); }, [isAdmin, token, loadProducts]);\n  useEffect(() => { if (!coverFile) { setCoverPreview(""); return; } const url = URL.createObjectURL(coverFile); setCoverPreview(url); return () => URL.revokeObjectURL(url); }, [coverFile]);
 
   async function createProduct(event) {
     event.preventDefault(); setSaving(true); setError(""); setMessage("");
@@ -69,7 +70,7 @@ export default function AdminStorePage() {
       form.set("tagline", tagline); form.set("content_summary", summary); form.set("description", description);
       form.set("format_label", formatLabel); form.set("page_count", pageCount);
       form.set("price", price); form.set("compare_at_price", comparePrice); form.set("product_type", type); form.set("language", type === "ebook" ? ebookLanguage : "");
-      form.set("featured", String(featured));
+      form.set("featured", String(featured));\n      form.set("status", "draft");
       form.set("delivery_provider", initialFileProvider);
       form.set("delivery_url", initialFileUrl);
       form.set("delivery_title", initialFileTitle);
@@ -129,7 +130,7 @@ export default function AdminStorePage() {
   }
 
   function startEditProduct(product) {
-    setEditingProduct({ id: product.id, product_type: product.product_type || "ebook", language: product.language || "id", format_label: product.format_label || "", page_count: product.page_count ?? product.pages ?? "" });
+    setEditingProduct({ id: product.id, title: product.title || "", slug: product.slug || "", tagline: product.tagline || "", description: product.description || "", content_summary: product.content_summary || "", price: String(product.price ?? ""), compare_at_price: String(product.compare_at_price ?? ""), product_type: product.product_type || "ebook", language: product.language || "id", format_label: product.format_label || "", page_count: product.page_count ?? product.pages ?? "", status: product.status || "draft", featured: !!product.featured, cover_file: null });
   }
 
   async function saveProductMetadata() {
@@ -142,7 +143,7 @@ export default function AdminStorePage() {
     }
     setSaving(true);
     try {
-      const saved = await updateProduct(editingProduct.id, { format_label: editingProduct.format_label, page_count, language: editingProduct.product_type === "ebook" ? editingProduct.language : null });
+      const form = new FormData();\n      for (const key of ["title","slug","tagline","description","content_summary","price","compare_at_price","product_type","language","format_label","status"]) form.set(key, String(editingProduct[key] ?? ""));\n      form.set("page_count", page_count === null ? "" : String(page_count)); form.set("featured", String(editingProduct.featured));\n      if (editingProduct.cover_file) form.set("cover_file", editingProduct.cover_file);\n      const response = await fetch("/api/admin/store/products/" + editingProduct.id, { method: "PATCH", headers: { Authorization: "Bearer " + token }, body: form });\n      const result = await response.json(); if (!response.ok) throw new Error(result.error || "Produk gagal diperbarui.");\n      setMessage("Produk berhasil diperbarui."); await loadProducts(); const saved = true;
       if (saved) setEditingProduct(null);
     } finally { setSaving(false); }
   }
@@ -196,30 +197,40 @@ export default function AdminStorePage() {
             <label>Nama file / folder<input required maxLength={180} value={initialFileTitle} onChange={e => setInitialFileTitle(e.target.value)} placeholder="Contoh: Folder materi ebook" /></label>
           </div>
           {initialFileProvider === "supabase" ? <label>File produk (PDF / EPUB / ZIP / DOCX)<input required type="file" accept=".pdf,.epub,.zip,.docx" onChange={e => setProductFile(e.target.files?.[0] || null)} /></label> : <label>URL file / folder<input required type="url" value={initialFileUrl} onChange={e => setInitialFileUrl(e.target.value)} placeholder={initialFileProvider === "google_drive" ? "https://drive.google.com/drive/folders/..." : "https://..." } /></label>}
-          <label>Cover (JPG / PNG / WebP)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setCoverFile(e.target.files?.[0] || null)} /></label>
-          <p className={styles.hint}>Upload Supabase maksimal 50 MB; cover maksimal 8 MB. Untuk folder Google Drive, pastikan izin berbagi folder sudah sesuai agar pembeli dapat membuka seluruh file di dalamnya. Produk baru disimpan sebagai draft untuk diperiksa sebelum diterbitkan.</p>
-          <button disabled={saving || !token}>{saving ? "Menyimpan produk..." : "Simpan sebagai draft"}</button>
+          <div className={styles.coverUpload}><ImageDropzone label="Cover produk" description="JPG, PNG atau WebP · maksimal 8 MB · disimpan di Google Drive pusat" actionLabel="Pilih cover" onFiles={files=>setCoverFile(files[0])}/>{coverPreview ? <img className={styles.coverPreview} src={coverPreview} alt="Preview cover produk"/> : null}{coverFile ? <small>{coverFile.name}</small> : null}</div>
+          <p className={styles.hint}>File utama Supabase maksimal 50 MB; cover maksimal 8 MB. Untuk folder Google Drive, pastikan izin berbagi folder sudah sesuai agar pembeli dapat membuka seluruh file di dalamnya. Produk baru disimpan sebagai draft untuk diperiksa sebelum diterbitkan.</p>
+          <button disabled={saving || !token}>{saving ? "Menyimpan produk..." : "Simpan produk sebagai draft"}</button>
         </form>
       </section>
       <section className={styles.panel}>
         <div className={styles.panelHead}><div><span>CATALOG</span><h2>Produk tersimpan</h2></div><button type="button" className={styles.refresh} onClick={loadProducts}>Muat ulang</button></div>
-        {loading ? <p className={styles.hint}>Memuat katalog...</p> : products.length ? <div className={styles.list}>{products.map((p) => (
+        {loading ? <p className={styles.hint}>Memuat katalog...</p> : products.length ? <div className={styles.list}>{products.filter(p => (statusFilter === "all" || p.status === statusFilter) && (String(p.title+" "+p.slug).toLowerCase().includes(search.toLowerCase()))).map((p) => (
           <article className={styles.product} key={p.id}>
-            <div className={styles.productInfo}><b>{p.title}</b><span>/{p.slug} · {rupiah(p.price)}</span></div>
+            <div className={styles.productInfo}>{p.cover_image_url ? <img className={styles.productCover} src={p.cover_image_url} alt="" /> : <span className={styles.coverFallback}>DV</span>}<div><b>{p.title}</b><span>/{p.slug} · {rupiah(p.price)}</span></div></div>
             <span className={styles.status} data-status={p.status}>{p.status.toUpperCase()}</span>
             <button type="button" className={styles.smallButton} onClick={() => updateProduct(p.id, { status: p.status === "active" ? "draft" : "active" })}>{p.status === "active" ? "Jadikan draft" : "Terbitkan"}</button>
             <button type="button" className={styles.smallButton} onClick={() => startEditProduct(p)}>Edit info</button>
             <button type="button" className={styles.smallButton} onClick={() => loadDeliveryFiles(p)}>Kelola file</button>
             <button type="button" className={styles.smallButton} onClick={() => updateProduct(p.id, { featured: !p.featured })}>{p.featured ? "Lepas pilihan" : "Jadikan pilihan"}</button>
-            {editingProduct?.id === p.id ? <div className={styles.form}>
-              <label>Format / isi produk<input maxLength={120} value={editingProduct.format_label} onChange={e => setEditingProduct(current => ({ ...current, format_label: e.target.value }))} placeholder="PDF + Bonus / Banyak File" /></label>
-              {editingProduct.product_type === "ebook" ? <label>Bahasa e-book<select value={editingProduct.language} onChange={e => setEditingProduct(current => ({ ...current, language: e.target.value }))}><option value="id">Bahasa Indonesia</option><option value="en">English</option><option value="id_en">Bilingual (Indonesia &amp; English)</option><option value="other">Bahasa lainnya</option></select></label> : null}
-              <label>Jumlah halaman<input type="number" min="1" max="100000" step="1" value={editingProduct.page_count} onChange={e => setEditingProduct(current => ({ ...current, page_count: e.target.value }))} placeholder="Kosongkan jika tidak diketahui" /></label>
-              <div className={styles.twoCol}>
-                <button type="button" disabled={saving} onClick={saveProductMetadata}>{saving ? "Menyimpan..." : "Simpan info"}</button>
-                <button type="button" className={styles.refresh} onClick={() => setEditingProduct(null)}>Batal</button>
+            {editingProduct?.id === p.id ? <div className={styles.editPanel}>
+              <div className={styles.editGrid}>
+                <label>Nama produk<input value={editingProduct.title} onChange={e=>setEditingProduct(v=>({...v,title:e.target.value,slug:v.slug===slugify(v.title)?slugify(e.target.value):v.slug}))} /></label>
+                <label>Slug URL<input value={editingProduct.slug} onChange={e=>setEditingProduct(v=>({...v,slug:slugify(e.target.value)}))} /></label>
+                <label>Tagline<input value={editingProduct.tagline} onChange={e=>setEditingProduct(v=>({...v,tagline:e.target.value}))} /></label>
+                <label>Harga jual<input type="number" min="1" value={editingProduct.price} onChange={e=>setEditingProduct(v=>({...v,price:e.target.value}))} /></label>
+                <label>Harga pembanding<input type="number" min="1" value={editingProduct.compare_at_price} onChange={e=>setEditingProduct(v=>({...v,compare_at_price:e.target.value}))} /></label>
+                <label>Jenis produk<select value={editingProduct.product_type} onChange={e=>setEditingProduct(v=>({...v,product_type:e.target.value}))}><option value="ebook">E-book</option><option value="download">Digital download</option><option value="template">Template</option></select></label>
+                <label>Bahasa<select value={editingProduct.language} onChange={e=>setEditingProduct(v=>({...v,language:e.target.value}))}><option value="id">Indonesia</option><option value="en">English</option><option value="id_en">Bilingual</option><option value="other">Lainnya</option></select></label>
+                <label>Format / isi<input value={editingProduct.format_label} onChange={e=>setEditingProduct(v=>({...v,format_label:e.target.value}))} /></label>
+                <label>Jumlah halaman<input type="number" min="1" max="100000" value={editingProduct.page_count} onChange={e=>setEditingProduct(v=>({...v,page_count:e.target.value}))} /></label>
+                <label>Status<select value={editingProduct.status} onChange={e=>setEditingProduct(v=>({...v,status:e.target.value}))}><option value="draft">Draft</option><option value="active">Aktif</option><option value="archived">Arsip</option></select></label>
               </div>
-            </div> : null}
+              <label>Ringkasan<textarea rows="2" value={editingProduct.content_summary} onChange={e=>setEditingProduct(v=>({...v,content_summary:e.target.value}))}/></label>
+              <label>Deskripsi lengkap<textarea rows="4" value={editingProduct.description} onChange={e=>setEditingProduct(v=>({...v,description:e.target.value}))}/></label>
+              <label className={styles.check}><input type="checkbox" checked={editingProduct.featured} onChange={e=>setEditingProduct(v=>({...v,featured:e.target.checked}))}/> Produk pilihan</label>
+              <div className={styles.coverEdit}><ImageDropzone label="Ganti cover produk" description="JPG, PNG atau WebP · maksimal 8 MB · disimpan ke Google Drive pusat" actionLabel="Pilih cover" onFiles={files=>setEditingProduct(v=>({...v,cover_file:files[0]}))}/>{editingProduct.cover_file ? <span>{editingProduct.cover_file.name}</span> : null}</div>
+              <div className={styles.editActions}><button type="button" disabled={saving} onClick={saveProductMetadata}>{saving ? "Menyimpan..." : "Simpan perubahan"}</button><button type="button" className={styles.refresh} onClick={()=>setEditingProduct(null)}>Batal</button></div>
+            </div> : null}}
           </article>
         ))}</div> : <p className={styles.hint}>Belum ada produk. Tambahkan produk pertama melalui formulir di atas.</p>}
       </section>
