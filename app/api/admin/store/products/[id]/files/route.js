@@ -20,7 +20,7 @@ export async function POST(request,{params}){
   try{
   const {id}=await params;const contentType=request.headers.get("content-type")||"";
   let body={},file=null;
-  if(contentType.includes("multipart/form-data")){const form=await request.formData();body={title:form.get("title"),provider:form.get("provider")};file=form.get("file");}
+  if(contentType.includes("multipart/form-data")){const form=await request.formData();body={title:form.get("title"),provider:form.get("provider"),external_url:form.get("external_url")};}
   else body=await request.json();
   const title=typeof body.title==="string"?body.title.trim().slice(0,180):"";
   const provider=["google_drive"].includes(body.provider)?body.provider:"";
