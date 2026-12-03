@@ -7,7 +7,7 @@ const reply=(data,status=200)=>NextResponse.json(data,{status,headers});
 export async function POST(request){try{
  const body=await request.json();const orderCode=typeof body.orderCode==="string"?body.orderCode.trim():"";
  const {user,error:authError}=await getStoreUser(request);if(authError)return reply({error:authError},401);
- const {data:order,error}=await supabaseAdmin.from("df_store_orders").select("id,order_code,user_id,customer_phone,customer_email,payment_status").eq("order_code",orderCode).maybeSingle();
+ const {data:order,error}=await supabaseAdmin.from("df_store_orders").select("id,order_code,provider_order_id,user_id,customer_phone,customer_email,payment_status").eq("order_code",orderCode).maybeSingle();
  if(error||!order)return reply({error:"Pesanan tidak ditemukan."},404);
  if(order.user_id){if(!user||user.id!==order.user_id)return reply({error:"Pesanan tidak ditemukan."},404);}
  else{ /* Guest order codes are high-entropy references; confirmation is handled by the Store dialog. */ }
@@ -15,7 +15,7 @@ export async function POST(request){try{
  if(order.payment_status!=="pending")return reply({error:"Pesanan ini sudah tidak menunggu pembayaran."},409);
  const serverKey=process.env.MIDTRANS_SERVER_KEY;if(!serverKey)return reply({error:"Pembatalan pembayaran belum tersedia. Hubungi admin."},503);
  const production=process.env.MIDTRANS_IS_PRODUCTION==="true";const base=production?"https://api.midtrans.com":"https://api.sandbox.midtrans.com";const auth=Buffer.from(serverKey+":").toString("base64");
- const gateway=await fetch(base+"/v2/"+encodeURIComponent(order.order_code)+"/cancel",{method:"POST",headers:{Authorization:"Basic "+auth,Accept:"application/json"},signal:AbortSignal.timeout(12000),cache:"no-store"});
+ const gateway=await fetch(base+"/v2/"+encodeURIComponent(order.provider_order_id||order.order_code)+"/cancel",{method:"POST",headers:{Authorization:"Basic "+auth,Accept:"application/json"},signal:AbortSignal.timeout(12000),cache:"no-store"});
  const result=await gateway.json().catch(()=>({}));
  if(!gateway.ok&&!["cancel","expire","deny","failure"].includes(String(result.transaction_status||"").toLowerCase()))return reply({error:"Penyedia pembayaran belum mengonfirmasi pembatalan. Silakan muat ulang status pesanan."},502);
  const {data:updatedOrder,error:updateError}=await supabaseAdmin.from("df_store_orders").update({payment_status:"cancelled",updated_at:new Date().toISOString(),provider_payload:result}).eq("id",order.id).eq("payment_status","pending").select("payment_status").maybeSingle();
