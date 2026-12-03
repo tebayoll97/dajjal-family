@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { verifyAdmin } from "@/lib/adminAuth";
+import { storeDriveImageUrl } from "@/lib/storeDriveMedia";import { verifyAdmin } from "@/lib/adminAuth";
 import { getGoogleDriveAccessToken, findOrCreateDriveFolder, uploadDriveFile, makeDriveFilePubliclyReadable, deleteDriveFile } from "@/lib/googleDriveStorage";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -106,7 +107,7 @@ export async function PATCH(request, { params }) {
       uploadedCover = await uploadDriveFile({ accessToken, file: coverFile, folderId: productFolder.id, slot: (nextSlug.slice(0, 65).replace(/-+$/,"") || "product") + "-cover" });
       await makeDriveFilePubliclyReadable({ accessToken, fileId: uploadedCover.id });
       update.cover_google_drive_file_id = uploadedCover.id;
-      update.cover_image_url = "https://drive.google.com/uc?export=view&id=" + encodeURIComponent(uploadedCover.id);
+      update.cover_image_url = "/api/store/media/" + encodeURIComponent(uploadedCover.id);
     }
     if (!Object.keys(update).length) return reply({ error: "Tidak ada perubahan yang dikirim." }, 400);
     update.updated_at = new Date().toISOString();
@@ -117,7 +118,7 @@ export async function PATCH(request, { params }) {
       try { await deleteDriveFile({ accessToken: await getGoogleDriveAccessToken(), fileId: current.cover_google_drive_file_id }); }
       catch (cleanupError) { console.error("Previous Store cover cleanup failed:", cleanupError); }
     }
-    return reply({ success: true, product: data });
+    return reply({ success: true, product: { ...data, cover_image_url: storeDriveImageUrl(data) } });
   } catch (error) {
     if (uploadedCover?.id) {
       try { await deleteDriveFile({ accessToken: await getGoogleDriveAccessToken(), fileId: uploadedCover.id }); }
