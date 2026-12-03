@@ -13,7 +13,7 @@ export async function generateMetadata() {
 }
 export default async function EbookPage() {
   const { data, error } = await supabaseAdmin.from("df_store_products")
-    .select("id,slug,title,tagline,description,content_summary,product_type,price,compare_at_price,cover_image_url,featured")
+    .select("id,slug,title,tagline,description,content_summary,product_type,price,compare_at_price,cover_image_url,cover_google_drive_file_id,featured")
     .eq("status", "active").eq("product_type", "ebook")
     .order("featured", { ascending: false }).order("sort_order", { ascending: true }).order("created_at", { ascending: false });
   if (error) console.error("Ebook catalog load failed:", error);
