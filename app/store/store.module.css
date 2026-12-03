@@ -327,7 +327,7 @@
 .orderIndex{flex:0 0 auto;color:var(--df-text-muted);font-size:12px;font-weight:750}
 .orderCompactIdentity>b{min-width:0;overflow-wrap:anywhere;font-size:13px;line-height:1.45}
 .orderCompactHead .orderStatus{flex:0 1 auto}
-.orderDetailToggleRow{display:flex;justify-content:flex-end;margin-top:12px}
+.orderDetailToggleRow{display:flex;justify-content:center;margin-top:12px}.orderDetailToggleBottom{margin-top:14px;padding-top:8px;border-top:1px solid var(--df-border)}
 .orderDetailToggle{display:inline-flex;align-items:center;justify-content:flex-end;gap:7px;min-height:38px;padding:6px 0 6px 12px;border:0;background:transparent;color:var(--df-text-secondary);font:inherit;font-size:12px;font-weight:750;cursor:pointer}
 .orderDetailToggle svg{transition:transform var(--df-duration-normal) var(--df-motion-standard)}
 .orderDetailToggle .chevronExpanded{transform:rotate(180deg)}
@@ -394,3 +394,7 @@
 .catalogCardBodyTop{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:20px;margin-bottom:5px}
 .catalogCardBodyTop .productType{margin-right:auto}
 .catalogCardBodyTop .featured{position:static;margin-left:auto;display:inline-flex;align-items:center}
+
+/* Payment action is visible on the collapsed order card. */
+.orderCardPaymentAction{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;margin-top:12px;padding:10px 14px;border:1px solid var(--df-info,#2868ad);border-radius:var(--df-radius-md);background:var(--df-info,#245a98);color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.orderCardPaymentAction:disabled{opacity:.55;cursor:wait}
