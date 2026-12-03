@@ -18,10 +18,13 @@ export async function GET(request) {
   const auth = await verifyAdmin(request);
   if (!auth.authorized) return reply({ error: auth.error }, auth.status);
   const { data, error } = await supabaseAdmin.from("df_store_products")
-    .select("id,slug,title,tagline,price,compare_at_price,product_type,cover_image_url,cover_google_drive_file_id,status,featured,format_label,page_count,pages,language,created_at")
+    .select("id,slug,title,tagline,description,content_summary,price,compare_at_price,product_type,cover_image_url,cover_google_drive_file_id,status,featured,format_label,page_count,pages,language,category_tags,created_at")
     .order("created_at", { ascending: false });
   if (error) return reply({ error: "Tidak dapat memuat produk." }, 500);
-  return reply({ products: (data || []).map(product => ({ ...product, cover_image_url: storeDriveImageUrl(product) })) });
+  const ids = (data || []).map(product => product.id);
+  const { data: ebookRows } = ids.length ? await supabaseAdmin.from("df_store_ebook_details").select("product_id,author,publisher").in("product_id", ids) : { data: [] };
+  const ebookMap = new Map((ebookRows || []).map(row => [row.product_id, row]));
+  return reply({ products: (data || []).map(product => ({ ...product, author: ebookMap.get(product.id)?.author || "", publisher: ebookMap.get(product.id)?.publisher || "", cover_image_url: storeDriveImageUrl(product) })) });
 }
 export async function POST(request) {
   const auth = await verifyAdmin(request);
