@@ -145,36 +145,12 @@ export default function StoreOrders(){
  }
 
  function continuePayment(order){
-  if(order.redirect_url){window.open(order.redirect_url,"_blank","noopener,noreferrer");return;}
-  changePaymentMethod(order);
+  if(!order.snap_token){notifyStore("Sesi pembayaran tidak tersedia. Hubungi admin toko untuk bantuan.", "error");return;}
+  const production=!!order.is_production;
+  const url=order.redirect_url||((production?"https://app.midtrans.com":"https://app.sandbox.midtrans.com")+"/snap/v2/vtweb/"+encodeURIComponent(order.snap_token));
+  window.location.assign(url);
  }
-
- async function changePaymentMethod(order){
-  if(!order.snap_token){notifyStore("Sesi pembayaran tidak tersedia. Gunakan Lanjutkan Pembayaran atau hubungi admin.","error");return;}
-  setBusy(order.order_code);
-  try{
-   const production=!!order.is_production;
-   const clientKey=order.client_key||"";
-   if(!clientKey)throw new Error("Konfigurasi pembayaran belum tersedia.");
-   const source=production?"https://app.midtrans.com/snap/snap.js":"https://app.sandbox.midtrans.com/snap/snap.js";
-   if(!window.snap?.pay){
-    await new Promise((resolve,reject)=>{
-     const existing=document.querySelector('script[data-df-midtrans-snap="true"]');
-     if(existing){existing.addEventListener("load",resolve,{once:true});existing.addEventListener("error",()=>reject(new Error("Gagal memuat pembayaran Midtrans.")),{once:true});return;}
-     const script=document.createElement("script");script.src=source;script.dataset.clientKey=clientKey;script.dataset.dfMidtransSnap="true";script.async=true;
-     script.onload=resolve;script.onerror=()=>reject(new Error("Gagal memuat pembayaran Midtrans."));document.head.appendChild(script);
-    });
-   }
-   if(!window.snap?.pay)throw new Error("Panel pembayaran belum siap. Coba lagi.");
-   window.snap.pay(order.snap_token,{
-    onSuccess:()=>{notifyStore("Pembayaran berhasil dikirim. Status akan diperbarui setelah verifikasi Midtrans.");refresh();},
-    onPending:()=>{notifyStore("Silakan selesaikan pembayaran dengan metode yang dipilih.");refresh();},
-    onError:()=>notifyStore("Pembayaran belum berhasil. Silakan coba metode lain.","error"),
-    onClose:()=>refresh()
-   });
-  }catch(e){notifyStore(e.message||"Metode pembayaran belum dapat dibuka.","error");}
-  finally{setBusy("");}
- }
+ async function changePaymentMethod(order){continuePayment(order);}
 
  async function loadDownloads(order){
   setBusy(order.order_code);
