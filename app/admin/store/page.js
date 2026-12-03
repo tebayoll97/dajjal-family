@@ -261,23 +261,33 @@ export default function AdminStorePage() {
               <button type="button" className={styles.dangerAction} onClick={e => { e.currentTarget.closest("details")?.removeAttribute("open"); setDeleteTarget(p); }}>Hapus produk</button>
             </DropdownMenu>
             {editingProduct?.id === p.id ? <div className={styles.editPanel}>
-              <div className={styles.editGrid}>
-                <label>Nama produk<input value={editingProduct.title} onChange={e=>setEditingProduct(v=>({...v,title:e.target.value,slug:v.slug===slugify(v.title)?slugify(e.target.value):v.slug}))} /></label>
-                <label>Slug URL<input value={editingProduct.slug} onChange={e=>setEditingProduct(v=>({...v,slug:slugify(e.target.value)}))} /></label>
-                <label>Tagline<input value={editingProduct.tagline} onChange={e=>setEditingProduct(v=>({...v,tagline:e.target.value}))} /></label>
-                <label>Harga jual<input type="number" min="1" value={editingProduct.price} onChange={e=>setEditingProduct(v=>({...v,price:e.target.value}))} /></label>
-                <label>Harga pembanding<input type="number" min="1" value={editingProduct.compare_at_price} onChange={e=>setEditingProduct(v=>({...v,compare_at_price:e.target.value}))} /></label>
-                <label>Jenis produk<select value={editingProduct.product_type} onChange={e=>setEditingProduct(v=>({...v,product_type:e.target.value}))}><option value="ebook">E-book</option><option value="download">Digital download</option><option value="template">Template</option></select></label>
-                <label>Bahasa<select value={editingProduct.language} onChange={e=>setEditingProduct(v=>({...v,language:e.target.value}))}><option value="id">Indonesia</option><option value="en">English</option><option value="id_en">Bilingual</option><option value="other">Lainnya</option></select></label>
-                <label>Format / isi<input value={editingProduct.format_label} onChange={e=>setEditingProduct(v=>({...v,format_label:e.target.value}))} /></label>
-                <label>Jumlah halaman<input type="number" min="1" max="100000" value={editingProduct.page_count} onChange={e=>setEditingProduct(v=>({...v,page_count:e.target.value}))} /></label>
-                <label>Status<select value={editingProduct.status} onChange={e=>setEditingProduct(v=>({...v,status:e.target.value}))}><option value="draft">Draft</option><option value="active">Aktif</option><option value="archived">Arsip</option></select></label>
-              </div>
-              <label>Ringkasan<textarea rows="2" value={editingProduct.content_summary} onChange={e=>setEditingProduct(v=>({...v,content_summary:e.target.value}))}/></label>
-              <label>Deskripsi lengkap<textarea rows="4" value={editingProduct.description} onChange={e=>setEditingProduct(v=>({...v,description:e.target.value}))}/></label>
-              <label className={styles.check}><input type="checkbox" checked={editingProduct.featured} onChange={e=>setEditingProduct(v=>({...v,featured:e.target.checked}))}/> Produk pilihan</label>
-              <div className={styles.coverEdit}><ImageDropzone label="Ganti cover produk" description="JPG, PNG atau WebP · maksimal 8 MB · disimpan ke Google Drive pusat" actionLabel="Pilih cover" onFiles={files=>setEditingProduct(v=>({...v,cover_file:files[0]}))}/>{editingProduct.cover_file ? <span>{editingProduct.cover_file.name}</span> : null}</div>
-              <div className={styles.editActions}><button type="button" disabled={saving} onClick={saveProductMetadata}>{saving ? "Menyimpan..." : "Simpan perubahan"}</button><button type="button" className={styles.refresh} onClick={()=>setEditingProduct(null)}>Batal</button></div>
+              <label>Jenis produk<input value={editingProduct.product_type === "ebook" ? "E-book" : editingProduct.product_type} disabled/></label>
+              {editingProduct.product_type === "ebook" ? <>
+                <fieldset className={styles.formGroup}><legend>Informasi utama</legend>
+                  <label>Judul E-book<input required value={editingProduct.title} onChange={e=>setEditingProduct(v=>({...v,title:e.target.value}))}/></label>
+                  <label>Kategori<input value={editingProduct.category_tags} onChange={e=>setEditingProduct(v=>({...v,category_tags:e.target.value}))} placeholder="Spiritual, Pengembangan Diri"/></label>
+                  <label>Deskripsi singkat<textarea rows="2" value={editingProduct.content_summary} onChange={e=>setEditingProduct(v=>({...v,content_summary:e.target.value}))}/></label>
+                  <label>Deskripsi lengkap<textarea rows="4" value={editingProduct.description} onChange={e=>setEditingProduct(v=>({...v,description:e.target.value}))}/></label>
+                </fieldset>
+                <fieldset className={styles.formGroup}><legend>Informasi tambahan</legend>
+                  <label>Penulis / Penerbit (opsional)<input value={editingProduct.author} onChange={e=>setEditingProduct(v=>({...v,author:e.target.value}))}/></label>
+                  <div className={styles.twoCol}>
+                    <label>Jumlah halaman<input type="number" min="1" max="100000" value={editingProduct.page_count} onChange={e=>setEditingProduct(v=>({...v,page_count:e.target.value}))}/></label>
+                    <label>Bahasa<select value={editingProduct.language} onChange={e=>setEditingProduct(v=>({...v,language:e.target.value}))}><option value="id">Indonesia</option><option value="en">English</option><option value="id_en">Bilingual</option><option value="other">Lainnya</option></select></label>
+                  </div>
+                </fieldset>
+                <fieldset className={styles.formGroup}><legend>File dan harga</legend>
+                  <label>Format file<input value={editingProduct.format_label} onChange={e=>setEditingProduct(v=>({...v,format_label:e.target.value}))}/></label>
+                  <div className={styles.twoCol}>
+                    <label>Harga<input type="number" min="1" value={editingProduct.price} onChange={e=>setEditingProduct(v=>({...v,price:e.target.value}))}/></label>
+                    <label>Harga coret<input type="number" min="1" value={editingProduct.compare_at_price} onChange={e=>setEditingProduct(v=>({...v,compare_at_price:e.target.value}))}/></label>
+                  </div>
+                  <label>Status<select value={editingProduct.status} onChange={e=>setEditingProduct(v=>({...v,status:e.target.value}))}><option value="draft">Draft</option><option value="active">Aktif</option><option value="archived">Arsip</option></select></label>
+                  <div className={styles.coverEdit}><ImageDropzone label="Ganti cover E-book" description="JPG, PNG atau WebP · maksimal 8 MB · Google Drive" actionLabel="Pilih cover" onFiles={files=>setEditingProduct(v=>({...v,cover_file:files[0]}))}/>{editingProduct.cover_file?<span>{editingProduct.cover_file.name}</span>:null}</div>
+                </fieldset>
+                <label className={styles.check}><input type="checkbox" checked={editingProduct.featured} onChange={e=>setEditingProduct(v=>({...v,featured:e.target.checked}))}/> Produk pilihan</label>
+                <div className={styles.editActions}><button type="button" disabled={saving} onClick={saveProductMetadata}>{saving?"Menyimpan...":"Simpan perubahan"}</button><button type="button" className={styles.refresh} onClick={()=>setEditingProduct(null)}>Batal</button></div>
+              </> : <p className={styles.hint}>Form jenis produk ini belum tersedia.</p>}
             </div> : null}
           </article>
         ))}</div> : <p className={styles.hint}>Belum ada produk. Tambahkan produk pertama melalui formulir di atas.</p>}
