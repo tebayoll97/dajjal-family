@@ -352,6 +352,9 @@
 @media(prefers-reduced-motion:reduce){.orderDetailPanel,.orderDetailToggle svg{transition:none}}
 
 
+/* Preserve admin-entered paragraph breaks in product detail copy. */
+.productDescriptionText{white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;line-height:1.85;text-align:left}
+
 /* Product attributes: short values share two columns; long values span full width. */
 .productSpecs{display:grid;grid-template-columns:1fr;gap:0}
 .productSpecs>div{display:block;padding:14px 2px;border-bottom:1px solid var(--df-border)}
