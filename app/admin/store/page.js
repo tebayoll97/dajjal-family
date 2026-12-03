@@ -212,8 +212,9 @@ export default function AdminStorePage() {
           <label>Jenis produk<select value={type} onChange={e=>setType(e.target.value)}><option value="ebook">E-book</option><option value="license">License</option><option value="gaming">Gaming</option><option value="template">Template</option></select></label>
           {type === "ebook" ? <>
           <fieldset className={styles.formGroup}><legend>Informasi utama</legend>
-          <label>Nama produk<input required minLength={3} maxLength={140} value={title} onChange={(e) => { setTitle(e.target.value); if (!slugEdited) setSlug(slugify(e.target.value)); }} placeholder="Contoh: Panduan Strategi Kill Day" /></label>
+          <label>Judul E-book<input required minLength={3} maxLength={140} value={title} onChange={(e) => { setTitle(e.target.value); if (!slugEdited) setSlug(slugify(e.target.value)); }} placeholder="Contoh: Panduan Strategi Kill Day" /></label>
           <label>Kategori<input required maxLength={500} value={categoryInput} onChange={e=>setCategoryInput(e.target.value)} placeholder="Spiritual, Pengembangan Diri, Filsafat"/></label>
+          <label>Deskripsi lengkap<textarea required rows="4" maxLength="12000" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Jelaskan isi produk, sasaran pembaca, dan hasil yang realistis."/></label>
           <div className={styles.twoCol}>
             <label>Harga jual (IDR)<input required type="number" min="1" step="1" value={price} onChange={(e) => setPrice(e.target.value)} placeholder="49000" /></label>
             <label>Harga pembanding (opsional)<input type="number" min="1" step="1" value={comparePrice} onChange={(e) => setComparePrice(e.target.value)} placeholder="69000" /></label>
@@ -223,7 +224,8 @@ export default function AdminStorePage() {
           <fieldset className={styles.formGroup}><legend>Informasi tambahan</legend>
           <label>Penulis / Penerbit (opsional)<input maxLength={180} value={author} onChange={e=>setAuthor(e.target.value)} placeholder="Nama penulis atau penerbit"/></label>
           <div className={styles.twoCol}>
-            <label>Format / isi produk (opsional)<input maxLength={120} value={formatLabel} onChange={(e) => setFormatLabel(e.target.value)} placeholder="Contoh: PDF + Bonus / Banyak File" /></label>
+            <label>Format file<input required maxLength="120" value={formatLabel} onChange={(e) => setFormatLabel(e.target.value)} placeholder="Contoh: PDF"/></label>
+            <label>Jumlah halaman (opsional)<input maxLength={120} value={formatLabel} onChange={(e) => setFormatLabel(e.target.value)} placeholder="Contoh: PDF + Bonus / Banyak File" /></label>
             <label>Jumlah halaman (opsional)<input type="number" min="1" max="100000" step="1" value={pageCount} onChange={(e) => setPageCount(e.target.value)} placeholder="Kosongkan jika tidak diketahui" /></label>
           </div>
           <label>Deskripsi lengkap<textarea rows="4" maxLength={12000} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Jelaskan isi produk, sasaran pembaca, dan hasil yang realistis." /></label>
