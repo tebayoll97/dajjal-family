@@ -22,7 +22,8 @@ export async function POST(request){try{
   if(filesError)productFiles=[{title:item.product_title,provider:"supabase",storage_path:item.file_path,file_name:null}];
   for(const file of productFiles){
    if(file.provider==="google_drive"||file.provider==="external_url"){if(/^https:\/\//i.test(file.external_url||""))downloads.push({product_title:item.product_title,title:file.title,url:file.external_url,action:"open",provider:file.provider});}
-   else{const {data,error}=await supabaseAdmin.storage.from("df-store-products").createSignedUrl(file.storage_path||item.file_path,300,{download:file.file_name||true});if(error||!data?.signedUrl)return reply({error:"Salah satu file belum dapat diakses. Hubungi admin toko."},503);downloads.push({product_title:item.product_title,title:file.title,url:data.signedUrl,action:"download",provider:"supabase"});}
+   else{return reply({error:"File produk harus menggunakan Google Drive. Hubungi admin untuk memperbarui tautan file."},503);}
+
   }
  }
  if(!downloads.length)return reply({error:"File produk belum tersedia. Hubungi admin."},404);
