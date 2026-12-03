@@ -5,6 +5,9 @@ import { supabaseAdminClient } from "@/lib/supabaseAdminClient";
 import styles from "./store-admin.module.css";
 import StoreTransactionLogs from "./StoreTransactionLogs";
 import { ImageDropzone } from "@/app/components/ui/ImageDropzone";
+import { DropdownMenu } from "@/app/components/ui/DropdownMenu";
+import { ConfirmDialog } from "@/app/components/ui/ConfirmDialog";
+import { notifyStore } from "@/app/components/ui/StoreToast";
 function rupiah(value) { return new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(value || 0)); }
 function slugify(value) { return String(value || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
 export default function AdminStorePage() {
@@ -13,8 +16,10 @@ export default function AdminStorePage() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
+  const [activeTab, setActiveTab] = useState("transactions");
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleteLoading, setDeleteLoading] = useState(false);
+  const [toast, setToast] = useState(null);
   const [title, setTitle] = useState("");
   const [slug, setSlug] = useState("");
   const [slugEdited, setSlugEdited] = useState(false);
@@ -46,6 +51,12 @@ export default function AdminStorePage() {
   const [coverPreview, setCoverPreview] = useState("");
 
   useEffect(() => {
+    const onToast = event => setToast({ ...event.detail, id: Date.now() });
+    window.addEventListener("df-store-toast", onToast);
+    return () => window.removeEventListener("df-store-toast", onToast);
+  }, []);
+  useEffect(() => { if (!toast) return; const timer = window.setTimeout(() => setToast(null), 4000); return () => window.clearTimeout(timer); }, [toast]);
+  useEffect(() => {
     let active = true;
     supabaseAdminClient.auth.getSession().then(({ data }) => { if (active) setToken(data.session?.access_token || ""); });
     return () => { active = false; };
@@ -53,13 +64,13 @@ export default function AdminStorePage() {
 
   const loadProducts = useCallback(async () => {
     if (!token) return;
-    setLoading(true); setError("");
+    setLoading(true); notifyStore("", "error");
     try {
       const response = await fetch("/api/admin/store/products", { headers: { Authorization: "Bearer " + token }, cache: "no-store" });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Produk gagal dimuat.");
       setProducts(result.products || []);
-    } catch (e) { setError(e.message); }
+    } catch (e) { notifyStore(e.message, "error"); }
     finally { setLoading(false); }
   }, [token]);
 
@@ -67,7 +78,7 @@ export default function AdminStorePage() {
   useEffect(() => { if (!coverFile) { setCoverPreview(""); return; } const url = URL.createObjectURL(coverFile); setCoverPreview(url); return () => URL.revokeObjectURL(url); }, [coverFile]);
 
   async function createProduct(event) {
-    event.preventDefault(); setSaving(true); setError(""); setMessage("");
+    event.preventDefault(); setSaving(true); notifyStore("", "error"); notifyStore("");
     try {
       const form = new FormData();
       form.set("title", title); form.set("slug", slug || slugify(title));
@@ -84,29 +95,29 @@ export default function AdminStorePage() {
       const response = await fetch("/api/admin/store/products", { method: "POST", headers: { Authorization: "Bearer " + token }, body: form });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Produk gagal dibuat.");
-      setMessage("Produk berhasil disimpan sebagai draft.");
+      notifyStore("Produk berhasil disimpan sebagai draft.");
       setTitle(""); setSlug(""); setSlugEdited(false); setTagline(""); setSummary(""); setDescription(""); setFormatLabel(""); setPageCount("");
       setPrice(""); setComparePrice(""); setType("ebook"); setEbookLanguage("id"); setFeatured(false); setProductFile(null); setCoverFile(null); setInitialFileProvider("google_drive"); setInitialFileUrl(""); setInitialFileTitle("");
       event.target.reset();
       await loadProducts();
-    } catch (e) { setError(e.message); }
+    } catch (e) { notifyStore(e.message, "error"); }
     finally { setSaving(false); }
   }
 
   async function loadDeliveryFiles(product) {
-    setDeliveryProduct(product); setDeliveryFiles([]); setDeliveryLoading(true); setError("");
+    setDeliveryProduct(product); setDeliveryFiles([]); setDeliveryLoading(true); notifyStore("", "error");
     try {
       const response = await fetch("/api/admin/store/products/" + product.id + "/files", { headers: { Authorization: "Bearer " + token }, cache: "no-store" });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Daftar file gagal dimuat.");
       setDeliveryFiles(result.files || []);
-    } catch (e) { setError(e.message); }
+    } catch (e) { notifyStore(e.message, "error"); }
     finally { setDeliveryLoading(false); }
   }
 
   async function addDeliveryFile(event) {
     event.preventDefault(); if (!deliveryProduct) return;
-    setSaving(true); setError(""); setMessage("");
+    setSaving(true); notifyStore("", "error"); notifyStore("");
     try {
       const form = new FormData(); form.set("title", deliveryTitle); form.set("provider", deliveryProvider);
       if (deliveryProvider === "supabase") { if (!deliveryUpload) throw new Error("Pilih file yang akan diunggah."); form.set("file", deliveryUpload); }
@@ -116,9 +127,9 @@ export default function AdminStorePage() {
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "File gagal ditambahkan.");
-      setDeliveryTitle(""); setDeliveryUrl(""); setDeliveryUpload(null); setMessage("File delivery berhasil ditambahkan.");
+      setDeliveryTitle(""); setDeliveryUrl(""); setDeliveryUpload(null); notifyStore("File delivery berhasil ditambahkan.");
       await loadDeliveryFiles(deliveryProduct);
-    } catch (e) { setError(e.message); }
+    } catch (e) { notifyStore(e.message, "error"); }
     finally { setSaving(false); }
   }
 
@@ -131,7 +142,7 @@ export default function AdminStorePage() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Status file gagal diperbarui.");
       await loadDeliveryFiles(deliveryProduct);
-    } catch (e) { setError(e.message); }
+    } catch (e) { notifyStore(e.message, "error"); }
   }
 
   function startEditProduct(product) {
@@ -143,7 +154,7 @@ export default function AdminStorePage() {
     const rawPages = String(editingProduct.page_count ?? "").trim();
     const page_count = rawPages ? Number(rawPages) : null;
     if (page_count !== null && (!Number.isSafeInteger(page_count) || page_count < 1 || page_count > 100000)) {
-      setError("Jumlah halaman harus berupa angka bulat antara 1 dan 100.000, atau dikosongkan.");
+      notifyStore("Jumlah halaman harus berupa angka bulat antara 1 dan 100.000, atau dikosongkan.", "error");
       return;
     }
     setSaving(true);
@@ -154,21 +165,36 @@ export default function AdminStorePage() {
       if (editingProduct.cover_file) form.set("cover_file", editingProduct.cover_file);
       const response = await fetch("/api/admin/store/products/" + editingProduct.id, { method: "PATCH", headers: { Authorization: "Bearer " + token }, body: form });
       const result = await response.json(); if (!response.ok) throw new Error(result.error || "Produk gagal diperbarui.");
-      setMessage("Produk berhasil diperbarui."); await loadProducts(); setEditingProduct(null);
-    } catch (e) { setError(e.message || "Produk gagal diperbarui."); }
+      notifyStore("Produk berhasil diperbarui."); await loadProducts(); setEditingProduct(null);
+    } catch (e) { notifyStore(e.message || "Produk gagal diperbarui.", "error"); }
     finally { setSaving(false); }
   }
 
   async function updateProduct(id, patch) {
-    setError(""); setMessage("");
+    notifyStore("", "error"); notifyStore("");
     try {
       const response = await fetch("/api/admin/store/products/" + id, {
         method: "PATCH", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify(patch),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Perubahan gagal disimpan.");
-      setMessage("Perubahan produk tersimpan."); await loadProducts(); return true;
-    } catch (e) { setError(e.message); return false; }
+      notifyStore("Perubahan produk tersimpan."); await loadProducts(); return true;
+    } catch (e) { notifyStore(e.message, "error"); return false; }
+  }
+
+  async function deleteProduct() {
+    if (!deleteTarget) return;
+    setDeleteLoading(true);
+    try {
+      const response = await fetch("/api/admin/store/products/" + deleteTarget.id, { method: "DELETE", headers: { Authorization: "Bearer " + token } });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Produk gagal dihapus.");
+      setProducts(current => current.filter(product => product.id !== deleteTarget.id));
+      if (editingProduct?.id === deleteTarget.id) setEditingProduct(null);
+      if (deliveryProduct?.id === deleteTarget.id) setDeliveryProduct(null);
+      notifyStore("Produk berhasil dihapus."); setDeleteTarget(null);
+    } catch (e) { notifyStore(e.message || "Produk gagal dihapus.", "error"); }
+    finally { setDeleteLoading(false); }
   }
 
   if (!isAdmin) return <main className={styles.page}><section className={styles.notice}>Akses administrator diperlukan untuk mengelola DV FAMILY STORE.</section></main>;
@@ -176,9 +202,9 @@ export default function AdminStorePage() {
   return (
     <main className={styles.page}>
       <header className={styles.header}><div><span>DV FAMILY STORE / COMMERCE</span><h1>DV FAMILY STORE</h1><p>Kelola katalog produk digital, harga, dan publikasi.</p></div><a href="/store" target="_blank" rel="noreferrer">Lihat toko ↗</a></header>
-      {message ? <p className={styles.success}>{message}</p> : null}{error ? <p className={styles.error}>{error}</p> : null}
-      <StoreTransactionLogs token={token} />
-      <section className={styles.panel}>
+      <nav className={styles.adminTabs} role="tablist" aria-label="Menu Admin Store">{[{id:"transactions",label:"Log Transaksi"},{id:"add",label:"Tambah Produk"},{id:"catalog",label:"Katalog"}].map(tab => <button key={tab.id} type="button" role="tab" aria-selected={activeTab===tab.id} className={activeTab===tab.id?styles.adminTabActive:styles.adminTab} onClick={()=>setActiveTab(tab.id)}>{tab.label}</button>)}</nav>
+      {activeTab === "transactions" ? <StoreTransactionLogs token={token} /> : null}
+      {activeTab === "add" ? <section className={styles.panel}>
         <div className={styles.panelHead}><div><span>PRODUCT MANAGEMENT</span><h2>Tambah produk</h2></div><small>File produk disimpan privat</small></div>
         <form className={styles.form} onSubmit={createProduct}>
           <label>Nama produk<input required minLength={3} maxLength={140} value={title} onChange={(e) => { setTitle(e.target.value); if (!slugEdited) setSlug(slugify(e.target.value)); }} placeholder="Contoh: Panduan Strategi Kill Day" /></label>
@@ -212,17 +238,20 @@ export default function AdminStorePage() {
           <p className={styles.hint}>File utama Supabase maksimal 50 MB; cover maksimal 8 MB. Untuk folder Google Drive, pastikan izin berbagi folder sudah sesuai agar pembeli dapat membuka seluruh file di dalamnya. Produk baru disimpan sebagai draft untuk diperiksa sebelum diterbitkan.</p>
           <button disabled={saving || !token}>{saving ? "Menyimpan produk..." : "Simpan produk sebagai draft"}</button>
         </form>
-      </section>
-      <section className={styles.panel}>
+      </section> : null}
+      {activeTab === "catalog" ? <section className={styles.panel}>
         <div className={styles.panelHead}><div><span>CATALOG</span><h2>Produk tersimpan</h2></div><button type="button" className={styles.refresh} onClick={loadProducts}>Muat ulang</button></div>
         {loading ? <p className={styles.hint}>Memuat katalog...</p> : products.length ? <div className={styles.list}>{products.filter(p => (statusFilter === "all" || p.status === statusFilter) && (String(p.title+" "+p.slug).toLowerCase().includes(search.toLowerCase()))).map((p) => (
           <article className={styles.product} key={p.id}>
             <div className={styles.productInfo}>{p.cover_image_url ? <img className={styles.productCover} src={p.cover_image_url} alt="" /> : <span className={styles.coverFallback}>DV</span>}<div><b>{p.title}</b><span>/{p.slug} · {rupiah(p.price)}</span></div></div>
             <span className={styles.status} data-status={p.status}>{p.status.toUpperCase()}</span>
-            <button type="button" className={styles.smallButton} onClick={() => updateProduct(p.id, { status: p.status === "active" ? "draft" : "active" })}>{p.status === "active" ? "Jadikan draft" : "Terbitkan"}</button>
-            <button type="button" className={styles.smallButton} onClick={() => startEditProduct(p)}>Edit info</button>
-            <button type="button" className={styles.smallButton} onClick={() => loadDeliveryFiles(p)}>Kelola file</button>
-            <button type="button" className={styles.smallButton} onClick={() => updateProduct(p.id, { featured: !p.featured })}>{p.featured ? "Lepas pilihan" : "Jadikan pilihan"}</button>
+            <DropdownMenu label="Aksi" className={styles.productActions}>
+              <button type="button" onClick={() => startEditProduct(p)}>Edit info</button>
+              <button type="button" onClick={() => loadDeliveryFiles(p)}>Kelola file</button>
+              <button type="button" onClick={() => updateProduct(p.id, { status: p.status === "active" ? "draft" : "active" })}>{p.status === "active" ? "Jadikan draft" : "Terbitkan"}</button>
+              <button type="button" onClick={() => updateProduct(p.id, { featured: !p.featured })}>{p.featured ? "Lepas pilihan" : "Jadikan pilihan"}</button>
+              <button type="button" className={styles.dangerAction} onClick={() => setDeleteTarget(p)}>Hapus produk</button>
+            </DropdownMenu>
             {editingProduct?.id === p.id ? <div className={styles.editPanel}>
               <div className={styles.editGrid}>
                 <label>Nama produk<input value={editingProduct.title} onChange={e=>setEditingProduct(v=>({...v,title:e.target.value,slug:v.slug===slugify(v.title)?slugify(e.target.value):v.slug}))} /></label>
@@ -245,7 +274,7 @@ export default function AdminStorePage() {
           </article>
         ))}</div> : <p className={styles.hint}>Belum ada produk. Tambahkan produk pertama melalui formulir di atas.</p>}
       </section>
-      {deliveryProduct ? <section className={styles.panel}>
+      {deliveryProduct ? <section className={styles.deliveryPanel}>
         <div className={styles.panelHead}><div><span>PRODUCT DELIVERY</span><h2>File: {deliveryProduct.title}</h2></div><button type="button" className={styles.refresh} onClick={() => setDeliveryProduct(null)}>Tutup</button></div>
         <form className={styles.form} onSubmit={addDeliveryFile}>
           <label>Nama file<input required maxLength={180} value={deliveryTitle} onChange={e => setDeliveryTitle(e.target.value)} placeholder="Contoh: Workbook bonus.pdf" /></label>
@@ -263,6 +292,9 @@ export default function AdminStorePage() {
           </article>) : <p className={styles.hint}>Belum ada file tambahan. File utama lama tetap tersedia.</p>}
         </div>
       </section> : null}
+      </section> : null}
+      <ConfirmDialog open={!!deleteTarget} onClose={() => { if (!deleteLoading) setDeleteTarget(null); }} onConfirm={deleteProduct} title="Hapus produk?" description={deleteTarget ? `Produk “${deleteTarget.title}” akan dihapus dari katalog. Riwayat pesanan tetap dipertahankan.` : ""} confirmLabel="Ya, hapus produk" cancelLabel="Tidak, batalkan" confirmVariant="danger" loading={deleteLoading}><p className={styles.confirmNote}>Tindakan ini tidak dapat dibatalkan. File delivery di Storage dan cover produk di Google Drive juga akan dihapus.</p></ConfirmDialog>
+      {toast ? <div className={styles.toastLayer} role={toast.type === "error" ? "alert" : "status"}><div className={toast.type === "error" ? styles.toastError : styles.toastSuccess}>{toast.message}</div></div> : null}
     </main>
   );
 }
