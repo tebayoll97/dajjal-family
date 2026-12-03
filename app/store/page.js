@@ -1,6 +1,6 @@
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
-import Storefront from "./Storefront";
-export const dynamic = "force-dynamic";
+import { withStoreDriveImage } from "@/lib/storeDriveMedia";
+import Storefront from "./Storefront";export const dynamic = "force-dynamic";
 export const revalidate = 0;
 export async function generateMetadata() {
   return {
@@ -16,5 +16,5 @@ export default async function StorePage() {
     .eq("status", "active").order("featured", { ascending: false })
     .order("sort_order", { ascending: true }).order("created_at", { ascending: false });
   if (error) console.error("DV FAMILY STORE catalog load failed:", error);
-  return <Storefront products={data || []} />;
+  return <Storefront products={(data || []).map(withStoreDriveImage)} />;
 }
