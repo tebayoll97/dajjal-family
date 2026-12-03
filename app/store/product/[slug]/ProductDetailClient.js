@@ -7,7 +7,7 @@ import SvgIcon from "@/app/components/ui/SvgIcon";
 import {notifyStore} from "@/app/components/ui/StoreToast";
 import CheckoutClient from "../../CheckoutClient";
 const money=v=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(v||0));
-function productTags(product){const value=product.tags??product.category_tags??product.categories??[];if(Array.isArray(value))return value.map(x=>typeof x==="string"?x:x?.name||x?.label).filter(Boolean);if(typeof value==="string")return value.split(",").map(x=>x.trim()).filter(Boolean);return [];}
+function productTags(product){const value=product.category_tags??product.tags??product.categories??[];if(Array.isArray(value))return value.map(x=>typeof x==="string"?x:x?.name||x?.label).filter(Boolean);if(typeof value==="string")return value.split(",").map(x=>x.trim()).filter(Boolean);return [];}
 export default function ProductDetailClient({product}){
  const [showCheckout,setShowCheckout]=useState(false);
  useEffect(()=>{if(showCheckout)document.getElementById("store-product-checkout")?.scrollIntoView({behavior:"smooth",block:"start"});},[showCheckout]);
