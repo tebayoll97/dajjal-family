@@ -31,13 +31,15 @@ export default function ProductDetailClient({product}){
     <div><dt><SvgIcon name="book-open" size="15px"/> Jenis produk</dt><dd>{String(product.product_type||"ebook").toLowerCase()==="ebook"?"E-book":product.product_type}</dd></div>
     {String(product.product_type||"").toLowerCase()==="ebook" ? <>
       <div className={styles.specGrid}>
+       <section><dt><SvgIcon name="info" size="15px"/> Harga</dt><dd><strong>{money(product.price)}</strong>{Number(product.compare_at_price)>Number(product.price)?<del>{money(product.compare_at_price)}</del>:null}</dd></section>
        {product.ebookDetails?.author ? <section><dt><SvgIcon name="user" size="15px"/> Penulis / Penerbit</dt><dd>{product.ebookDetails.author}</dd></section> : null}
        {pages!==null&&pages!==undefined&&Number.isFinite(Number(pages))&&Number(pages)>0 ? <section><dt><SvgIcon name="file" size="15px"/> Jumlah halaman</dt><dd>{Number(pages).toLocaleString("id-ID")} halaman</dd></section> : null}
        {language ? <section><dt><SvgIcon name="globe" size="15px"/> Bahasa</dt><dd>{languageLabels[language]||language}</dd></section> : null}
        {formatLabel ? <section><dt><SvgIcon name="files" size="15px"/> Format file</dt><dd>{formatLabel}</dd></section> : null}
       </div>
       {tags.length ? <div className={styles.specLong}><dt><SvgIcon name="layers" size="15px"/> Kategori</dt><dd className={styles.productTagList}>{tags.map((tag,i)=><span key={tag+"-"+i}>{tag}</span>)}</dd></div> : null}
-    </> : null}
+    </> : <div><dt><SvgIcon name="info" size="15px"/> Harga</dt><dd><strong>{money(product.price)}</strong>{Number(product.compare_at_price)>Number(product.price)?<del>{money(product.compare_at_price)}</del>:null}</dd></div>}
+    {product.content_summary ? <div className={styles.specLong}><dt><SvgIcon name="info" size="15px"/> Ringkasan</dt><dd>{product.content_summary}</dd></div> : null}
     <div className={styles.specLong}><dt><SvgIcon name="file" size="15px"/> Deskripsi</dt><dd>{product.description||summary}</dd></div>
    </dl>
    <div className={styles.productDetailActions}>
