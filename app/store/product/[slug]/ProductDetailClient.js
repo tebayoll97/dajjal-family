@@ -28,14 +28,17 @@ export default function ProductDetailClient({product}){
   <div className={styles.productDetailInfo}>
    <h1>{product.title}</h1>
    <dl className={styles.productSpecs}>
-    <div><dt>Judul Buku</dt><dd>{product.title}</dd></div>
-    <div><dt>Tipe</dt><dd>{String(product.product_type||"ebook").toLowerCase()==="ebook"?"Ebook":product.product_type}</dd></div>
-    <div><dt>Harga</dt><dd><strong>{money(product.price)}</strong>{Number(product.compare_at_price)>Number(product.price)?<del>{money(product.compare_at_price)}</del>:null}</dd></div>
-    {String(product.product_type||"ebook").toLowerCase()==="ebook"&&language?<div><dt>Bahasa</dt><dd>{languageLabels[language]||language}</dd></div>:null}
-    {formatLabel?<div><dt>Format / Isi</dt><dd>{formatLabel}</dd></div>:null}
-    {pages!==null&&pages!==undefined&&Number.isFinite(Number(pages))&&Number(pages)>0?<div><dt>Halaman</dt><dd>{Number(pages).toLocaleString("id-ID")+" halaman"}</dd></div>:null}
-    <div><dt>Kategori</dt><dd className={styles.productTagList}>{tags.length?tags.map((tag,i)=><span key={tag+"-"+i}>{tag}</span>):"Belum ada tag kategori"}</dd></div>
-    <div className={styles.productSummary}><dt>Ringkasan</dt><dd>{summary}</dd></div>
+    <div><dt><SvgIcon name="tag" size="15px"/> Jenis produk</dt><dd>{String(product.product_type||"ebook").toLowerCase()==="ebook"?"E-book":product.product_type}</dd></div>
+    {String(product.product_type||"").toLowerCase()==="ebook" ? <>
+      <div className={styles.specGrid}>
+       {product.ebookDetails?.author ? <section><dt><SvgIcon name="user-round" size="15px"/> Penulis / Penerbit</dt><dd>{product.ebookDetails.author}</dd></section> : null}
+       {pages!==null&&pages!==undefined&&Number.isFinite(Number(pages))&&Number(pages)>0 ? <section><dt><SvgIcon name="file-text" size="15px"/> Jumlah halaman</dt><dd>{Number(pages).toLocaleString("id-ID")} halaman</dd></section> : null}
+       {language ? <section><dt><SvgIcon name="languages" size="15px"/> Bahasa</dt><dd>{languageLabels[language]||language}</dd></section> : null}
+       {formatLabel ? <section><dt><SvgIcon name="file-type" size="15px"/> Format file</dt><dd>{formatLabel}</dd></section> : null}
+      </div>
+      {tags.length ? <div className={styles.specLong}><dt><SvgIcon name="layers" size="15px"/> Kategori</dt><dd className={styles.productTagList}>{tags.map((tag,i)=><span key={tag+"-"+i}>{tag}</span>)}</dd></div> : null}
+    </> : null}
+    <div className={styles.specLong}><dt><SvgIcon name="align-left" size="15px"/> Deskripsi</dt><dd>{product.description||summary}</dd></div>
    </dl>
    <div className={styles.productDetailActions}>
     <button type="button" className={styles.buyNowButton} onClick={()=>setShowCheckout(true)}><SvgIcon name="credit-card" size="19px"/> Checkout</button>
