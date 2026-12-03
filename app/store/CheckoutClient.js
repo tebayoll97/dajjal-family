@@ -52,9 +52,9 @@ export default function CheckoutClient({products=[],mode="cart",embedded=false})
   <div className={embedded?styles.embeddedCheckoutInner:styles.catalog} style={!embedded?{maxWidth:760,margin:"auto",paddingTop:42,minHeight:"70vh"}:undefined}>
    <span className={styles.eyebrow}>CHECKOUT / {mode==="cart"?"KERANJANG":"PEMBELIAN LANGSUNG"}</span>
    <h2 className={styles.checkoutHeading}>Periksa pesanan</h2>
-   <div className={styles.checkoutSummary}><h3>Ringkasan pembelian</h3>{products.map(p=><div key={p.id} className={styles.checkoutSummaryRow}><span>{p.title}</span><strong>{money(p.price)}</strong></div>)}<div className={styles.checkoutTotal}><strong>Total pembayaran</strong><strong>{money(total)}</strong></div></div>
+   <fieldset className={styles.checkoutFieldset+" "+styles.checkoutSummary}><legend>Ringkasan pembelian</legend>{products.map(p=><div key={p.id} className={styles.checkoutSummaryRow}><span>{p.title}</span><strong>{money(p.price)}</strong></div>)}<div className={styles.checkoutTotal}><strong>Total pembayaran</strong><strong>{money(total)}</strong></div></div>
    {!payment&&products.length?<form className={styles.checkoutForm} onSubmit={submit}>
-    <h3>Data pembeli</h3>
+    <fieldset className={styles.checkoutFieldset}><legend>Data pembeli</legend>
     {user?<p className={styles.emailHint}>Login sebagai <strong>{email}</strong>. Riwayat pesanan tersimpan di akun dan dapat dibuka dari perangkat lain.</p>:<p className={styles.emailHint}>Belanja sebagai tamu. Nomor HP digunakan bersama kode pesanan untuk akses pesanan.</p>}
     <label>Nama lengkap<input value={name} onChange={e=>{setName(e.target.value);saveBuyerProfile({name:e.target.value,phone}).catch(()=>{});}} required minLength={2} maxLength={100} autoComplete="name" placeholder="Nama lengkap"/></label>
     <label>Nomor HP aktif<input type="tel" inputMode="tel" value={phone} onChange={e=>{setPhone(e.target.value);saveBuyerProfile({name,phone:e.target.value}).catch(()=>{});}} required={!user} maxLength={18} autoComplete="tel" placeholder="Contoh: 081234567890"/></label>
@@ -62,8 +62,9 @@ export default function CheckoutClient({products=[],mode="cart",embedded=false})
     {error?<p className={styles.error} role="alert">{error}</p>:null}
     <button className={styles.payButton} disabled={busy||!profileReady}>{busy?"Menyiapkan pembayaran...":"Lanjut ke metode pembayaran"}</button>
     <small className={styles.paymentNote}>Pembayaran diproses aman oleh Midtrans. Produk digital tersedia setelah pembayaran terverifikasi.</small>
+    </fieldset>
    </form>:null}
-   {payment?<div id="df-midtrans-payment" className={styles.midtransPanel}>
+   {payment?<fieldset id="df-midtrans-payment" className={styles.checkoutFieldset+" "+styles.midtransPanel}><legend>Metode pembayaran</legend>
     <div className={styles.midtransPanelHead}><div><SvgIcon name="shield" size="19px"/><div><strong>Metode Pembayaran</strong><small>Secure payment by Midtrans</small></div></div><span>{payment.order_code}</span></div>
     {paymentState?<p className={styles.paymentStatus} role="status">{paymentState}</p>:null}
     {error?<p className={styles.error} role="alert">{error}</p>:null}
