@@ -145,12 +145,30 @@ export default function StoreOrders(){
  }
 
  function continuePayment(order){
-  if(!order.redirect_url&&!order.snap_token){notifyStore("Tautan pembayaran tidak tersedia. Hubungi admin toko untuk bantuan.", "error");return;}
+  if(!order.redirect_url&&!order.snap_token){notifyStore("Tautan pembayaran tidak tersedia. Coba muat ulang pesanan.", "error");return;}
   const production=!!order.is_production;
   const url=order.redirect_url||((production?"https://app.midtrans.com":"https://app.sandbox.midtrans.com")+"/snap/v2/vtweb/"+encodeURIComponent(order.snap_token));
   window.location.assign(url);
  }
- async function changePaymentMethod(order){continuePayment(order);}
+ async function retryPayment(order){
+  setBusy(order.order_code);
+  try{
+   const headers={"Content-Type":"application/json",...await authHeaders()};
+   const response=await fetch("/api/store/orders/"+encodeURIComponent(order.order_code)+"/retry",{
+    method:"POST",headers,
+    body:JSON.stringify({phone:order.customer_phone,email:order.customer_email}),
+    cache:"no-store"
+   });
+   const data=await response.json();
+   if(!response.ok)throw new Error(data.error||"Pembayaran ulang belum dapat dibuat.");
+   await refresh();
+   if(!data.redirect_url&&!data.snap_token)throw new Error("Sesi pembayaran baru belum tersedia. Muat ulang pesanan.");
+   const production=!!data.is_production;
+   const url=data.redirect_url||((production?"https://app.midtrans.com":"https://app.sandbox.midtrans.com")+"/snap/v2/vtweb/"+encodeURIComponent(data.snap_token));
+   window.location.assign(url);
+  }catch(e){notifyStore(e.message,"error");}
+  finally{setBusy("");}
+ }
 
  async function loadDownloads(order){
   setBusy(order.order_code);
@@ -264,11 +282,13 @@ export default function StoreOrders(){
         </div>
         <span className={styles.orderStatus+" "+styles["orderStatus_"+(statusStyles[status]||"unknown")]}>{labels[status]||status}</span>
        </div>
-       <div className={styles.orderDetailToggleRow}>
-        <button type="button" className={styles.orderDetailToggle} aria-expanded={expanded} aria-controls={"order-detail-"+order.order_code} onClick={()=>setExpandedOrders(old=>({...old,[order.order_code]:!old[order.order_code]}))}>
-         {expanded?"Tutup":"Tampilkan Detail"} <SvgIcon name="chevron-down" size="16px" className={expanded?styles.chevronExpanded:""}/>
+       {isPending?<button className={styles.orderCardPaymentAction} type="button" disabled={busy===order.order_code} onClick={()=>continuePayment(order)}><SvgIcon name="credit-card" size="17px"/>Lanjutkan Pembayaran</button>:null}
+       {["failed","expired"].includes(status)?<button className={styles.orderCardPaymentAction} type="button" disabled={busy===order.order_code} onClick={()=>retryPayment(order)}><SvgIcon name="refresh-cw" size="17px"/>{busy===order.order_code?"Menyiapkan pembayaran...":"Bayar Kembali"}</button>:null}
+       {!expanded?<div className={styles.orderDetailToggleRow}>
+        <button type="button" className={styles.orderDetailToggle} aria-expanded="false" aria-controls={"order-detail-"+order.order_code} onClick={()=>setExpandedOrders(old=>({...old,[order.order_code]:true}))}>
+         Tampilkan Detail <SvgIcon name="chevron-down" size="16px"/>
         </button>
-       </div>
+       </div>:null}
        <div id={"order-detail-"+order.order_code} className={styles.orderDetailPanel} data-expanded={expanded?"true":"false"}>
         <div className={styles.orderDetailInner}>
          {(order.items||[]).map((item,itemIndex)=><div key={itemIndex} className={styles.orderProductBlock}>
@@ -284,14 +304,16 @@ export default function StoreOrders(){
           </div>:null}
          </div>)}
          <p className={styles.orderMeta}>{money(order.amount)} · {order.created_at?new Date(order.created_at).toLocaleString("id-ID"):"Tanggal tidak tersedia"}</p>
-         {isPending?<div className={styles.pendingOrderActions}>
-          <button className={styles.orderPaymentAction} type="button" disabled={busy===order.order_code} onClick={()=>continuePayment(order)}><SvgIcon name="credit-card" size="17px"/>Lanjutkan Pembayaran</button>
-          <button className={styles.orderPaymentAction} type="button" disabled={!order.snap_token||busy===order.order_code} onClick={()=>changePaymentMethod(order)}><SvgIcon name="refresh-cw" size="17px"/>Ubah Metode Pembayaran</button>
-         </div>:null}
          {isPending?<button type="button" className={styles.orderCancelAction} disabled={busy===order.order_code} onClick={()=>setCancelTarget(order)}>{busy===order.order_code?"Memproses...":"Batalkan Pesanan"}</button>:null}
          {isPaid&&!(downloads[order.order_code]||[]).length?<button type="button" className={styles.orderDownloadAction} disabled={busy===order.order_code} onClick={()=>loadDownloads(order)}><SvgIcon name="download" size="17px"/>{busy===order.order_code?"Menyiapkan file...":"Download File"}</button>:null}
         </div>
+        </div>
        </div>
+       {expanded?<div className={styles.orderDetailToggleRow+" "+styles.orderDetailToggleBottom}>
+        <button type="button" className={styles.orderDetailToggle} aria-expanded="true" aria-controls={"order-detail-"+order.order_code} onClick={()=>setExpandedOrders(old=>({...old,[order.order_code]:false}))}>
+         Tutup Detail <SvgIcon name="chevron-down" size="16px" className={styles.chevronExpanded}/>
+        </button>
+       </div>:null}
       </article>;
      })}
     </div>
