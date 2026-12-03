@@ -54,6 +54,7 @@ export async function POST(request) {
     const deliveryTitle = String(form.get("delivery_title") || (productFile?.name || "")).trim().slice(0, 180);
     const coverFile = form.get("cover_file");
     if (title.length < 3 || !slug || !Number.isSafeInteger(price) || price < 1) return reply({ error: "Judul, slug, dan harga wajib diisi dengan benar." }, 400);
+    if (productType === "ebook" && (!contentSummary || !description || !formatLabel || !categories.length || !language || !coverFile || !deliveryUrl)) return reply({ error: "Lengkapi judul, kategori, deskripsi, bahasa, format, cover, file, dan harga E-book." }, 400);
     if (compareAtPrice !== null && (!Number.isSafeInteger(compareAtPrice) || compareAtPrice < price)) return reply({ error: "Harga pembanding harus sama atau lebih tinggi dari harga jual." }, 400);
     if (pageCount !== null && (!Number.isSafeInteger(pageCount) || pageCount < 1 || pageCount > 100000)) return reply({ error: "Jumlah halaman harus berupa angka bulat antara 1 dan 100.000, atau dikosongkan." }, 400);
     if (!["ebook", "download", "template", "license", "gaming"].includes(productType)) return reply({ error: "Jenis produk tidak valid." }, 400);
