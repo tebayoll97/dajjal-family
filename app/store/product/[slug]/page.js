@@ -7,7 +7,7 @@ import ProductDetailClient from "./ProductDetailClient";
 import SvgIcon from "@/app/components/ui/SvgIcon";
 export const dynamic="force-dynamic";
 export async function generateMetadata({params}){
- const {slug}=await params;const {data}=await supabaseAdmin.from("df_store_products").select("title,content_summary,description,cover_image_url").eq("slug",slug).eq("status","active").maybeSingle();
+ const {slug}=await params;const {data}=await supabaseAdmin.from("df_store_products").select("title,content_summary,description,cover_image_url,cover_google_drive_file_id").eq("slug",slug).eq("status","active").maybeSingle();
  const description=data?.content_summary||data?.description||"Lihat detail produk digital di DV FAMILY STORE.";
  const image=(data?.cover_google_drive_file_id ? storeDriveImageUrl(data) : null)||"/store/logo-dv-store.png";
  const productUrl=`https://store.dajjalfamily.com/product/${encodeURIComponent(slug)}`;
