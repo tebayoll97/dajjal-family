@@ -21,7 +21,7 @@ export async function POST(request){try{
   if(item.product_id){const result=await supabaseAdmin.from("df_store_product_files").select("id,title,provider,storage_path,external_url,file_name,mime_type,sort_order").eq("product_id",item.product_id).eq("is_active",true).order("sort_order",{ascending:true}).order("created_at",{ascending:true});productFiles=result.data||[];filesError=result.error;}
   if(filesError)productFiles=[{title:item.product_title,provider:"supabase",storage_path:item.file_path,file_name:null}];
   for(const file of productFiles){
-   if(file.provider==="google_drive"||file.provider==="external_url"){if(/^https:\/\//i.test(file.external_url||""))downloads.push({product_title:item.product_title,title:file.title,url:file.external_url,action:"open",provider:file.provider});}
+   if(file.provider==="google_drive"){if(/^https:\/\//i.test(file.external_url||""))downloads.push({product_title:item.product_title,title:file.title,url:file.external_url,action:"open",provider:file.provider});}
    else{return reply({error:"File produk harus menggunakan Google Drive. Hubungi admin untuk memperbarui tautan file."},503);}
 
   }
