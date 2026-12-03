@@ -8,6 +8,30 @@ const headers = { "Cache-Control": "private, no-store, max-age=0" };
 function reply(data, status = 200) { return NextResponse.json(data, { status, headers }); }
 function slugify(value) { return String(value || "").toLowerCase().normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 90); }
 const coverTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
+export async function DELETE(request, { params }) {
+  const auth = await verifyAdmin(request);
+  if (!auth.authorized) return reply({ error: auth.error }, auth.status);
+  try {
+    const { id } = await params;
+    const { data: product, error: productError } = await supabaseAdmin.from("df_store_products").select("id,title,file_path,cover_google_drive_file_id").eq("id", id).maybeSingle();
+    if (productError || !product) return reply({ error: "Produk tidak ditemukan." }, 404);
+    const { data: deliveryFiles, error: filesError } = await supabaseAdmin.from("df_store_product_files").select("storage_path,provider").eq("product_id", id);
+    if (filesError) throw filesError;
+    const { error: deleteError } = await supabaseAdmin.from("df_store_products").delete().eq("id", id);
+    if (deleteError) throw new Error("Produk gagal dihapus. Periksa relasi data produk lalu coba lagi.");
+    const paths = [...new Set([product.file_path, ...(deliveryFiles || []).filter(file => file.provider === "supabase").map(file => file.storage_path)].filter(Boolean))];
+    if (paths.length) { const { error } = await supabaseAdmin.storage.from("df-store-products").remove(paths); if (error) console.error("Store product file cleanup failed:", error); }
+    if (product.cover_google_drive_file_id) {
+      try { await deleteDriveFile({ accessToken: await getGoogleDriveAccessToken(), fileId: product.cover_google_drive_file_id }); }
+      catch (error) { console.error("Store cover cleanup failed:", error); }
+    }
+    return reply({ success: true });
+  } catch (error) {
+    console.error("Admin Store product delete failed:", error);
+    return reply({ error: error.message || "Produk gagal dihapus." }, 400);
+  }
+}
+
 export async function PATCH(request, { params }) {
   const auth = await verifyAdmin(request);
   if (!auth.authorized) return reply({ error: auth.error }, auth.status);
