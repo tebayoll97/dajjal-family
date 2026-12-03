@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
+import { storeDriveImageUrl } from "@/lib/storeDriveMedia";import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { verifyAdmin } from "@/lib/adminAuth";
 import { getGoogleDriveAccessToken, findOrCreateDriveFolder, uploadDriveFile, makeDriveFilePubliclyReadable, deleteDriveFile } from "@/lib/googleDriveStorage";
 export const runtime = "nodejs";
@@ -21,7 +22,7 @@ export async function GET(request) {
     .select("id,slug,title,tagline,price,compare_at_price,product_type,cover_image_url,cover_google_drive_file_id,status,featured,format_label,page_count,pages,language,created_at")
     .order("created_at", { ascending: false });
   if (error) return reply({ error: "Tidak dapat memuat produk." }, 500);
-  return reply({ products: data || [] });
+  return reply({ products: (data || []).map(product => ({ ...product, cover_image_url: storeDriveImageUrl(product) })) });
 }
 export async function POST(request) {
   const auth = await verifyAdmin(request);
@@ -85,7 +86,7 @@ export async function POST(request) {
       uploadedDriveCover = await uploadDriveFile({ accessToken, file: coverFile, folderId: productFolder.id, slot: coverSlot });
       await makeDriveFilePubliclyReadable({ accessToken, fileId: uploadedDriveCover.id });
       coverDriveId = uploadedDriveCover.id;
-      coverUrl = "https://drive.google.com/uc?export=view&id=" + encodeURIComponent(coverDriveId);
+      coverUrl = "/api/store/media/" + encodeURIComponent(coverDriveId);
     }
     const { data: product, error } = await supabaseAdmin.from("df_store_products").insert({
       slug, title, tagline, description, content_summary: contentSummary, product_type: productType, language,
