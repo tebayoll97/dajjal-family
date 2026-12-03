@@ -52,7 +52,7 @@ export default function CheckoutClient({products=[],mode="cart",embedded=false})
   <div className={embedded?styles.embeddedCheckoutInner:styles.catalog} style={!embedded?{maxWidth:760,margin:"auto",paddingTop:42,minHeight:"70vh"}:undefined}>
    <span className={styles.eyebrow}>CHECKOUT / {mode==="cart"?"KERANJANG":"PEMBELIAN LANGSUNG"}</span>
    <h2 className={styles.checkoutHeading}>Periksa pesanan</h2>
-   <fieldset className={styles.checkoutFieldset+" "+styles.checkoutSummary}><legend>Ringkasan pembelian</legend>{products.map(p=><div key={p.id} className={styles.checkoutSummaryRow}><span>{p.title}</span><strong>{money(p.price)}</strong></div>)}<div className={styles.checkoutTotal}><strong>Total pembayaran</strong><strong>{money(total)}</strong></div></div>
+   <fieldset className={styles.checkoutFieldset+" "+styles.checkoutSummary}><legend>Ringkasan pembelian</legend>{products.map(p=><div key={p.id} className={styles.checkoutSummaryRow}><span>{p.title}</span><strong>{money(p.price)}</strong></div>)}<div className={styles.checkoutTotal}><strong>Total pembayaran</strong><strong>{money(total)}</strong></div></fieldset>
    {!payment&&products.length?<form className={styles.checkoutForm} onSubmit={submit}>
     <fieldset className={styles.checkoutFieldset}><legend>Data pembeli</legend>
     {user?<p className={styles.emailHint}>Login sebagai <strong>{email}</strong>. Riwayat pesanan tersimpan di akun dan dapat dibuka dari perangkat lain.</p>:<p className={styles.emailHint}>Belanja sebagai tamu. Nomor HP digunakan bersama kode pesanan untuk akses pesanan.</p>}
@@ -71,7 +71,7 @@ export default function CheckoutClient({products=[],mode="cart",embedded=false})
     <div id="df-midtrans-snap-container" className={styles.midtransSnapContainer}/>
     <p className={styles.paymentNote}>Jangan tutup halaman sebelum instruksi pembayaran selesai. Status pesanan akan mengikuti notifikasi resmi Midtrans.</p>
     <Link className={styles.orderLink} href={"/order/"+encodeURIComponent(payment.order_code)}>Lihat detail pesanan <SvgIcon name="arrow-left" size="15px"/></Link>
-   </div>:null}
+   </fieldset>:null}
    {!products.length?<div className={styles.empty}><h3>Produk tidak ditemukan</h3><Link href="/" className={styles.heroButton}>Kembali ke toko</Link></div>:null}
   </div>
  </section>;
