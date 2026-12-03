@@ -388,3 +388,9 @@
 .checkoutForm .checkoutFieldset{display:grid;gap:18px}
 .checkoutFieldset.midtransPanel{display:block;padding-top:14px}
 @media(max-width:560px){.checkoutFieldset{padding:15px 13px 17px;border-radius:14px}.checkoutFieldset>legend{font-size:17px}}
+
+
+/* Catalog badge alignment: type on the left, Featured at the upper-right of the text column. */
+.catalogCardBodyTop{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:20px;margin-bottom:5px}
+.catalogCardBodyTop .productType{margin-right:auto}
+.catalogCardBodyTop .featured{position:static;margin-left:auto;display:inline-flex;align-items:center}
