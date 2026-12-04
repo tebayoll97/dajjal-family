@@ -52,7 +52,9 @@ export default function StoreOrders(){
    }else{
     guestSyncUser.current="";
     // Guest orders are device-local first; refresh their authoritative status from the server.
-    const localOrders=await getLocalOrders();
+    const storedOrders=await getLocalOrders();
+    // Only guest orders belong in the logged-out view. Legacy account snapshots had a non-empty email.
+    const localOrders=storedOrders.filter(order=>order?.order_type==="guest"||(!order?.order_type&&!String(order?.customer_email||"").trim()));
     const synced=await Promise.all(localOrders.map(async localOrder=>{
      try{
       const params=new URLSearchParams();
