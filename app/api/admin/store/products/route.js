@@ -18,7 +18,7 @@ export async function GET(request) {
   const auth = await verifyAdmin(request);
   if (!auth.authorized) return reply({ error: auth.error }, auth.status);
   const { data, error } = await supabaseAdmin.from("df_store_products")
-    .select("id,slug,title,tagline,description,content_summary,price,compare_at_price,product_type,cover_image_url,cover_google_drive_file_id,status,featured,format_label,page_count,pages,language,category_tags,created_at")
+    .select("id,slug,title,tagline,description,content_summary,price,compare_at_price,product_type,cover_image_url,cover_google_drive_file_id,status,featured,catalog_label,format_label,page_count,pages,language,category_tags,created_at")
     .order("created_at", { ascending: false });
   if (error) return reply({ error: "Tidak dapat memuat produk." }, 500);
   const ids = (data || []).map(product => product.id);
@@ -36,7 +36,8 @@ export async function POST(request) {
     const title = String(form.get("title") || "").trim().slice(0, 140);
     const slug = slugify(form.get("slug") || title);
     const description = String(form.get("description") || "").trim().slice(0, 12000);
-    const tagline = String(form.get("tagline") || "").trim().slice(0, 180);
+    const tagline = String(form.get("tagline") || "").trim().slice(0, 300);
+    const catalogLabel = String(form.get("catalog_label") || "none");
     const contentSummary = String(form.get("content_summary") || "").trim().slice(0, 500);
     const formatLabel = String(form.get("format_label") || "").trim().slice(0, 120);
     const categories = String(form.get("category_tags") || "").split(",").map(value => value.trim()).filter(Boolean).slice(0, 20);
@@ -59,6 +60,7 @@ export async function POST(request) {
     if (pageCount !== null && (!Number.isSafeInteger(pageCount) || pageCount < 1 || pageCount > 100000)) return reply({ error: "Jumlah halaman harus berupa angka bulat antara 1 dan 100.000, atau dikosongkan." }, 400);
     if (!["ebook", "download", "template", "license", "gaming"].includes(productType)) return reply({ error: "Jenis produk tidak valid." }, 400);
     if (productType === "ebook" && !["id", "en", "id_en", "other"].includes(language)) return reply({ error: "Bahasa e-book tidak valid." }, 400);
+    if (!["none", "featured", "promo", "limited", "bundle"].includes(catalogLabel)) return reply({ error: "Label katalog tidak valid." }, 400);
     if (!["google_drive"].includes(deliveryProvider) || deliveryTitle.length < 1) return reply({ error: "Nama dan sumber file utama wajib diisi." }, 400);
     
     {
@@ -90,7 +92,7 @@ export async function POST(request) {
       slug, title, tagline, description, content_summary: contentSummary, product_type: productType, language,
       price, compare_at_price: compareAtPrice, cover_image_url: coverUrl, cover_google_drive_file_id: coverDriveId, file_path: productPath,
       format_label: formatLabel || null, page_count: pageCount, pages: pageCount, category_tags: categories,
-      status: "draft", featured: form.get("featured") === "true",
+      status: "draft", catalog_label: catalogLabel, featured: catalogLabel === "featured",
     }).select("id,slug,title,status").single();
     if (error) throw new Error("Data produk gagal disimpan.");
     if (productType === "ebook") {
