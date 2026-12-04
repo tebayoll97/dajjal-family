@@ -135,6 +135,7 @@ const TEXT = {
     save: "Simpan", cancel: "Batal", nameRequired: "Masukkan nama strategi terlebih dahulu.", previous: "Sebelumnya", next: "Berikutnya", page: "Halaman", of: "dari", showing: "Menampilkan",
     savedToast: "Draft berhasil disimpan.", loadedToast: "Draft berhasil dimuat.", deletedToast: "Draft berhasil dihapus.", storageError: "Penyimpanan draft tidak tersedia di browser ini.",
     desktopHint: "Gunakan mode desktop agar lebih nyaman saat mengatur pemain", rareCategory: "Rare Ball", militaryCategory: "Military", hospitalCategory: "Hospital", refineryCategory: "Refinery", substituteCategory: "Substitute",
+    positionKeyTitle: "KETERANGAN KODE POSISI", positionKeyLine1: "HT = Hospital Top · HB = Hospital Bottom", positionKeyLine2: "MT = Military Top · MB = Military Bottom", positionKeyLine3: "A–F = Refinery A sampai Refinery F",
     phase1Title: "FASE 1 · REFINERY",
     phase1Text1: "Semua 30 pemain dikerahkan ke Refinery A–F.",
     phase1Text2: "Bangunan lain belum terbuka.",
@@ -208,6 +209,7 @@ const TEXT = {
     save: "Save", cancel: "Cancel", nameRequired: "Enter a strategy name first.", previous: "Previous", next: "Next", page: "Page", of: "of", showing: "Showing",
     savedToast: "Draft saved successfully.", loadedToast: "Draft loaded successfully.", deletedToast: "Draft deleted successfully.", storageError: "Draft storage is unavailable in this browser.",
     desktopHint: "Use desktop mode for a more comfortable player setup", rareCategory: "Rare Ball", militaryCategory: "Military", hospitalCategory: "Hospital", refineryCategory: "Refinery", substituteCategory: "Substitute",
+    positionKeyTitle: "POSITION CODE KEY", positionKeyLine1: "HT = Hospital Top · HB = Hospital Bottom", positionKeyLine2: "MT = Military Top · MB = Military Bottom", positionKeyLine3: "A–F = Refinery A through Refinery F",
     phase1Title: "PHASE 1 · REFINERY",
     phase1Text1: "All 30 players deploy to Refineries A–F.",
     phase1Text2: "Other buildings are not open yet.",
@@ -326,6 +328,10 @@ function NameTag({ x, y, players, lineHeight = 16, fontSize = 13 }) {
           fontSize={fontSize}
           fontWeight="900"
           fill={playerColor(player)}
+          stroke="#ffffff"
+          strokeWidth="1.8"
+          strokeLinejoin="round"
+          paintOrder="stroke"
         >{player.name.trim()}</text>
       ))}
     </g>
@@ -395,6 +401,12 @@ function DivisionPanel({ x, y, t, players }) {
     { key: "refinery", title: t.refineryCategory, ids: [13, 14, 15, 16, 17, 18, 19, 20, 25, 26, 27, 28, 29, 30], color: "#168dbb" },
     { key: "substitute", title: t.substituteCategory, ids: [21, 22, 23, 24, 25, 26, 27, 28, 29, 30], color: "#818894" },
   ];
+  const positionCodes = {
+    7: "MT", 8: "MT", 9: "MB", 10: "MB", 21: "MT", 22: "MB",
+    11: "HT", 12: "HB", 23: "HT", 24: "HB",
+    13: "A", 14: "B", 15: "C", 16: "D", 17: "E", 18: "F",
+    19: "E", 20: "F", 25: "A", 26: "B", 27: "C", 28: "D", 29: "E", 30: "F",
+  };
   return (
     <g transform={"translate(" + x + " " + y + ")"}>
       <rect x="4" y="4" width="616" height="592" rx="30" fill="#fff" stroke="#24170f" strokeWidth="8"/>
@@ -406,13 +418,35 @@ function DivisionPanel({ x, y, t, players }) {
         return (
           <g key={group.key}>
             <rect x={center - 53} y="91" width="106" height="34" rx="9" fill={group.color}/>
-            <text x={center} y="113" textAnchor="middle" fontSize="12" fontWeight="900" fill="#fff">{group.title}</text>
-            {assigned.length ? assigned.map((player, playerIndex) => (
-              <text key={player.id} x={center} y={151 + playerIndex * 25} textAnchor="middle" fontSize="10" fontWeight="750" fill="#242832" textLength="104" lengthAdjust="spacingAndGlyphs">{player.name.trim()}</text>
-            )) : <text x={center} y="153" textAnchor="middle" fontSize="10" fill="#9299a3">—</text>}
+            <text x={center} y="113" textAnchor="middle" fontSize="12" fontWeight="900" fill="#fff" fontFamily="Arial, sans-serif">{group.title}</text>
+            {assigned.length ? assigned.map((player, playerIndex) => {
+              const code = positionCodes[player.id];
+              const label = code ? player.name.trim() + " (" + code + ")" : player.name.trim();
+              return (
+                <text
+                  key={player.id}
+                  x={center}
+                  y={151 + playerIndex * 25}
+                  textAnchor="middle"
+                  fontSize="9.5"
+                  fontWeight="600"
+                  fontFamily="Arial, Helvetica, sans-serif"
+                  fill={group.color}
+                  stroke="#17120e"
+                  strokeWidth="1.15"
+                  strokeLinejoin="round"
+                  paintOrder="stroke"
+                >{label}</text>
+              );
+            }) : <text x={center} y="153" textAnchor="middle" fontSize="10" fill="#9299a3" fontFamily="Arial, sans-serif">—</text>}
           </g>
         );
       })}
+      <line x1="24" y1="505" x2="592" y2="505" stroke="#d2d2d2" strokeWidth="1.5"/>
+      <text x="28" y="526" fontSize="10" fontWeight="700" fill="#17120e" fontFamily="Arial, sans-serif">{t.positionKeyTitle}</text>
+      <text x="28" y="543" fontSize="9.5" fill="#17120e" fontFamily="Arial, sans-serif">{t.positionKeyLine1}</text>
+      <text x="28" y="559" fontSize="9.5" fill="#17120e" fontFamily="Arial, sans-serif">{t.positionKeyLine2}</text>
+      <text x="28" y="575" fontSize="9.5" fill="#17120e" fontFamily="Arial, sans-serif">{t.positionKeyLine3}</text>
     </g>
   );
 }
@@ -441,7 +475,7 @@ export default function BgbMakerClient() {
   const [exporting, setExporting] = useState(false);
   const [notice, setNotice] = useState("");
   const [toast, setToast] = useState(null);
-  const [showDesktopHint, setShowDesktopHint] = useState(true);
+  const [desktopHintBlinking, setDesktopHintBlinking] = useState(true);
   const [showSaveDialog, setShowSaveDialog] = useState(false);
   const [draftName, setDraftName] = useState("");
   const [drafts, setDrafts] = useState([]);
@@ -462,7 +496,7 @@ export default function BgbMakerClient() {
   }), [players]);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setShowDesktopHint(false), 30000);
+    const timer = window.setTimeout(() => setDesktopHintBlinking(false), 30000);
     return () => window.clearTimeout(timer);
   }, []);
 
@@ -615,7 +649,7 @@ export default function BgbMakerClient() {
           <h1>{t.title}</h1>
           <p>{t.subtitle}</p>
         </div>
-        <div className={styles.headerOrnament} aria-hidden="true"><span/><span/><span/><i/><i/><i/><i/><i/></div>
+        <div className={styles.headerOrnament} aria-hidden="true"><span/><span/><span/></div>
         <div className={styles.stats}>
           <Badge variant="success">{counts.main} {t.active}</Badge>
           <Badge variant="neutral">{counts.reserve} {t.reserve}</Badge>
@@ -635,7 +669,7 @@ export default function BgbMakerClient() {
               </Button>
             </div>
           </div>
-          {showDesktopHint && <div className={styles.desktopHint}><SvgIcon name="monitor" size={15}/><span>{t.desktopHint}</span></div>}
+          <div className={styles.desktopHint + (desktopHintBlinking ? " " + styles.desktopHintBlinking : "")}><SvgIcon name="monitor" size={15}/><span>{t.desktopHint}</span></div>
           <div className={styles.previewViewport}>
             <BgbArtwork players={players} t={t} svgRef={svgRef}/>
           </div>
