@@ -216,7 +216,7 @@ export default function AdminStorePage() {
           <label>Kategori<input required maxLength={500} value={categoryInput} onChange={e=>setCategoryInput(e.target.value)} placeholder="Spiritual, Pengembangan Diri, Filsafat"/></label>
           <label>Tagline<textarea rows="2" maxLength={300} value={tagline} onChange={e=>setTagline(e.target.value)} placeholder="Kalimat utama yang menggambarkan pesan penting ebook"/></label>
           <label>Deskripsi singkat<textarea required rows="2" maxLength={500} value={summary} onChange={e=>setSummary(e.target.value)} placeholder="Informasi produk: judul buku, jumlah halaman, penerbit, dan format"/></label>
-          <label>Deskripsi lengkap<textarea required rows="4" maxLength={12000} value={description} onChange={e=>setDescription(e.target.value)} placeholder="Jelaskan isi dan manfaat E-book"/></label>
+          <label>Deskripsi panjang<textarea required rows="4" maxLength={12000} value={description} onChange={e=>setDescription(e.target.value)} placeholder="Jelaskan isi dan manfaat E-book"/></label>
           </fieldset>
           <fieldset className={styles.formGroup}><legend>Informasi tambahan</legend>
           <label>Penulis / Penerbit (opsional)<input maxLength={180} value={author} onChange={e=>setAuthor(e.target.value)} placeholder="Nama penulis atau penerbit"/></label>
@@ -270,7 +270,7 @@ export default function AdminStorePage() {
                   <label>Kategori<input value={editingProduct.category_tags} onChange={e=>setEditingProduct(v=>({...v,category_tags:e.target.value}))} placeholder="Spiritual, Pengembangan Diri"/></label>
                   <label>Tagline<textarea rows="2" maxLength={300} value={editingProduct.tagline} onChange={e=>setEditingProduct(v=>({...v,tagline:e.target.value}))} placeholder="Kalimat utama yang menggambarkan pesan penting ebook"/></label>
                   <label>Deskripsi singkat<textarea rows="2" value={editingProduct.content_summary} onChange={e=>setEditingProduct(v=>({...v,content_summary:e.target.value}))} placeholder="Informasi produk: judul buku, halaman, penerbit, format"/></label>
-                  <label>Deskripsi lengkap<textarea rows="4" value={editingProduct.description} onChange={e=>setEditingProduct(v=>({...v,description:e.target.value}))}/></label>
+                  <label>Deskripsi panjang<textarea rows="4" value={editingProduct.description} onChange={e=>setEditingProduct(v=>({...v,description:e.target.value}))}/></label>
                 </fieldset>
                 <fieldset className={styles.formGroup}><legend>Informasi tambahan</legend>
                   <label>Penulis / Penerbit (opsional)<input value={editingProduct.author} onChange={e=>setEditingProduct(v=>({...v,author:e.target.value}))}/></label>
