@@ -31,7 +31,13 @@
 .deliveryPanel{margin-top:12px;padding:16px;border:1px solid var(--df-border);border-radius:12px;background:var(--df-bg)}
 .confirmNote{font-size:11px;line-height:1.6;color:var(--df-text-secondary)}
 .toastLayer{position:fixed;z-index:1400;top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%);width:min(440px,calc(100vw - 28px));pointer-events:none}
-.toastSuccess,.toastError{padding:12px 15px;border-radius:10px;box-shadow:var(--df-shadow-md);font-size:11px;font-weight:700;text-align:center;pointer-events:auto}
+.toastCard{position:relative;display:flex;align-items:center;gap:10px;overflow:hidden;padding:12px 12px;border-radius:13px;background:var(--df-surface-raised);border:1px solid var(--df-border-strong);box-shadow:var(--df-shadow-lg);font-size:12px;font-weight:700;line-height:1.45;text-align:left;pointer-events:auto;color:var(--df-text)}
+.toastCard[data-type="success"]{border-color:var(--df-success)}.toastCard[data-type="error"]{border-color:var(--df-danger)}.toastCard[data-type="warning"]{border-color:var(--df-warning)}.toastCard[data-type="info"]{border-color:var(--df-info)}
+.toastIcon{display:grid;place-items:center;flex:0 0 25px;width:25px;height:25px;border-radius:50%;background:var(--df-surface-overlay);font-size:14px}.toastCard[data-type="success"] .toastIcon{color:var(--df-success)}.toastCard[data-type="error"] .toastIcon{color:var(--df-danger)}.toastCard[data-type="warning"] .toastIcon{color:var(--df-warning)}.toastCard[data-type="info"] .toastIcon{color:var(--df-info)}
+.toastMessage{flex:1;min-width:0}.toastClose{display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;border:0;border-radius:8px;background:transparent;color:var(--df-text-muted);font-size:21px;cursor:pointer}.toastClose:hover{background:var(--df-surface-overlay);color:var(--df-text)}
+.toastTimer{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--df-primary);transform-origin:left;animation:admin-toast-progress 4s linear forwards}.toastCard[data-type="error"] .toastTimer{background:var(--df-danger)}.toastCard[data-type="warning"] .toastTimer{background:var(--df-warning)}.toastCard[data-type="info"] .toastTimer{background:var(--df-info)}
+@keyframes admin-toast-progress{to{transform:scaleX(0)}}
+@media(prefers-reduced-motion:reduce){.toastTimer{animation:none;transform:scaleX(0)}}
 .toastSuccess{background:var(--df-surface-raised);border:1px solid var(--df-success);color:var(--df-success)}
 .toastError{background:var(--df-surface-raised);border:1px solid var(--df-danger);color:var(--df-danger)}
 @media(max-width:680px){.adminTabs{gap:5px}.adminTab,.adminTabActive{padding:10px 9px;font-size:10px}.productActions{grid-column:2;grid-row:2}}
