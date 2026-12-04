@@ -7,7 +7,7 @@ import StoreTransactionLogs from "./StoreTransactionLogs";
 import { ImageDropzone } from "@/app/components/ui/ImageDropzone";
 import { DropdownMenu } from "@/app/components/ui/DropdownMenu";
 import { ConfirmDialog } from "@/app/components/ui/ConfirmDialog";
-import { notifyStore } from "@/app/components/ui/StoreToast";
+import { clearStoreToast, notifyStore } from "@/app/components/ui/StoreToast";
 function rupiah(value) { return new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(value || 0)); }
 function slugify(value) { return String(value || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
 export default function AdminStorePage() {
@@ -53,11 +53,18 @@ export default function AdminStorePage() {
   const [coverPreview, setCoverPreview] = useState("");
 
   useEffect(() => {
-    const onToast = event => setToast({ ...event.detail, id: Date.now() });
+    const onToast = event => {
+      const detail = event.detail || {};
+      const message = typeof detail.message === "string" ? detail.message.trim() : "";
+      if (!message) return;
+      setToast({ message, type: ["success", "error", "warning", "info"].includes(detail.type) ? detail.type : "success", duration: Number(detail.duration) || 4000, id: Date.now() });
+    };
+    const onClear = () => setToast(null);
     window.addEventListener("df-store-toast", onToast);
-    return () => window.removeEventListener("df-store-toast", onToast);
+    window.addEventListener("df-store-toast-clear", onClear);
+    return () => { window.removeEventListener("df-store-toast", onToast); window.removeEventListener("df-store-toast-clear", onClear); };
   }, []);
-  useEffect(() => { if (!toast) return; const timer = window.setTimeout(() => setToast(null), 4000); return () => window.clearTimeout(timer); }, [toast]);
+  useEffect(() => { if (!toast) return; const timer = window.setTimeout(() => setToast(null), toast.duration || 4000); return () => window.clearTimeout(timer); }, [toast]);
   useEffect(() => {
     let active = true;
     supabaseAdminClient.auth.getSession().then(({ data }) => { if (active) setToken(data.session?.access_token || ""); });
@@ -66,7 +73,7 @@ export default function AdminStorePage() {
 
   const loadProducts = useCallback(async () => {
     if (!token) return;
-    setLoading(true); notifyStore("", "error");
+    setLoading(true);
     try {
       const response = await fetch("/api/admin/store/products", { headers: { Authorization: "Bearer " + token }, cache: "no-store" });
       const result = await response.json();
@@ -80,7 +87,7 @@ export default function AdminStorePage() {
   useEffect(() => { if (!coverFile) { setCoverPreview(""); return; } const url = URL.createObjectURL(coverFile); setCoverPreview(url); return () => URL.revokeObjectURL(url); }, [coverFile]);
 
   async function createProduct(event) {
-    event.preventDefault(); setSaving(true); notifyStore("", "error"); notifyStore("");
+    event.preventDefault(); setSaving(true); clearStoreToast();
     try {
       const form = new FormData();
       form.set("title", title); form.set("category_tags", categoryInput); form.set("author", author);
@@ -107,7 +114,7 @@ export default function AdminStorePage() {
   }
 
   async function loadDeliveryFiles(product) {
-    setDeliveryProduct(product); setDeliveryFiles([]); setDeliveryLoading(true); notifyStore("", "error");
+    setDeliveryProduct(product); setDeliveryFiles([]); setDeliveryLoading(true);
     try {
       const response = await fetch("/api/admin/store/products/" + product.id + "/files", { headers: { Authorization: "Bearer " + token }, cache: "no-store" });
       const result = await response.json();
@@ -119,7 +126,7 @@ export default function AdminStorePage() {
 
   async function addDeliveryFile(event) {
     event.preventDefault(); if (!deliveryProduct) return;
-    setSaving(true); notifyStore("", "error"); notifyStore("");
+    setSaving(true); clearStoreToast();
     try {
       const form = new FormData(); form.set("title", deliveryTitle); form.set("provider", deliveryProvider);
       if (deliveryProvider === "supabase") { if (!deliveryUpload) throw new Error("Pilih file yang akan diunggah."); form.set("file", deliveryUpload); }
@@ -173,7 +180,7 @@ export default function AdminStorePage() {
   }
 
   async function updateProduct(id, patch) {
-    notifyStore("", "error"); notifyStore("");
+    clearStoreToast();
     try {
       const response = await fetch("/api/admin/store/products/" + id, {
         method: "PATCH", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify(patch),
@@ -314,7 +321,7 @@ export default function AdminStorePage() {
       </section> : null}
       </section> : null}
       <ConfirmDialog open={!!deleteTarget} onClose={() => { if (!deleteLoading) setDeleteTarget(null); }} onConfirm={deleteProduct} title="Hapus produk?" description={deleteTarget ? `Produk “${deleteTarget.title}” akan dihapus dari katalog. Riwayat pesanan tetap dipertahankan.` : ""} confirmLabel="Ya, hapus produk" cancelLabel="Tidak, batalkan" confirmVariant="danger" loading={deleteLoading}><p className={styles.confirmNote}>Tindakan ini tidak dapat dibatalkan. File delivery dan cover produk di Google Drive juga akan dihapus.</p></ConfirmDialog>
-      {toast ? <div className={styles.toastLayer} role={toast.type === "error" ? "alert" : "status"}><div className={toast.type === "error" ? styles.toastError : styles.toastSuccess}>{toast.message}</div></div> : null}
+      {toast ? <div className={styles.toastLayer} aria-live="polite" aria-atomic="true"><div className={styles.toastCard} data-type={toast.type} role={toast.type === "error" ? "alert" : "status"}><span className={styles.toastIcon} aria-hidden="true">{toast.type === "success" ? "✓" : toast.type === "error" ? "!" : toast.type === "warning" ? "⚠" : "i"}</span><span className={styles.toastMessage}>{toast.message}</span><button type="button" className={styles.toastClose} aria-label="Tutup notifikasi" onClick={() => setToast(null)}>×</button><span className={styles.toastTimer} style={{ animationDuration: (toast.duration || 4000) + "ms" }} /></div></div> : null}
     </main>
   );
 }
