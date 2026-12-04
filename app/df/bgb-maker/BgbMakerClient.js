@@ -5,8 +5,6 @@ import { useLanguage } from "../../components/LanguageProvider";
 import { Badge, Button, ConfirmDialog, SvgIcon, TextField } from "../../components/ui";
 import styles from "./bgb-maker.module.css";
 
-const POINTS = ["A", "B", "C", "D", "E", "F"];
-
 const ROLE_BY_ID = {
   1: "rare", 2: "rare", 3: "rare", 4: "rare", 5: "rare", 6: "rare",
   7: "militaryTop", 8: "militaryTop",
@@ -365,7 +363,7 @@ function DivisionPanel({ x, y, t }) {
 }
 function BgbArtwork({ players, t, svgRef }) {
   return (
-    <svg ref={svgRef} className={styles.artwork} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1248 1248" role="img" aria-label="BGB four-panel battle formation">
+    <svg ref={svgRef} className={styles.artwork} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1248 1248" role="img" aria-label={t.title + " - " + t.divisions}>
       <defs>
         <linearGradient id="bgb-board" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#bd824e"/><stop offset="1" stopColor="#a96d3d"/></linearGradient>
         <filter id="bgb-shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="2" floodOpacity=".35"/></filter>
