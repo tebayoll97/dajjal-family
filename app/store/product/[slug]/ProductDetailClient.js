@@ -56,8 +56,10 @@ export default function ProductDetailClient({product}){
       </div>
       {tags.length ? <div className={styles.specLong}><dt><SvgIcon name="layers" size="15px"/> Kategori</dt><dd className={styles.productTagList}>{tags.map((tag,i)=><span key={tag+"-"+i}>{tag}</span>)}</dd></div> : null}
     </> : <div><dt><SvgIcon name="info" size="15px"/> Harga</dt><dd><strong>{money(product.price)}</strong>{Number(product.compare_at_price)>Number(product.price)?<del>{money(product.compare_at_price)}</del>:null}</dd></div>}
-    {product.content_summary ? <div className={styles.specLong}><dt><SvgIcon name="info" size="15px"/> Ringkasan</dt><dd><DescriptionContent value={product.content_summary}/></dd></div> : null}
-    <div className={styles.specLong}><dt><SvgIcon name="file" size="15px"/> Deskripsi</dt><dd><DescriptionContent value={product.description||summary}/></dd></div>
+    {product.catalog_label && product.catalog_label !== "none" ? <div className={styles.specLong}><dt><SvgIcon name="tag" size="15px"/> Label produk</dt><dd><span className={styles.catalogBadge+" "+styles["catalogBadge_"+product.catalog_label]}>{({featured:"FEATURED",promo:"PROMO",limited:"LIMITED",bundle:"BUNDLE"})[product.catalog_label]||""}</span></dd></div> : null}
+    {product.tagline ? <div className={styles.productTagline}>{product.tagline}</div> : null}
+    {product.content_summary ? <div className={styles.specLong}><dt><SvgIcon name="info" size="15px"/> Informasi produk</dt><dd><DescriptionContent value={product.content_summary}/></dd></div> : null}
+    {product.description ? <div className={styles.specLong}><dt><SvgIcon name="file" size="15px"/> Cuplikan isi ebook</dt><dd><DescriptionContent value={product.description}/></dd></div> : null}
    </dl>
    <div className={styles.productDetailActions}>
     <button type="button" className={styles.buyNowButton} onClick={()=>setShowCheckout(true)}><SvgIcon name="credit-card" size="19px"/> Checkout</button>
