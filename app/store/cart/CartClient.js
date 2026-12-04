@@ -9,7 +9,7 @@ const money=v=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",ma
 export default function CartClient(){
  const [items,setItems]=useState([]);const [loading,setLoading]=useState(true);
  async function load(){try{setItems(await getCart())}finally{setLoading(false)}}
- useEffect(()=>{load()},[]);
+ useEffect(()=>{load();const refresh=()=>load();window.addEventListener("df-store-cart-changed",refresh);let channel;try{channel=new BroadcastChannel("df-store-cart");channel.onmessage=refresh;}catch{}return()=>{window.removeEventListener("df-store-cart-changed",refresh);channel?.close();}},[]);
  async function remove(id){try{await removeCartProduct(id);await load();notifyStore("Produk dihapus dari keranjang.");}catch(error){notifyStore(error.message||"Produk gagal dihapus.","error");}}
  const ids=items.map(x=>x.id);
  return <main className={styles.store}><div className={styles.topline}><Link className={styles.brand} href="/"><span className={styles.brandMark}>DV</span><span>FAMILY <b>STORE</b></span></Link><Link className={styles.secure} href="/orders">Pesanan saya</Link></div>
