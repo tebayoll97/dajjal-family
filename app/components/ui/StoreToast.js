@@ -1,4 +1,16 @@
-export function notifyStore(message, type = "success") {
+const TOAST_TYPES = new Set(["success", "error", "warning", "info"]);
+
+export function notifyStore(message, type = "success", options = {}) {
+  if (typeof window === "undefined") return false;
+  const text = typeof message === "string" ? message.trim() : String(message ?? "").trim();
+  if (!text) return false;
+  const safeType = TOAST_TYPES.has(type) ? type : "success";
+  const duration = Number.isFinite(options.duration) ? Math.min(12000, Math.max(1500, options.duration)) : 4000;
+  window.dispatchEvent(new CustomEvent("df-store-toast", { detail: { message: text, type: safeType, duration } }));
+  return true;
+}
+
+export function clearStoreToast() {
   if (typeof window === "undefined") return;
-  window.dispatchEvent(new CustomEvent("df-store-toast", { detail: { message, type } }));
+  window.dispatchEvent(new Event("df-store-toast-clear"));
 }
