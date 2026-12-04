@@ -34,8 +34,13 @@ export async function POST(request){
   }).select("id,order_code,amount").single();
   if(orderError||!order){console.error("Store order creation failed:",orderError);return json({error:"Pesanan belum dapat dibuat. Silakan coba lagi."},500);}
   const itemRows=ordered.map(p=>({order_id:order.id,product_id:p.id,product_slug:p.slug,product_title:p.title,unit_price:Number(p.price),quantity:1,line_total:Number(p.price)}));
-  const {error:itemError}=await supabaseAdmin.from("df_store_order_items").insert(itemRows);
-  if(itemError){await supabaseAdmin.from("df_store_orders").delete().eq("id",order.id);console.error("Store order items creation failed:",itemError);return json({error:"Detail pesanan gagal disimpan."},500);}
+  const {data:savedItems,error:itemError}=await supabaseAdmin.from("df_store_order_items").insert(itemRows).select("id");
+  if(itemError||!savedItems||savedItems.length!==itemRows.length){
+   await supabaseAdmin.from("df_store_order_items").delete().eq("order_id",order.id);
+   await supabaseAdmin.from("df_store_orders").delete().eq("id",order.id);
+   console.error("Store order items creation incomplete:",{expected:itemRows.length,created:savedItems?.length||0,error:itemError||null});
+   return json({error:"Detail seluruh produk dalam keranjang gagal disimpan. Pesanan belum dibuat."},500);
+  }
   const production=process.env.MIDTRANS_IS_PRODUCTION==="true";
   const endpoint=production?"https://app.midtrans.com/snap/v1/transactions":"https://app.sandbox.midtrans.com/snap/v1/transactions";
   const siteUrl=(process.env.STORE_PUBLIC_URL||"https://store.dajjalfamily.com").replace(/\/$/,"");
