@@ -8,7 +8,7 @@ import styles from "../store.module.css";
 const money=value=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(value||0));
 export default function EbookDirectory({products=[]}){
  const [tab,setTab]=useState("all");const [cartCount,setCartCount]=useState(0);
- useEffect(()=>{let active=true;const refresh=()=>getCart().then(items=>{if(active)setCartCount(items.length)}).catch(()=>{});refresh();window.addEventListener("df-store-cart-changed",refresh);window.addEventListener("focus",refresh);return()=>{active=false;window.removeEventListener("df-store-cart-changed",refresh);window.removeEventListener("focus",refresh)}},[]);const tabs=[{id:"all",label:"Semua"},{id:"osho",label:"Osho"}];
+ useEffect(()=>{let active=true;const refresh=()=>getCart().then(items=>{if(active)setCartCount(items.length)}).catch(()=>{});refresh();window.addEventListener("df-store-cart-changed",refresh);window.addEventListener("focus",refresh);let channel;try{channel=new BroadcastChannel("df-store-cart");channel.onmessage=refresh;}catch{}return()=>{active=false;window.removeEventListener("df-store-cart-changed",refresh);window.removeEventListener("focus",refresh);channel?.close()}},[]);const tabs=[{id:"all",label:"Semua"},{id:"osho",label:"Osho"}];
  const visible=useMemo(()=>tab==="all"?products:products.filter(p=>/osho/i.test([p.title,p.tagline,p.description,p.content_summary].filter(Boolean).join(" "))),[products,tab]);
  async function add(product){try{await addCartProduct(product);notifyStore("Berhasil ditambahkan ke keranjang.")}catch(e){notifyStore(e.message||"Keranjang tidak dapat diperbarui.","error")}}
  return <main className={styles.store}>
