@@ -428,3 +428,9 @@
 .orderActionLinks a:hover{text-decoration:underline;text-underline-offset:4px}
 .orderActionError{margin:12px 0 0;padding:10px 12px;border:1px solid rgba(239,68,68,.3);border-radius:9px;background:rgba(127,29,29,.16);color:#fca5a5;font-size:12px;line-height:1.55}
 @media(max-width:560px){.orderActionFieldset{margin-top:25px;padding:15px 12px 13px}.orderContinuePayment{min-height:52px;font-size:13px}.orderActionLinks{gap:11px;font-size:12px}}
+
+
+/* Named download links in successful order cards. */
+.orderDownloadButton{gap:9px;text-align:center}
+.orderDownloadLabel{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;line-height:1.2}
+.orderDownloadLabel small{font-size:.72em;font-weight:600;opacity:.86;overflow-wrap:anywhere;max-width:100%}
