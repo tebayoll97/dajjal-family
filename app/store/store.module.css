@@ -406,3 +406,11 @@
 /* Payment action is visible on the collapsed order card. */
 .orderCardPaymentAction{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;margin-top:12px;padding:10px 14px;border:1px solid var(--df-info,#2868ad);border-radius:var(--df-radius-md);background:var(--df-info,#245a98);color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
 .orderCardPaymentAction:disabled{opacity:.55;cursor:wait}
+
+
+/* Product detail: angled catalog ribbon on cover and tagline beneath title. */
+.productDetailCover{overflow:visible}
+.productDetailRibbon{position:absolute;z-index:4;top:22px;right:-9px;display:inline-flex;align-items:center;justify-content:center;min-width:94px;padding:8px 13px;border-radius:3px 0 0 3px;font-size:9px;font-weight:900;letter-spacing:.16em;line-height:1;transform:rotate(9deg);transform-origin:center;box-shadow:0 7px 18px rgba(0,0,0,.35)}
+.productDetailRibbon:after{content:"";position:absolute;right:0;bottom:-5px;border-top:5px solid currentColor;border-left:5px solid transparent;filter:brightness(.62);opacity:.65}
+.productDetailTagline{max-width:620px;margin:-8px auto 24px;padding:0 12px;color:var(--df-text-secondary);font-family:Georgia,serif;font-size:clamp(14px,2.2vw,17px);font-style:italic;line-height:1.75;text-align:center}
+@media(max-width:560px){.productDetailRibbon{top:18px;right:-7px;min-width:84px;padding:7px 10px;font-size:8px}.productDetailTagline{margin:-7px auto 20px;padding:0 5px;font-size:14px}}
