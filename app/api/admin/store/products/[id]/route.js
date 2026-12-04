@@ -45,7 +45,7 @@ export async function PATCH(request, { params }) {
     const update = {};
     const fields = ["title", "tagline", "description", "content_summary"];
     for (const field of fields) if (get(field) !== undefined && get(field) !== null) {
-      const limits = { title: 140, tagline: 180, description: 12000, content_summary: 500 };
+      const limits = { title: 140, tagline: 300, description: 12000, content_summary: 500 };
       const value = String(get(field)).trim().slice(0, limits[field]);
       if (field === "title" && value.length < 3) return reply({ error: "Judul minimal 3 karakter." }, 400);
       update[field] = value || (field === "title" || field === "description" ? current[field] : null);
@@ -80,7 +80,15 @@ export async function PATCH(request, { params }) {
       update.category_tags = raw.split(",").map(value => value.trim()).filter(Boolean).slice(0, 20);
     }
     if (get("status") !== undefined && ["draft", "active", "archived"].includes(get("status"))) update.status = get("status");
-    if (get("featured") !== undefined) update.featured = get("featured") === true || get("featured") === "true";
+    if (get("catalog_label") !== undefined) {
+      const value = String(get("catalog_label") || "none");
+      if (!["none", "featured", "promo", "limited", "bundle"].includes(value)) return reply({ error: "Label katalog tidak valid." }, 400);
+      update.catalog_label = value;
+      update.featured = value === "featured";
+    } else if (get("featured") !== undefined) {
+      update.featured = get("featured") === true || get("featured") === "true";
+      update.catalog_label = update.featured ? "featured" : "none";
+    }
     if (get("language") !== undefined) {
       const value = get("language") === "" || get("language") === null ? null : String(get("language"));
       if (value !== null && !["id", "en", "id_en", "other"].includes(value)) return reply({ error: "Bahasa e-book tidak valid." }, 400);
@@ -113,7 +121,7 @@ export async function PATCH(request, { params }) {
     if (!Object.keys(update).length && author === undefined) return reply({ error: "Tidak ada perubahan yang dikirim." }, 400);
     update.updated_at = new Date().toISOString();
     const { data, error } = await supabaseAdmin.from("df_store_products").update(update).eq("id", id)
-      .select("id,slug,title,tagline,description,content_summary,price,compare_at_price,product_type,cover_image_url,cover_google_drive_file_id,status,featured,format_label,page_count,language").single();
+      .select("id,slug,title,tagline,description,content_summary,price,compare_at_price,product_type,cover_image_url,cover_google_drive_file_id,status,featured,catalog_label,format_label,page_count,language").single();
     if (error) throw new Error("Produk gagal diperbarui.");
     if ((update.product_type || current.product_type) === "ebook" && author !== undefined) {
       const { error: ebookError } = await supabaseAdmin.from("df_store_ebook_details").upsert({ product_id: id, author: author || null, publisher: null, updated_at: new Date().toISOString() });
