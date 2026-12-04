@@ -3,11 +3,12 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import SvgIcon from "./SvgIcon";
+import { getCart } from "@/app/store/store-orders-db";
 
 const menuItems = [
  { href: "/", label: "Beranda", icon: "home" },
  { href: "/orders", label: "Pesanan saya", icon: "clipboard-list" },
- { href: "/cart", label: "Keranjang", icon: "shopping-cart" },
+ { href: "/cart", label: "Keranjang saya", icon: "shopping-cart" },
 ];
 
 export default function StoreChrome({ children }) {
@@ -16,6 +17,8 @@ export default function StoreChrome({ children }) {
  const [showTop,setShowTop]=useState(false);
  const [toast,setToast]=useState(null);
  const [logoFailed,setLogoFailed]=useState(false);
+ const [cartCount,setCartCount]=useState(0);
+ useEffect(()=>{let active=true;const refresh=()=>getCart().then(items=>{if(active)setCartCount(Array.isArray(items)?items.length:0)}).catch(()=>{if(active)setCartCount(0)});refresh();const onChange=()=>refresh();window.addEventListener("df-store-cart-changed",onChange);window.addEventListener("focus",onChange);let channel;try{channel=new BroadcastChannel("df-store-cart");channel.onmessage=onChange;}catch{}return()=>{active=false;window.removeEventListener("df-store-cart-changed",onChange);window.removeEventListener("focus",onChange);channel?.close();};},[]);
  useEffect(()=>{const onScroll=()=>setShowTop(window.scrollY>320);onScroll();window.addEventListener("scroll",onScroll,{passive:true});return()=>window.removeEventListener("scroll",onScroll)},[]);
  useEffect(()=>{const onToast=e=>{const d=e.detail||{};const message=typeof d.message==="string"?d.message.trim():"";if(!message)return;setToast({id:Date.now(),message,type:["success","error","warning","info"].includes(d.type)?d.type:"success",duration:Number(d.duration)||4000})};const onClear=()=>setToast(null);window.addEventListener("df-store-toast",onToast);window.addEventListener("df-store-toast-clear",onClear);return()=>{window.removeEventListener("df-store-toast",onToast);window.removeEventListener("df-store-toast-clear",onClear)}},[]);
  useEffect(()=>{if(!toast)return;const timer=window.setTimeout(()=>setToast(null),toast.duration||4000);return()=>window.clearTimeout(timer)},[toast]);
@@ -26,14 +29,14 @@ export default function StoreChrome({ children }) {
   <header className="df-store-mobile-header" aria-label="Header DV FAMILY STORE">
    <button type="button" className="df-store-mobile-header__menu" aria-label="Buka menu" aria-expanded={drawerOpen} aria-controls="df-store-navigation" onClick={()=>setDrawerOpen(v=>!v)}><SvgIcon name="menu" size="22px"/></button>
    <Link href="/" className="df-store-mobile-header__title" aria-label="DV FAMILY STORE"><span className="df-store-mobile-header__logo">{logoFailed?storeLogo:<img src="/store/logo-dv-store.png" alt="" aria-hidden="true" onError={()=>setLogoFailed(true)}/>}</span><span>FAMILY STORE</span></Link>
-   <Link href="/cart" className="df-store-mobile-header__cart" aria-label="Keranjang"><SvgIcon name="shopping-cart" size="19px"/></Link>
+   <Link href="/cart" className="df-store-mobile-header__cart" aria-label={"Keranjang saya, "+cartCount+" produk"}><SvgIcon name="shopping-cart" size="19px"/><span>Keranjang saya ({cartCount})</span></Link>
   </header>
   <button type="button" className="df-store-drawer-toggle" aria-label="Buka menu" aria-expanded={drawerOpen} aria-controls="df-store-navigation" onClick={()=>setDrawerOpen(v=>!v)}><SvgIcon name="menu" size="22px"/></button>
   {drawerOpen?<button type="button" className="df-store-drawer-backdrop" aria-label="Tutup navigasi" onClick={()=>setDrawerOpen(false)}/>:null}
   <aside id="df-store-navigation" className={"df-store-sidebar"+(drawerOpen?" is-open":"")} aria-label="Navigasi DV FAMILY STORE">
    <button type="button" className="df-store-drawer-close" aria-label="Tutup menu" onClick={()=>setDrawerOpen(false)}><SvgIcon name="close" size="20px"/></button>
    <Link href="/" className="df-store-sidebar-brand"><span className="df-store-sidebar-mark">{logoFailed?storeLogo:<img src="/store/logo-dv-store.png" alt="Logo DV FAMILY STORE" onError={()=>setLogoFailed(true)}/>}</span><span><strong>FAMILY STORE</strong></span></Link>
-   <section className="df-store-sidebar-group"><h2>Menu Utama</h2><nav>{menuItems.map(item=><Link key={item.href} href={item.href} aria-current={pathname===item.href?"page":undefined}><SvgIcon name={item.icon} size="19px"/><span>{item.label}</span></Link>)}</nav></section>
+   <section className="df-store-sidebar-group"><h2>Menu Utama</h2><nav>{menuItems.map(item=><Link key={item.href} href={item.href} aria-current={pathname===item.href?"page":undefined}><SvgIcon name={item.icon} size="19px"/><span>{item.label}{item.href==="/cart"?" ("+cartCount+")":""}</span></Link>)}</nav></section>
    <section className="df-store-sidebar-group df-store-sidebar-contact"><h2>Kontak Kami</h2><nav><a href="https://wa.me/6285141320943" target="_blank" rel="noopener noreferrer"><SvgIcon name="whatsapp" size="19px"/><span>WhatsApp</span></a><a href="https://t.me/dajjalf4mily" target="_blank" rel="noopener noreferrer"><SvgIcon name="telegram" size="19px"/><span>Telegram</span></a></nav></section>
   </aside>
   <div className="df-store-content">{children}
