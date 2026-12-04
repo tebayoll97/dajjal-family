@@ -132,15 +132,20 @@ const TEXT = {
     map3: "3 · Rare Ball / Posisi Final",
     divisions: "4 · Penjelasan Strategi",
     phase1Title: "FASE 1 · REFINERY",
-    phase1Text: "Semua 30 pemain dikerahkan ke Refinery A–F. Bangunan lain belum terbuka.",
+    phase1Text1: "Semua 30 pemain dikerahkan ke Refinery A–F.",
+    phase1Text2: "Bangunan lain belum terbuka.",
     phase2Title: "FASE 2 · HOSPITAL & MILITARY",
-    phase2Text: "Pemain sesuai penugasan dipindahkan ke Hospital dan Military. Pemain lainnya tetap menjaga Refinery.",
+    phase2Text1: "Pemain sesuai penugasan dipindahkan ke Hospital dan Military.",
+    phase2Text2: "Pemain lainnya tetap menjaga Refinery.",
     phase3Title: "FASE 3 · PEREBUTAN RARE BALL",
-    phase3Text: "Pemain 1–6 bergerak ke bangunan tengah, mengambil Rare Ball, lalu membawanya ke markas sendiri.",
+    phase3Text1: "Pemain 1–6 menuju bangunan tengah untuk mengambil Rare Ball.",
+    phase3Text2: "Bawa Rare Ball kembali ke markas sendiri.",
     powerTitle: "URUTAN KEKUATAN",
-    powerText: "Nomor pemain terkecil adalah pemain dengan power terkuat. Nama di map selalu diurutkan dari nomor terkecil.",
+    powerText1: "Nomor terkecil berarti power terkuat.",
+    powerText2: "Urutan nama di map dimulai dari nomor 1.",
     legendTitle: "KODE POSISI",
-    legendText: "MT: Military Top · MB: Military Bottom · HT: Hospital Top · HB: Hospital Bottom · A–F: Refinery.",
+    legendText1: "MT: Military Top · MB: Military Bottom",
+    legendText2: "HT: Hospital Top · HB: Hospital Bottom · A–F: Refinery.",
     reserveText: "Pemain cadangan ditandai Substitute dan ditampilkan dengan teks abu-abu di map.",
     zoomHint: "Ketuk Perbesar untuk membaca nama di peta.",
     exportTitle: "Ekspor formasi sebagai PNG?",
@@ -194,13 +199,17 @@ const TEXT = {
     map3: "3 · Rare Ball / Final Positions",
     divisions: "4 · Strategy Notes",
     phase1Title: "PHASE 1 · REFINERY",
-    phase1Text: "All 30 players deploy to Refineries A–F. Other buildings are not open yet.",
+    phase1Text1: "All 30 players deploy to Refineries A–F.",
+    phase1Text2: "Other buildings are not open yet.",
     phase2Title: "PHASE 2 · HOSPITAL & MILITARY",
-    phase2Text: "Assigned players move to Hospital and Military. The remaining players keep defending the Refineries.",
+    phase2Text1: "Assigned players move to Hospital and Military.",
+    phase2Text2: "The remaining players keep defending the Refineries.",
     phase3Title: "PHASE 3 · RARE BALL CONTEST",
-    phase3Text: "Players 1–6 move to the central building, collect the Rare Ball, and carry it back to their own base.",
+    phase3Text1: "Players 1–6 move to the central building to collect the Rare Ball.",
+    phase3Text2: "Carry the Rare Ball back to their own base.",
     powerTitle: "POWER ORDER",
-    powerText: "The lower the player number, the stronger the power. Map names are always sorted from the lowest number.",
+    powerText1: "The lower the player number, the stronger the power.",
+    powerText2: "Map names are always sorted from number 1.",
     legendTitle: "POSITION KEY",
     legendText: "MT: Military Top · MB: Military Bottom · HT: Hospital Top · HB: Hospital Bottom · A–F: Refinery.",
     reserveText: "Substitute players are marked as Substitute and shown in gray on the map.",
@@ -330,30 +339,29 @@ function DivisionPanel({ x, y, t }) {
       <rect x="4" y="4" width="616" height="592" rx="30" fill="#fff" stroke="#24170f" strokeWidth="8"/>
       <rect x="18" y="18" width="580" height="48" rx="12" fill="#211710"/>
       <text x="308" y="49" textAnchor="middle" fontSize="21" fontWeight="900" fill="#fff">{t.divisions}</text>
-
-      <text x="30" y="105" fontSize="15" fontWeight="900" fill="#8b572c">{t.phase1Title}</text>
-      <text x="30" y="130" fontSize="13" fontWeight="600" fill="#202020">{t.phase1Text}</text>
-      <line x1="28" y1="150" x2="588" y2="150" stroke="#d6d6d6" strokeWidth="2"/>
-
+      <text x="30" y="98" fontSize="15" fontWeight="900" fill="#8b572c">{t.phase1Title}</text>
+      <text x="30" y="121" fontSize="13" fontWeight="600" fill="#202020">{t.phase1Text1}</text>
+      <text x="30" y="139" fontSize="13" fontWeight="600" fill="#202020">{t.phase1Text2}</text>
+      <line x1="28" y1="157" x2="588" y2="157" stroke="#d6d6d6" strokeWidth="2"/>
       <text x="30" y="187" fontSize="15" fontWeight="900" fill="#8b572c">{t.phase2Title}</text>
-      <text x="30" y="212" fontSize="13" fontWeight="600" fill="#202020">{t.phase2Text}</text>
-      <line x1="28" y1="238" x2="588" y2="238" stroke="#d6d6d6" strokeWidth="2"/>
-
+      <text x="30" y="210" fontSize="13" fontWeight="600" fill="#202020">{t.phase2Text1}</text>
+      <text x="30" y="228" fontSize="13" fontWeight="600" fill="#202020">{t.phase2Text2}</text>
+      <line x1="28" y1="246" x2="588" y2="246" stroke="#d6d6d6" strokeWidth="2"/>
       <text x="30" y="276" fontSize="15" fontWeight="900" fill="#8b572c">{t.phase3Title}</text>
-      <text x="30" y="301" fontSize="13" fontWeight="600" fill="#202020">{t.phase3Text}</text>
-      <line x1="28" y1="348" x2="588" y2="348" stroke="#d6d6d6" strokeWidth="2"/>
-
-      <text x="30" y="385" fontSize="15" fontWeight="900" fill="#8b572c">{t.powerTitle}</text>
-      <text x="30" y="410" fontSize="13" fontWeight="600" fill="#202020">{t.powerText}</text>
-      <line x1="28" y1="438" x2="588" y2="438" stroke="#d6d6d6" strokeWidth="2"/>
-
-      <text x="30" y="474" fontSize="15" fontWeight="900" fill="#8b572c">{t.legendTitle}</text>
-      <text x="30" y="499" fontSize="13" fontWeight="600" fill="#202020">{t.legendText}</text>
+      <text x="30" y="299" fontSize="13" fontWeight="600" fill="#202020">{t.phase3Text1}</text>
+      <text x="30" y="317" fontSize="13" fontWeight="600" fill="#202020">{t.phase3Text2}</text>
+      <line x1="28" y1="335" x2="588" y2="335" stroke="#d6d6d6" strokeWidth="2"/>
+      <text x="30" y="365" fontSize="15" fontWeight="900" fill="#8b572c">{t.powerTitle}</text>
+      <text x="30" y="388" fontSize="13" fontWeight="600" fill="#202020">{t.powerText1}</text>
+      <text x="30" y="406" fontSize="13" fontWeight="600" fill="#202020">{t.powerText2}</text>
+      <line x1="28" y1="424" x2="588" y2="424" stroke="#d6d6d6" strokeWidth="2"/>
+      <text x="30" y="454" fontSize="15" fontWeight="900" fill="#8b572c">{t.legendTitle}</text>
+      <text x="30" y="477" fontSize="13" fontWeight="600" fill="#202020">{t.legendText1}</text>
+      <text x="30" y="495" fontSize="13" fontWeight="600" fill="#202020">{t.legendText2}</text>
       <text x="30" y="536" fontSize="12" fontWeight="700" fill="#707780">{t.reserveText}</text>
     </g>
   );
 }
-
 function BgbArtwork({ players, t, svgRef }) {
   return (
     <svg ref={svgRef} className={styles.artwork} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1248 1248" role="img" aria-label="BGB four-panel battle formation">
