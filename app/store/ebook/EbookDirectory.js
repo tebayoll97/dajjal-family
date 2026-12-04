@@ -1,17 +1,18 @@
 "use client";
-import { useMemo,useState } from "react";
+import { useEffect,useMemo,useState } from "react";
 import Link from "next/link";
 import SvgIcon from "@/app/components/ui/SvgIcon";
-import { addCartProduct } from "../store-orders-db";
+import { addCartProduct,getCart } from "../store-orders-db";
 import { notifyStore } from "@/app/components/ui/StoreToast";
 import styles from "../store.module.css";
 const money=value=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(value||0));
 export default function EbookDirectory({products=[]}){
- const [tab,setTab]=useState("all");const tabs=[{id:"all",label:"Semua"},{id:"osho",label:"Osho"}];
+ const [tab,setTab]=useState("all");const [cartCount,setCartCount]=useState(0);
+ useEffect(()=>{let active=true;const refresh=()=>getCart().then(items=>{if(active)setCartCount(items.length)}).catch(()=>{});refresh();window.addEventListener("df-store-cart-changed",refresh);window.addEventListener("focus",refresh);return()=>{active=false;window.removeEventListener("df-store-cart-changed",refresh);window.removeEventListener("focus",refresh)}},[]);const tabs=[{id:"all",label:"Semua"},{id:"osho",label:"Osho"}];
  const visible=useMemo(()=>tab==="all"?products:products.filter(p=>/osho/i.test([p.title,p.tagline,p.description,p.content_summary].filter(Boolean).join(" "))),[products,tab]);
  async function add(product){try{await addCartProduct(product);notifyStore("Berhasil ditambahkan ke keranjang.")}catch(e){notifyStore(e.message||"Keranjang tidak dapat diperbarui.","error")}}
  return <main className={styles.store}>
-  <header className={styles.topline}><Link className={styles.brand} href="/"><span className={styles.brandMark}>DV</span><span>FAMILY <b>STORE</b></span></Link><Link href="/cart" aria-label="Keranjang" className={styles.storeCartLink}><SvgIcon name="shopping-cart" size="20px"/></Link></header>
+  <header className={styles.topline}><Link className={styles.brand} href="/"><span className={styles.brandMark}>DV</span><span>FAMILY <b>STORE</b></span></Link><Link href="/cart" aria-label={"Keranjang saya, "+cartCount+" produk"} className={styles.storeCartLink}><SvgIcon name="shopping-cart" size="20px"/><span>Keranjang saya ({cartCount})</span></Link></header>
   <section className={styles.directoryHero}><span className={styles.eyebrow}>DIGITAL LIBRARY</span><h1>Koleksi <em>Ebook.</em></h1><p>Temukan bacaan digital pilihan untuk membuka perspektif dan memperkaya wawasan.</p></section>
   <section className={styles.catalog}><div className={styles.sectionHead}><div><span className={styles.eyebrow}>EXPLORE THE COLLECTION</span><h2>Jelajahi koleksi</h2></div><span className={styles.count}>{visible.length} EBOOK</span></div>
    <div className={styles.ebookTabs} role="tablist" aria-label="Jenis koleksi ebook">{tabs.map(item=><button key={item.id} type="button" role="tab" aria-selected={tab===item.id} className={tab===item.id?"is-active":""} onClick={()=>setTab(item.id)}>{item.label}</button>)}</div>
