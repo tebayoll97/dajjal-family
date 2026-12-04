@@ -17,7 +17,7 @@ export default function StoreChrome({ children }) {
  const [toast,setToast]=useState(null);
  const [logoFailed,setLogoFailed]=useState(false);
  useEffect(()=>{const onScroll=()=>setShowTop(window.scrollY>320);onScroll();window.addEventListener("scroll",onScroll,{passive:true});return()=>window.removeEventListener("scroll",onScroll)},[]);
- useEffect(()=>{const onToast=e=>{const d=e.detail||{};setToast({id:Date.now(),message:String(d.message||""),type:d.type||"success"})};window.addEventListener("df-store-toast",onToast);return()=>window.removeEventListener("df-store-toast",onToast)},[]);
+ useEffect(()=>{const onToast=e=>{const d=e.detail||{};const message=typeof d.message==="string"?d.message.trim():"";if(!message)return;setToast({id:Date.now(),message,type:["success","error","warning","info"].includes(d.type)?d.type:"success",duration:Number(d.duration)||4000})};const onClear=()=>setToast(null);window.addEventListener("df-store-toast",onToast);window.addEventListener("df-store-toast-clear",onClear);return()=>{window.removeEventListener("df-store-toast",onToast);window.removeEventListener("df-store-toast-clear",onClear)}},[]);
  useEffect(()=>{if(!toast)return;const timer=window.setTimeout(()=>setToast(null),toast.duration||4000);return()=>window.clearTimeout(timer)},[toast]);
  useEffect(()=>{setDrawerOpen(false)},[pathname]);
  useEffect(()=>{if(!drawerOpen)return;const onKey=e=>{if(e.key==="Escape")setDrawerOpen(false)};document.addEventListener("keydown",onKey);return()=>document.removeEventListener("keydown",onKey)},[drawerOpen]);
