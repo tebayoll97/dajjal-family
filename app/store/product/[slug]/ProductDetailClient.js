@@ -39,10 +39,12 @@ export default function ProductDetailClient({product}){
   <div className={styles.productDetailCoverWrap}>
    <div className={styles.productDetailCover}>
     {product.cover_image_url?<img src={product.cover_image_url} alt={"Cover "+product.title}/>:<div className={styles.coverFallback}><span>DV DIGITAL EDITION</span><b>{product.title}</b></div>}
+    {labelMap[product.catalog_label] ? <span className={styles.productDetailRibbon+" "+styles["catalogBadge_"+product.catalog_label]}>{labelMap[product.catalog_label]}</span> : null}
    </div>
   </div>
   <div className={styles.productDetailInfo}>
    <h1>{product.title}</h1>
+   {product.tagline ? <p className={styles.productDetailTagline}>{product.tagline}</p> : null}
    <dl className={styles.productSpecs}>
     <div><dt><SvgIcon name="book-open" size="15px"/> Jenis produk</dt><dd>{String(product.product_type||"ebook").toLowerCase()==="ebook"?"E-book":product.product_type}</dd></div>
     {String(product.product_type||"").toLowerCase()==="ebook" ? <>
@@ -55,8 +57,6 @@ export default function ProductDetailClient({product}){
       </div>
       {tags.length ? <div className={styles.specLong}><dt><SvgIcon name="layers" size="15px"/> Kategori</dt><dd className={styles.productTagList}>{tags.map((tag,i)=><span key={tag+"-"+i}>{tag}</span>)}</dd></div> : null}
     </> : <div><dt><SvgIcon name="info" size="15px"/> Harga</dt><dd><strong>{money(product.price)}</strong>{Number(product.compare_at_price)>Number(product.price)?<del>{money(product.compare_at_price)}</del>:null}</dd></div>}
-    {product.catalog_label && product.catalog_label !== "none" ? <div className={styles.specLong}><dt><SvgIcon name="layers" size="15px"/> Label produk</dt><dd><span className={styles.catalogBadge+" "+styles["catalogBadge_"+product.catalog_label]}>{({featured:"FEATURED",promo:"PROMO",limited:"LIMITED",bundle:"BUNDLE"})[product.catalog_label]||""}</span></dd></div> : null}
-    {product.tagline ? <div className={styles.productTagline}>{product.tagline}</div> : null}
     {product.content_summary ? <div className={styles.specLong}><dt><SvgIcon name="info" size="15px"/> Informasi produk</dt><dd><DescriptionContent value={product.content_summary}/></dd></div> : null}
     {product.description ? <div className={styles.specLong}><dt><SvgIcon name="file" size="15px"/> Cuplikan isi ebook</dt><dd><DescriptionContent value={product.description}/></dd></div> : null}
    </dl>
