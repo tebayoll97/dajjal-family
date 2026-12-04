@@ -437,3 +437,54 @@
 .orderDownloadButton{gap:9px;text-align:center;width:100%;white-space:normal;overflow-wrap:anywhere}
 .orderDownloadLabel{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;line-height:1.2}
 .orderDownloadLabel small{font-size:.72em;font-weight:600;opacity:.86;overflow-wrap:anywhere;max-width:100%}
+
+
+/* Product detail checkout: mobile fixed action bar and reference-style bottom sheet. */
+.productDetail{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+.productDetailRibbon{top:18px;left:18px;right:auto;min-width:0;padding:8px 12px;border:0;border-radius:5px;font-size:10px;letter-spacing:.1em;transform:none;box-shadow:0 4px 14px rgba(0,0,0,.4);color:#fff!important}
+.productDetailRibbon:after{display:none}
+.catalogBadge_featured.productDetailRibbon{background:#bd243b}
+.catalogBadge_promo.productDetailRibbon{background:#168044}
+.catalogBadge_limited.productDetailRibbon{background:#a86108}
+.catalogBadge_bundle.productDetailRibbon{background:#6534bd}
+.productDetailStickyActions{display:none}
+.checkoutSheetBackdrop{position:fixed;inset:0;z-index:1400;display:flex;align-items:flex-end;justify-content:center;padding:0;background:rgba(0,0,0,.68);backdrop-filter:blur(3px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity 260ms ease,visibility 260ms ease}
+.checkoutSheetBackdrop[data-open="true"]{opacity:1;visibility:visible;pointer-events:auto}
+.checkoutSheet{display:flex;flex-direction:column;width:100%;max-width:680px;height:75dvh;max-height:calc(100dvh - env(safe-area-inset-top,0px));padding:0 20px calc(14px + env(safe-area-inset-bottom,0px));overflow:hidden;background:#242424;color:#fff;border-radius:22px 22px 0 0;box-shadow:0 -18px 55px rgba(0,0,0,.42);transform:translateY(105%);transition:transform 320ms cubic-bezier(.2,.75,.25,1)}
+.checkoutSheetBackdrop[data-open="true"] .checkoutSheet{transform:translateY(0)}
+.checkoutSheetHeader{display:flex;align-items:center;justify-content:space-between;gap:16px;flex:0 0 auto;padding:22px 0 17px;border-bottom:1px solid rgba(255,255,255,.1)}
+.checkoutSheetHeader h2{margin:0;font-size:clamp(19px,5vw,24px);font-weight:800;letter-spacing:-.025em;color:#fff}
+.checkoutSheetHeader button{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border:0;border-radius:50%;background:transparent;color:#fff;cursor:pointer}
+.checkoutSheetBody{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:17px 0 8px}
+.checkoutSheetBody .embeddedCheckoutInner{gap:15px}
+.checkoutProductCard{display:grid;gap:12px;padding:0 0 17px;border-bottom:1px solid rgba(255,255,255,.1)}
+.checkoutProductRow{display:grid;grid-template-columns:76px minmax(0,1fr) auto;align-items:center;gap:13px;min-width:0}
+.checkoutProductCover{width:76px;aspect-ratio:3/4;overflow:hidden;border-radius:9px;background:#303030;display:grid;place-items:center}
+.checkoutProductCover img{width:100%;height:100%;object-fit:cover}
+.checkoutProductCover>span{color:#fff}
+.checkoutProductName{display:grid;gap:5px;min-width:0}
+.checkoutProductName strong{font-size:15px;line-height:1.35;color:#fff;overflow-wrap:anywhere}
+.checkoutProductName small{font-size:12px;color:#b9b9b9}
+.checkoutProductPrice{font-size:16px;color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums}
+.checkoutProductTotal{display:flex;justify-content:space-between;align-items:center;padding-top:5px;color:#ddd;font-size:13px}
+.checkoutProductTotal strong{color:#fff}
+.checkoutFormCompact{padding:0!important;border:0!important;background:transparent!important;gap:0!important}
+.checkoutFormCompact .checkoutFieldset{display:grid;gap:13px;padding:0;border:0;background:transparent}
+.checkoutFormCompact .checkoutFieldset>legend{padding:0;margin:2px 0 1px;font-size:18px;color:#fff}
+.checkoutFormCompact .checkoutFieldset label{gap:7px;color:#d5d5d5;font-size:12px}
+.checkoutFormCompact .checkoutFieldset input{min-height:49px;padding:11px 14px;border:1px solid rgba(255,255,255,.1);border-radius:11px;background:#090909;color:#fff;font-size:14px}
+.checkoutFormCompact .payButton{min-height:56px;margin-top:10px;border-radius:11px;background:#a51f31;color:#fff;font-size:15px}
+.productCheckoutDialog{max-height:min(85dvh,760px)}
+.productCheckoutDialog .ui-dialog-body{overflow-y:auto}
+.productCheckoutDialog .embeddedCheckoutInner{gap:15px}
+.productCheckoutDialog .checkoutFormCompact .checkoutFieldset{gap:13px}
+@media(max-width:760px){
+ .productDetail{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+ .productDetailActions{display:none}
+ .productDetailStickyActions{position:fixed;z-index:1100;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:11px 16px calc(11px + env(safe-area-inset-bottom,0px));background:rgba(9,9,13,.97);border-top:1px solid rgba(255,255,255,.1);box-shadow:0 -8px 24px rgba(0,0,0,.25)}
+ .productDetailStickyActions .buyNowButton,.productDetailStickyActions .addCartButton{min-height:50px;font-size:13px;border-radius:10px}
+ .productDetailRibbon{top:16px;left:16px;right:auto;min-width:0;padding:7px 10px;font-size:9px}
+ .productCheckoutDialog{display:none!important}
+}
+@media(min-width:761px){.checkoutSheetBackdrop{display:none!important}}
+@media(prefers-reduced-motion:reduce){.checkoutSheet,.checkoutSheetBackdrop{transition:none}}
