@@ -148,6 +148,7 @@ export default function AdminStorePage() {
   }
 
   async function toggleDeliveryFile(file) {
+    setSaving(true);
     try {
       const response = await fetch("/api/admin/store/products/" + deliveryProduct.id + "/files", {
         method: "PATCH", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
@@ -157,6 +158,7 @@ export default function AdminStorePage() {
       if (!response.ok) throw new Error(result.error || "Status file gagal diperbarui.");
       await loadDeliveryFiles(deliveryProduct);
     } catch (e) { notifyStore(e.message, "error"); }
+    finally { setSaving(false); }
   }
 
   function startEditProduct(product) {
