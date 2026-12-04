@@ -68,6 +68,7 @@ const iconPaths = {
   medal: <><circle cx="12" cy="14" r="6"/><path d="m8 3 4 5 4-5M9 19l-1 3 4-2 4 2-1-3"/></>,
   "hand-coins": <><path d="M11 11V7a2 2 0 0 1 4 0v4"/><path d="M5 12h11a3 3 0 0 1 3 3v1a4 4 0 0 1-4 4H9a5 5 0 0 1-4-2l-2-3a2 2 0 0 1 2-3Z"/><circle cx="18" cy="5" r="2"/></>,
   "refresh-cw": <><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.5-3"/></>,
+  monitor: <><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></>,
 };
 export default function SvgIcon({ name, size = "var(--df-icon-size-md)", strokeWidth = "var(--df-icon-stroke)", className = "", label }) {
   const paths = iconPaths[name];
