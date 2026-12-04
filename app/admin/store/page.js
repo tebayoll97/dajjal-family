@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import useAdminAccess from "@/app/components/useAdminAccess";
 import { supabaseAdminClient } from "@/lib/supabaseAdminClient";
 import styles from "./store-admin.module.css";
@@ -8,6 +8,8 @@ import StoreSalesAnalytics from "./StoreSalesAnalytics";
 import { ImageDropzone } from "@/app/components/ui/ImageDropzone";
 import { DropdownMenu } from "@/app/components/ui/DropdownMenu";
 import { ConfirmDialog } from "@/app/components/ui/ConfirmDialog";
+import { Dialog } from "@/app/components/ui/Dialog";
+import { Button } from "@/app/components/ui/Button";
 import { clearStoreToast, notifyStore } from "@/app/components/ui/StoreToast";
 function rupiah(value) { return new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(value || 0)); }
 function slugify(value) { return String(value || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
@@ -20,6 +22,8 @@ export default function AdminStorePage() {
   const [activeTab, setActiveTab] = useState("transactions");
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
+  const [confirmAction, setConfirmAction] = useState(null);
+  const addProductFormRef = useRef(null);
   const [toast, setToast] = useState(null);
   const [title, setTitle] = useState("");
   const [categoryInput, setCategoryInput] = useState("");
@@ -87,8 +91,8 @@ export default function AdminStorePage() {
   useEffect(() => { if (isAdmin && token) loadProducts(); }, [isAdmin, token, loadProducts]);
   useEffect(() => { if (!coverFile) { setCoverPreview(""); return; } const url = URL.createObjectURL(coverFile); setCoverPreview(url); return () => URL.revokeObjectURL(url); }, [coverFile]);
 
-  async function createProduct(event) {
-    event.preventDefault(); setSaving(true); clearStoreToast();
+  async function createProduct(status = "draft") {
+    setSaving(true); clearStoreToast();
     try {
       const form = new FormData();
       form.set("title", title); form.set("category_tags", categoryInput); form.set("author", author);
@@ -96,7 +100,7 @@ export default function AdminStorePage() {
       form.set("format_label", formatLabel); form.set("page_count", pageCount);
       form.set("price", price); form.set("compare_at_price", comparePrice); form.set("product_type", type); form.set("language", type === "ebook" ? ebookLanguage : "");
       form.set("catalog_label", catalogLabel);
-      form.set("status", "draft");
+      form.set("status", status);
       form.set("delivery_provider", initialFileProvider);
       form.set("delivery_url", initialFileUrl);
       form.set("delivery_title", initialFileTitle);
@@ -105,10 +109,10 @@ export default function AdminStorePage() {
       const response = await fetch("/api/admin/store/products", { method: "POST", headers: { Authorization: "Bearer " + token }, body: form });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Produk gagal dibuat.");
-      notifyStore("Produk berhasil disimpan sebagai draft.");
+      notifyStore(status === "active" ? "Produk berhasil diterbitkan." : "Produk berhasil disimpan sebagai draft.");
       setTitle(""); setSlug(""); setSlugEdited(false); setCategoryInput(""); setAuthor(""); setTagline(""); setSummary(""); setDescription(""); setFormatLabel(""); setPageCount("");
       setPrice(""); setComparePrice(""); setType("ebook"); setEbookLanguage("id"); setCatalogLabel("none"); setProductFile(null); setCoverFile(null); setInitialFileProvider("google_drive"); setInitialFileUrl(""); setInitialFileTitle("");
-      event.target.reset();
+      setConfirmAction(null);
       await loadProducts();
     } catch (e) { notifyStore(e.message, "error"); }
     finally { setSaving(false); }
@@ -188,7 +192,7 @@ export default function AdminStorePage() {
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Perubahan gagal disimpan.");
-      notifyStore("Perubahan produk tersimpan."); await loadProducts(); return true;
+      notifyStore(patch.status === "active" ? "Produk berhasil diterbitkan." : patch.status === "draft" ? "Produk berhasil dijadikan draft." : "Perubahan produk tersimpan."); await loadProducts(); setConfirmAction(null); return true;
     } catch (e) { notifyStore(e.message, "error"); return false; }
   }
 
@@ -217,7 +221,7 @@ export default function AdminStorePage() {
       {activeTab === "analytics" ? <StoreSalesAnalytics token={token} /> : null}
       {activeTab === "add" ? <section className={styles.panel}>
         <div className={styles.panelHead}><div><span>PRODUCT MANAGEMENT</span><h2>Tambah produk</h2></div><small>File produk disimpan privat</small></div>
-        <form className={styles.form} onSubmit={createProduct}>
+        <form ref={addProductFormRef} className={styles.form} onSubmit={event => { event.preventDefault(); createProduct("draft"); }}>
           <label>Jenis produk<select value={type} onChange={e=>setType(e.target.value)}><option value="ebook">E-book</option><option value="license">License</option><option value="gaming">Gaming</option><option value="template">Template</option></select></label>
           {type === "ebook" ? <>
           <fieldset className={styles.formGroup}><legend>Informasi utama</legend>
@@ -254,8 +258,8 @@ export default function AdminStorePage() {
           <label>URL file / folder Google Drive<input required type="url" value={initialFileUrl} onChange={e => setInitialFileUrl(e.target.value)} placeholder="https://drive.google.com/drive/folders/..." /></label>
           <div className={styles.coverUpload}><ImageDropzone label="Cover produk" description="JPG, PNG atau WebP · maksimal 8 MB · disimpan di Google Drive pusat" actionLabel="Pilih cover" onFiles={files=>setCoverFile(files[0])}/>{coverPreview ? <img className={styles.coverPreview} src={coverPreview} alt="Preview cover produk"/> : null}{coverFile ? <small>{coverFile.name}</small> : null}</div>
           </fieldset>
-          <p className={styles.hint}>Slug, SEO, Open Graph, dan alt cover dibuat otomatis. Produk baru disimpan sebagai draft.</p>
-          <button disabled={saving || !token || !coverFile}>{saving ? "Menyimpan produk..." : "Simpan produk sebagai draft"}</button>
+          <p className={styles.hint}>Slug, SEO, Open Graph, dan alt cover dibuat otomatis.</p>
+          <div className={styles.editActions}><button type="submit" disabled={saving || !token || !coverFile}>{saving ? "Menyimpan..." : "Simpan sebagai draft"}</button><button type="button" disabled={saving || !token || !coverFile} onClick={() => { if (addProductFormRef.current?.reportValidity()) setConfirmAction({ kind: "create", status: "active", title }); }}>Terbitkan</button></div>
           </> : <p className={styles.hint}>Form untuk jenis produk ini akan disiapkan pada tahap berikutnya.</p>}
         </form>
       </section> : null}
@@ -268,10 +272,11 @@ export default function AdminStorePage() {
             <DropdownMenu label="Aksi" className={styles.productActions}>
               <button type="button" onClick={e => { e.currentTarget.closest("details")?.removeAttribute("open"); startEditProduct(p); }}>Edit info</button>
               <button type="button" onClick={e => { e.currentTarget.closest("details")?.removeAttribute("open"); loadDeliveryFiles(p); }}>Kelola file</button>
-              <button type="button" onClick={e => { e.currentTarget.closest("details")?.removeAttribute("open"); updateProduct(p.id, { status: p.status === "active" ? "draft" : "active" }); }}>{p.status === "active" ? "Jadikan draft" : "Terbitkan"}</button>
+              <button type="button" onClick={e => { e.currentTarget.closest("details")?.removeAttribute("open"); setConfirmAction({ kind: "status", id: p.id, status: p.status === "active" ? "draft" : "active", title: p.title }); }}>{p.status === "active" ? "Jadikan draft" : "Terbitkan"}</button>
               <button type="button" className={styles.dangerAction} onClick={e => { e.currentTarget.closest("details")?.removeAttribute("open"); setDeleteTarget(p); }}>Hapus produk</button>
             </DropdownMenu>
-            {editingProduct?.id === p.id ? <div className={styles.editPanel}>
+            {editingProduct?.id === p.id ? <Dialog open={!!editingProduct} onClose={() => { if (!saving) setEditingProduct(null); }} title="Edit informasi produk" description="Perbarui informasi katalog produk." closeOnEscape={!saving} closeDisabled={saving} closeOnBackdrop={false}>
+              <div className={styles.editPanel}>
               <label>Jenis produk<input value={editingProduct.product_type === "ebook" ? "E-book" : editingProduct.product_type} disabled/></label>
               {editingProduct.product_type === "ebook" ? <>
                 <fieldset className={styles.formGroup}><legend>Informasi utama</legend>
@@ -298,13 +303,15 @@ export default function AdminStorePage() {
                   <div className={styles.coverEdit}><ImageDropzone label="Ganti cover E-book" description="JPG, PNG atau WebP · maksimal 8 MB · Google Drive" actionLabel="Pilih cover" onFiles={files=>setEditingProduct(v=>({...v,cover_file:files[0]}))}/>{editingProduct.cover_file?<span>{editingProduct.cover_file.name}</span>:null}</div>
                 </fieldset>
                 <fieldset className={styles.formGroup}><legend>Label katalog</legend><div className={styles.labelChoices}>{[{value:"none",label:"Tanpa label"},{value:"featured",label:"Featured"},{value:"promo",label:"Promo"},{value:"limited",label:"Limited"},{value:"bundle",label:"Bundle"}].map(option=><label className={styles.labelChoice} key={option.value}><input type="radio" name={"catalog_label_"+editingProduct.id} value={option.value} checked={(editingProduct.catalog_label||"none")===option.value} onChange={()=>setEditingProduct(v=>({...v,catalog_label:option.value}))}/><span>{option.label}</span></label>)}</div></fieldset>
-                <div className={styles.editActions}><button type="button" disabled={saving} onClick={saveProductMetadata}>{saving?"Menyimpan...":"Simpan perubahan"}</button><button type="button" className={styles.refresh} onClick={()=>setEditingProduct(null)}>Batal</button></div>
+                <div className={styles.editActions}><button type="button" disabled={saving} onClick={saveProductMetadata}>{saving?"Menyimpan...":"Simpan perubahan"}</button><button type="button" className={styles.refresh} disabled={saving} onClick={()=>setEditingProduct(null)}>Batal</button></div>
               </> : <p className={styles.hint}>Form jenis produk ini belum tersedia.</p>}
-            </div> : null}
+            </div>
+            </Dialog> : null}
           </article>
         ))}</div> : <p className={styles.hint}>Belum ada produk. Tambahkan produk pertama melalui formulir di atas.</p>}
-      {deliveryProduct ? <section className={styles.deliveryPanel}>
-        <div className={styles.panelHead}><div><span>PRODUCT DELIVERY</span><h2>File: {deliveryProduct.title}</h2></div><button type="button" className={styles.refresh} onClick={() => setDeliveryProduct(null)}>Tutup</button></div>
+      {deliveryProduct ? <Dialog open={!!deliveryProduct} onClose={() => { if (!saving && !deliveryLoading) setDeliveryProduct(null); }} title="Kelola file produk" description={deliveryProduct.title} closeOnEscape={!saving && !deliveryLoading} closeDisabled={saving || deliveryLoading} closeOnBackdrop={false}>
+      <section className={styles.deliveryPanel}>
+        <div className={styles.panelHead}><div><span>PRODUCT DELIVERY</span><h2>File: {deliveryProduct.title}</h2></div><button type="button" className={styles.refresh} disabled={saving || deliveryLoading} onClick={() => setDeliveryProduct(null)}>Tutup</button></div>
         <form className={styles.form} onSubmit={addDeliveryFile}>
           <label>Nama file<input required maxLength={180} value={deliveryTitle} onChange={e => setDeliveryTitle(e.target.value)} placeholder="Contoh: Workbook bonus.pdf" /></label>
           <div className={styles.twoCol}>
@@ -317,11 +324,13 @@ export default function AdminStorePage() {
         <div className={styles.list}>
           {deliveryLoading ? <p className={styles.hint}>Memuat file...</p> : deliveryFiles.length ? deliveryFiles.map(file => <article className={styles.product} key={file.id}>
             <div className={styles.productInfo}><b>{file.title}</b><span>{file.provider} · {file.is_active ? "Aktif" : "Nonaktif"}</span></div>
-            <button type="button" className={styles.smallButton} onClick={() => toggleDeliveryFile(file)}>{file.is_active ? "Nonaktifkan" : "Aktifkan"}</button>
+            <button type="button" className={styles.smallButton} disabled={saving || deliveryLoading} onClick={() => toggleDeliveryFile(file)}>{file.is_active ? "Nonaktifkan" : "Aktifkan"}</button>
           </article>) : <p className={styles.hint}>Belum ada file tambahan. File utama lama tetap tersedia.</p>}
         </div>
+      </section>
+      </Dialog> : null}
       </section> : null}
-      </section> : null}
+      <Dialog open={!!confirmAction} onClose={() => { if (!saving) setConfirmAction(null); }} title={confirmAction?.kind === "create" ? "Terbitkan produk?" : confirmAction?.status === "active" ? "Terbitkan produk?" : "Jadikan draft?"} description={confirmAction ? `Apakah Anda yakin ingin ${confirmAction.status === "active" ? "menerbitkan" : "mengubah"} produk “${confirmAction.title || "ini"}”${confirmAction.status === "draft" ? " menjadi draft" : " ke katalog publik"}?` : ""} closeOnEscape={!saving} closeDisabled={saving} closeOnBackdrop={false} actions={<><Button variant="secondary" disabled={saving} onClick={() => setConfirmAction(null)}>Tidak</Button><Button disabled={saving} loading={saving} onClick={() => confirmAction?.kind === "create" ? createProduct("active") : updateProduct(confirmAction.id, { status: confirmAction.status })}>Ya, lanjutkan</Button></>}><p className={styles.confirmNote}>Periksa kembali pilihan ini sebelum melanjutkan.</p></Dialog>
       <ConfirmDialog open={!!deleteTarget} onClose={() => { if (!deleteLoading) setDeleteTarget(null); }} onConfirm={deleteProduct} title="Hapus produk?" description={deleteTarget ? `Produk “${deleteTarget.title}” akan dihapus dari katalog. Riwayat pesanan tetap dipertahankan.` : ""} confirmLabel="Ya, hapus produk" cancelLabel="Tidak, batalkan" confirmVariant="danger" loading={deleteLoading}><p className={styles.confirmNote}>Tindakan ini tidak dapat dibatalkan. File delivery dan cover produk di Google Drive juga akan dihapus.</p></ConfirmDialog>
       {toast ? <div className={styles.toastLayer} aria-live="polite" aria-atomic="true"><div key={toast.id} className={styles.toastCard} data-type={toast.type} role={toast.type === "error" ? "alert" : "status"}><span className={styles.toastIcon} aria-hidden="true">{toast.type === "success" ? "✓" : toast.type === "error" ? "!" : toast.type === "warning" ? "⚠" : "i"}</span><span className={styles.toastMessage}>{toast.message}</span><button type="button" className={styles.toastClose} aria-label="Tutup notifikasi" onClick={() => setToast(null)}>×</button><span className={styles.toastTimer} style={{ animationDuration: (toast.duration || 4000) + "ms" }} /></div></div> : null}
     </main>
