@@ -132,7 +132,7 @@ const TEXT = {
     saveDraft: "Simpan Draft", saveDraftTitle: "Simpan strategi", draftName: "Nama strategi", draftNamePlaceholder: "Contoh: Strategi BGB Sabtu",
     drafts: "Draft tersimpan", noDrafts: "Belum ada draft tersimpan.", loadDraft: "Muat Draft", deleteDraft: "Hapus",
     loadDraftTitle: "Muat strategi ini?", deleteDraftTitle: "Hapus draft ini?", loadDraftDescription: "Data pemain dan formasi saat ini akan digantikan oleh draft yang dipilih.", deleteDraftDescription: "Draft ini akan dihapus permanen dari penyimpanan perangkat ini.",
-    save: "Simpan", cancel: "Batal", previous: "Sebelumnya", next: "Berikutnya", page: "Halaman", of: "dari", showing: "Menampilkan",
+    save: "Simpan", cancel: "Batal", nameRequired: "Masukkan nama strategi terlebih dahulu.", previous: "Sebelumnya", next: "Berikutnya", page: "Halaman", of: "dari", showing: "Menampilkan",
     savedToast: "Draft berhasil disimpan.", loadedToast: "Draft berhasil dimuat.", deletedToast: "Draft berhasil dihapus.", storageError: "Penyimpanan draft tidak tersedia di browser ini.",
     desktopHint: "Gunakan mode desktop agar lebih nyaman saat mengatur pemain.", rareCategory: "Rare Ball", militaryCategory: "Military", hospitalCategory: "Hospital", refineryCategory: "Refinery", substituteCategory: "Substitute",
     phase1Title: "FASE 1 · REFINERY",
@@ -205,7 +205,7 @@ const TEXT = {
     saveDraft: "Save Draft", saveDraftTitle: "Save strategy", draftName: "Strategy name", draftNamePlaceholder: "Example: Saturday BGB Strategy",
     drafts: "Saved Drafts", noDrafts: "No saved drafts yet.", loadDraft: "Load Draft", deleteDraft: "Delete",
     loadDraftTitle: "Load this strategy?", deleteDraftTitle: "Delete this draft?", loadDraftDescription: "The current player names and formation will be replaced by the selected draft.", deleteDraftDescription: "This draft will be permanently deleted from this device.",
-    save: "Save", cancel: "Cancel", previous: "Previous", next: "Next", page: "Page", of: "of", showing: "Showing",
+    save: "Save", cancel: "Cancel", nameRequired: "Enter a strategy name first.", previous: "Previous", next: "Next", page: "Page", of: "of", showing: "Showing",
     savedToast: "Draft saved successfully.", loadedToast: "Draft loaded successfully.", deletedToast: "Draft deleted successfully.", storageError: "Draft storage is unavailable in this browser.",
     desktopHint: "Use desktop mode for a more comfortable player setup.", rareCategory: "Rare Ball", militaryCategory: "Military", hospitalCategory: "Hospital", refineryCategory: "Refinery", substituteCategory: "Substitute",
     phase1Title: "PHASE 1 · REFINERY",
@@ -413,7 +413,6 @@ function DivisionPanel({ x, y, t, players }) {
           </g>
         );
       })}
-      <text x="308" y="568" textAnchor="middle" fontSize="10" fill="#818894">{t.reserveText}</text>
     </g>
   );
 }
@@ -507,7 +506,8 @@ export default function BgbMakerClient() {
 
   async function saveDraft() {
     const name = draftName.trim();
-    if (!name || draftBusy) return;
+    if (draftBusy) return;
+    if (!name) { showToast(t.nameRequired, "error"); return; }
     setDraftBusy(true);
     try {
       await putBgbDraft({ id: makeDraftId(), name, players: players.map((player) => ({ ...player })), createdAt: new Date().toISOString() });
@@ -685,7 +685,7 @@ export default function BgbMakerClient() {
               {visibleDrafts.map((draft) => <article className={styles.draftCard} key={draft.id}>
                 <div className={styles.draftMeta}><strong>{draft.name}</strong><span>{new Date(draft.createdAt).toLocaleString(language === "en" ? "en-US" : "id-ID", { dateStyle: "medium", timeStyle: "short" })}</span></div>
                 <p>30 {t.count} · 3 Maps</p>
-                <div className={styles.draftActions}><Button size="sm" onClick={() => { setSelectedDraft(draft); setDraftAction("load"); }}><SvgIcon name="files" size={14}/>{t.loadDraft}</Button><Button size="sm" variant="danger" onClick={() => { setSelectedDraft(draft); setDraftAction("delete"); }}><SvgIcon name="trash" size={14}/>{t.deleteDraft}</Button></div>
+                <div className={styles.draftActions}><Button size="sm" onClick={() => { setSelectedDraft(draft); setDraftAction("load"); }}><SvgIcon name="files" size={14}/>{t.loadDraft}</Button><Button size="sm" variant="secondary" className={styles.draftDeleteButton} onClick={() => { setSelectedDraft(draft); setDraftAction("delete"); }}><SvgIcon name="trash" size={14}/>{t.deleteDraft}</Button></div>
               </article>)}
             </div>}
             {drafts.length > pageSize && <div className={styles.draftPagination}><span>{t.showing} {(draftPage - 1) * pageSize + 1}–{Math.min(draftPage * pageSize, drafts.length)} / {drafts.length}</span><div><Button size="sm" variant="secondary" disabled={draftPage <= 1} onClick={() => setDraftPage((page) => page - 1)}>{t.previous}</Button><span>{t.page} {draftPage} {t.of} {totalDraftPages}</span><Button size="sm" variant="secondary" disabled={draftPage >= totalDraftPages} onClick={() => setDraftPage((page) => page + 1)}>{t.next}</Button></div></div>}
@@ -711,7 +711,7 @@ export default function BgbMakerClient() {
         confirmVariant="primary"
         loading={draftBusy}
       >
-        <TextField label={t.draftName} placeholder={t.draftNamePlaceholder} value={draftName} maxLength={60} onChange={(event) => setDraftName(event.target.value)} />
+        <TextField label={t.draftName} placeholder={t.draftNamePlaceholder} value={draftName} maxLength={60} required onChange={(event) => setDraftName(event.target.value)} />
       </ConfirmDialog>
       <ConfirmDialog
         open={Boolean(selectedDraft && draftAction)}
