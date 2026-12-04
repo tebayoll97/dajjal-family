@@ -431,6 +431,6 @@
 
 
 /* Named download links in successful order cards. */
-.orderDownloadButton{gap:9px;text-align:center}
+.orderDownloadButton{gap:9px;text-align:center;width:100%;white-space:normal;overflow-wrap:anywhere}
 .orderDownloadLabel{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;line-height:1.2}
 .orderDownloadLabel small{font-size:.72em;font-weight:600;opacity:.86;overflow-wrap:anywhere;max-width:100%}
