@@ -408,7 +408,7 @@ function DivisionPanel({ x, y, t, players }) {
             <rect x={center - 53} y="91" width="106" height="34" rx="9" fill={group.color}/>
             <text x={center} y="113" textAnchor="middle" fontSize="12" fontWeight="900" fill="#fff">{group.title}</text>
             {assigned.length ? assigned.map((player, playerIndex) => (
-              <text key={player.id} x={center} y={151 + playerIndex * 25} textAnchor="middle" fontSize="11" fontWeight="750" fill="#242832">{player.name.trim()}</text>
+              <text key={player.id} x={center} y={151 + playerIndex * 25} textAnchor="middle" fontSize="10" fontWeight="750" fill="#242832" textLength="104" lengthAdjust="spacingAndGlyphs">{player.name.trim()}</text>
             )) : <text x={center} y="153" textAnchor="middle" fontSize="10" fill="#9299a3">—</text>}
           </g>
         );
@@ -629,7 +629,7 @@ export default function BgbMakerClient() {
             <strong>{t.preview}</strong>
             <div className={styles.previewActions}>
               <button type="button" className={styles.textAction} onClick={() => setExpanded(true)}>{t.expand}</button>
-              <Button size="sm" variant="secondary" onClick={() => { setDraftName(""); setShowSaveDialog(true); }}><SvgIcon name="save" size={15}/>{t.saveDraft}</Button>
+              <Button size="sm" variant="secondary" onClick={() => { setDraftName(""); setShowSaveDialog(true); }}><SvgIcon name="file" size={15}/>{t.saveDraft}</Button>
               <Button size="sm" onClick={() => setConfirmExport(true)} disabled={exporting}>
                 {exporting ? t.exporting : <><SvgIcon name="download" size={15}/>{t.export}</>}
               </Button>
@@ -685,7 +685,7 @@ export default function BgbMakerClient() {
               {visibleDrafts.map((draft) => <article className={styles.draftCard} key={draft.id}>
                 <div className={styles.draftMeta}><strong>{draft.name}</strong><span>{new Date(draft.createdAt).toLocaleString(language === "en" ? "en-US" : "id-ID", { dateStyle: "medium", timeStyle: "short" })}</span></div>
                 <p>30 {t.count} · 3 Maps</p>
-                <div className={styles.draftActions}><Button size="sm" onClick={() => { setSelectedDraft(draft); setDraftAction("load"); }}><SvgIcon name="folder-open" size={14}/>{t.loadDraft}</Button><Button size="sm" variant="danger" onClick={() => { setSelectedDraft(draft); setDraftAction("delete"); }}><SvgIcon name="trash-2" size={14}/>{t.deleteDraft}</Button></div>
+                <div className={styles.draftActions}><Button size="sm" onClick={() => { setSelectedDraft(draft); setDraftAction("load"); }}><SvgIcon name="files" size={14}/>{t.loadDraft}</Button><Button size="sm" variant="danger" onClick={() => { setSelectedDraft(draft); setDraftAction("delete"); }}><SvgIcon name="trash" size={14}/>{t.deleteDraft}</Button></div>
               </article>)}
             </div>}
             {drafts.length > pageSize && <div className={styles.draftPagination}><span>{t.showing} {(draftPage - 1) * pageSize + 1}–{Math.min(draftPage * pageSize, drafts.length)} / {drafts.length}</span><div><Button size="sm" variant="secondary" disabled={draftPage <= 1} onClick={() => setDraftPage((page) => page - 1)}>{t.previous}</Button><span>{t.page} {draftPage} {t.of} {totalDraftPages}</span><Button size="sm" variant="secondary" disabled={draftPage >= totalDraftPages} onClick={() => setDraftPage((page) => page + 1)}>{t.next}</Button></div></div>}
@@ -705,7 +705,7 @@ export default function BgbMakerClient() {
         onClose={() => { if (!draftBusy) setShowSaveDialog(false); }}
         onConfirm={saveDraft}
         title={t.saveDraftTitle}
-        description={t.draftName}
+        description=""
         confirmLabel={t.save}
         cancelLabel={t.cancel}
         confirmVariant="primary"
