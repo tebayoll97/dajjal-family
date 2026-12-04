@@ -96,8 +96,6 @@ const TEXT = {
     battlefield: "Black Gold Battlefield",
     title: "BGB Maker",
     subtitle: "Atur pemain, susun formasi, dan siapkan strategi pertempuran.",
-    fullscreen: "Layar penuh",
-    exitFullscreen: "Keluar layar penuh",
     preview: "Live Preview",
     expand: "Perbesar",
     collapse: "Tutup preview",
@@ -173,8 +171,6 @@ const TEXT = {
     battlefield: "Black Gold Battlefield",
     title: "BGB Maker",
     subtitle: "Assign players, organize formations, and prepare your battle strategy.",
-    fullscreen: "Fullscreen",
-    exitFullscreen: "Exit fullscreen",
     preview: "Live Preview",
     expand: "Expand",
     collapse: "Close preview",
@@ -473,7 +469,6 @@ export default function BgbMakerClient() {
   const t = TEXT[language] || TEXT.id;
   const [players, setPlayers] = useState(makePlayers);
   const [expanded, setExpanded] = useState(false);
-  const [isFullscreen, setIsFullscreen] = useState(false);
   const [confirmExport, setConfirmExport] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [notice, setNotice] = useState("");
@@ -498,21 +493,6 @@ export default function BgbMakerClient() {
     reserve: players.filter((player) => player.id >= 21).length,
     named: players.filter((player) => player.name.trim()).length,
   }), [players]);
-
-  useEffect(() => {
-    const syncFullscreen = () => setIsFullscreen(Boolean(document.fullscreenElement));
-    document.addEventListener("fullscreenchange", syncFullscreen);
-    return () => document.removeEventListener("fullscreenchange", syncFullscreen);
-  }, []);
-
-  async function toggleFullscreen() {
-    try {
-      if (document.fullscreenElement) await document.exitFullscreen();
-      else if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
-    } catch {
-      showToast(language === "en" ? "Fullscreen is not available in this browser." : "Mode layar penuh tidak tersedia di browser ini.", "error");
-    }
-  }
 
   useEffect(() => {
     const timer = window.setTimeout(() => setDesktopHintBlinking(false), 30000);
@@ -664,17 +644,11 @@ export default function BgbMakerClient() {
     <main className={styles.page}>
       {toast && <div className={styles.toastRail} role="status" aria-live="polite"><div className={styles.toast + " " + (toast.type === "error" ? styles.toastError : "")}><SvgIcon name={toast.type === "error" ? "alert-circle" : "check-circle"} size={18}/><span>{toast.message}</span></div></div>}
       <header className={styles.header}>
-        <div className={styles.headerTop}>
-          <div className={styles.heading}>
-            <span className={styles.eyebrow}>{t.eyebrow}</span>
-            <h1>{t.battlefield}</h1>
-            <span className={styles.toolName}>{t.title}</span>
-            <p>{t.subtitle}</p>
-          </div>
-          <button type="button" className={styles.fullscreenButton} onClick={toggleFullscreen} aria-label={isFullscreen ? t.exitFullscreen : t.fullscreen} title={isFullscreen ? t.exitFullscreen : t.fullscreen}>
-            <SvgIcon name={isFullscreen ? "minimize" : "maximize"} size={18}/>
-            <span>{isFullscreen ? t.exitFullscreen : t.fullscreen}</span>
-          </button>
+        <div className={styles.heading}>
+          <span className={styles.eyebrow}>{t.eyebrow}</span>
+          <h1>{t.battlefield}</h1>
+          <span className={styles.toolName}>{t.title}</span>
+          <p>{t.subtitle}</p>
         </div>
         <div className={styles.headerOrnament} aria-hidden="true"><span/><span/><span/></div>
         <div className={styles.stats}>
