@@ -28,14 +28,14 @@ export default function StoreChrome({ children }) {
  return <div className="df-store-theme">
   <header className="df-store-mobile-header" aria-label="Header DV FAMILY STORE">
    <button type="button" className="df-store-mobile-header__menu" aria-label="Buka menu" aria-expanded={drawerOpen} aria-controls="df-store-navigation" onClick={()=>setDrawerOpen(v=>!v)}><SvgIcon name="menu" size="22px"/></button>
-   <Link href="/" className="df-store-mobile-header__title" aria-label="DV FAMILY STORE"><span className="df-store-mobile-header__logo">{logoFailed?storeLogo:<img src="/store/logo-dv-store.png" alt="" aria-hidden="true" onError={()=>setLogoFailed(true)}/>}</span><span>FAMILY STORE</span></Link>
+   <Link href="/" className="df-store-mobile-header__title" aria-label="DV FAMILY STORE"><span className="df-store-mobile-header__logo">{logoFailed?storeLogo:<img src="/store/logo-dv-store.png" alt="" aria-hidden="true" onError={()=>setLogoFailed(true)}/>}</span><span className="df-store-brand-words"><span>FAMILY</span><span>STORE</span></span></Link>
    <Link href="/cart" className="df-store-mobile-header__cart" aria-label={"Keranjang saya, "+cartCount+" produk"}><SvgIcon name="shopping-cart" size="19px"/><span>Keranjang saya ({cartCount})</span></Link>
   </header>
   <button type="button" className="df-store-drawer-toggle" aria-label="Buka menu" aria-expanded={drawerOpen} aria-controls="df-store-navigation" onClick={()=>setDrawerOpen(v=>!v)}><SvgIcon name="menu" size="22px"/></button>
   {drawerOpen?<button type="button" className="df-store-drawer-backdrop" aria-label="Tutup navigasi" onClick={()=>setDrawerOpen(false)}/>:null}
   <aside id="df-store-navigation" className={"df-store-sidebar"+(drawerOpen?" is-open":"")} aria-label="Navigasi DV FAMILY STORE">
    <button type="button" className="df-store-drawer-close" aria-label="Tutup menu" onClick={()=>setDrawerOpen(false)}><SvgIcon name="close" size="20px"/></button>
-   <Link href="/" className="df-store-sidebar-brand"><span className="df-store-sidebar-mark">{logoFailed?storeLogo:<img src="/store/logo-dv-store.png" alt="Logo DV FAMILY STORE" onError={()=>setLogoFailed(true)}/>}</span><span><strong>FAMILY STORE</strong></span></Link>
+   <Link href="/" className="df-store-sidebar-brand"><span className="df-store-sidebar-mark">{logoFailed?storeLogo:<img src="/store/logo-dv-store.png" alt="Logo DV FAMILY STORE" onError={()=>setLogoFailed(true)}/>}</span><span className="df-store-sidebar-brand-words"><strong>FAMILY</strong><strong>STORE</strong></span></Link>
    <section className="df-store-sidebar-group"><h2>Menu Utama</h2><nav>{menuItems.map(item=><Link key={item.href} href={item.href} aria-current={pathname===item.href?"page":undefined}><SvgIcon name={item.icon} size="19px"/><span>{item.label}{item.href==="/cart"?" ("+cartCount+")":""}</span></Link>)}</nav></section>
    <section className="df-store-sidebar-group df-store-sidebar-contact"><h2>Kontak Kami</h2><nav><a href="https://wa.me/6285141320943" target="_blank" rel="noopener noreferrer"><SvgIcon name="whatsapp" size="19px"/><span>WhatsApp</span></a><a href="https://t.me/dajjalf4mily" target="_blank" rel="noopener noreferrer"><SvgIcon name="telegram" size="19px"/><span>Telegram</span></a></nav></section>
   </aside>
