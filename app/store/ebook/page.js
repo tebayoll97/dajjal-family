@@ -13,9 +13,9 @@ export async function generateMetadata() {
 }
 export default async function EbookPage() {
   const { data, error } = await supabaseAdmin.from("df_store_products")
-    .select("id,slug,title,author,tagline,description,content_summary,category_tags,product_type,price,compare_at_price,cover_image_url,cover_google_drive_file_id,featured,catalog_label")
+    .select("id,slug,title,tagline,description,content_summary,category_tags,product_type,price,compare_at_price,cover_image_url,cover_google_drive_file_id,featured,catalog_label,ebook_details:df_store_ebook_details(author)")
     .eq("status", "active").eq("product_type", "ebook")
     .order("featured", { ascending: false }).order("sort_order", { ascending: true }).order("created_at", { ascending: false });
   if (error) console.error("Ebook catalog load failed:", error);
-  return <EbookDirectory products={(data || []).map(withStoreDriveImage)}/>;
+  return <EbookDirectory products={(data || []).map((item) => withStoreDriveImage({ ...item, author: item.ebook_details?.author || "" }))}/>;
 }
