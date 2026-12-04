@@ -25,13 +25,13 @@ export default async function ProductPage({params}){
  if(error||!data)notFound();
  const {data:ebookDetails}=data.product_type==="ebook"?await supabaseAdmin.from("df_store_ebook_details").select("author,publisher").eq("product_id",data.id).maybeSingle():{data:null};
  const structuredData = data.product_type === "ebook" ? {
-  "@context":"https://schema.org","@type":"Book",name:data.title,description:data.content_summary||data.description,
+  "@context":"https://schema.org","@type":"Book",name:data.title,description:data.tagline||data.content_summary||data.description,
   author:ebookDetails?.author?{"@type":"Person",name:ebookDetails.author}:undefined,
   inLanguage:data.language||undefined,numberOfPages:data.page_count||data.pages||undefined,
   image:new URL((data.cover_google_drive_file_id?storeDriveImageUrl(data):null)||data.cover_image_url||"/store/logo-dv-store.png","https://store.dajjalfamily.com").toString(),
   offers:{"@type":"Offer",price:Number(data.price),priceCurrency:"IDR",availability:"https://schema.org/InStock"}
  } : {
-  "@context":"https://schema.org","@type":"Product",name:data.title,description:data.content_summary||data.description,
+  "@context":"https://schema.org","@type":"Product",name:data.title,description:data.tagline||data.content_summary||data.description,
   image:data.cover_google_drive_file_id?storeDriveImageUrl(data):"https://store.dajjalfamily.com/store/logo-dv-store.png",
   offers:{"@type":"Offer",price:Number(data.price),priceCurrency:"IDR",availability:"https://schema.org/InStock"}
  };
