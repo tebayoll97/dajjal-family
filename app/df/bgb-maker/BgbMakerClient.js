@@ -76,6 +76,13 @@ const MAP2_BUILDINGS = {
   HB: [4, 12, 24],
 };
 
+const FINAL_BUILDINGS = {
+  MT: [7, 8, 21],
+  MB: [9, 10, 22],
+  HT: [11, 23],
+  HB: [12, 24],
+};
+
 const FINAL_REFINERY = {
   A: [13, 25],
   B: [14, 26],
@@ -102,6 +109,7 @@ const TEXT = {
     sample: "Isi contoh",
     reset: "Kosongkan",
     name: "Nama pemain",
+    player: "Pemain",
     recommendation: "Rekomendasi: masukkan pemain terkuat/inti dimulai dari nomor 1.",
     rareBall: "Rare Ball",
     military: "Military",
@@ -163,6 +171,7 @@ const TEXT = {
     sample: "Load sample",
     reset: "Clear",
     name: "Player name",
+    player: "Player",
     recommendation: "Recommendation: enter the strongest/core players first, starting from number 1.",
     rareBall: "Rare Ball",
     military: "Military",
@@ -262,7 +271,7 @@ function NameTag({ x, y, players, lineHeight = 16, fontSize = 13 }) {
 
 function MapPanel({ x, y, title, stage, players, t }) {
   const refineryGroups = stage === 1 ? MAP1_REFINERY : stage === 2 ? MAP2_REFINERY : FINAL_REFINERY;
-  const buildingGroups = MAP2_BUILDINGS;
+  const buildingGroups = stage === 3 ? FINAL_BUILDINGS : MAP2_BUILDINGS;
   const refineryPoints = [
     { key: "A", x: 200, y: 205, tx: 200, ty: 246 },
     { key: "B", x: 392, y: 205, tx: 410, ty: 246 },
@@ -503,7 +512,7 @@ export default function BgbMakerClient() {
                     <TextField
                       className={styles.nameField}
                       inputClassName={styles.compactInput}
-                      aria-label={t.playerName + " " + player.id}
+                      aria-label={t.name + " " + player.id}
                       placeholder={t.player + " " + String(player.id).padStart(2, "0")}
                       value={player.name}
                       maxLength={24}
