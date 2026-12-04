@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useLanguage } from "../../components/LanguageProvider";
 import { Badge, Button, ConfirmDialog, SvgIcon, TextField } from "../../components/ui";
 import styles from "./bgb-maker.module.css";
@@ -20,7 +20,7 @@ const ROLE_BY_ID = {
 };
 
 const ROLE_COLORS = {
-  rare: "#d6a52e",
+  rare: "#d9363e",
   militaryTop: "#243e68",
   militaryBottom: "#243e68",
   hospitalTop: "#218653",
@@ -128,7 +128,13 @@ const TEXT = {
     map1: "1 · Refinery",
     map2: "2 · Hospital & Military",
     map3: "3 · Rare Ball / Posisi Final",
-    divisions: "4 · Penjelasan Strategi",
+    divisions: "4 · Daftar Posisi",
+    saveDraft: "Simpan Draft", saveDraftTitle: "Simpan strategi", draftName: "Nama strategi", draftNamePlaceholder: "Contoh: Strategi BGB Sabtu",
+    drafts: "Draft tersimpan", noDrafts: "Belum ada draft tersimpan.", loadDraft: "Muat Draft", deleteDraft: "Hapus",
+    loadDraftTitle: "Muat strategi ini?", deleteDraftTitle: "Hapus draft ini?", loadDraftDescription: "Data pemain dan formasi saat ini akan digantikan oleh draft yang dipilih.", deleteDraftDescription: "Draft ini akan dihapus permanen dari penyimpanan perangkat ini.",
+    save: "Simpan", cancel: "Batal", previous: "Sebelumnya", next: "Berikutnya", page: "Halaman", of: "dari", showing: "Menampilkan",
+    savedToast: "Draft berhasil disimpan.", loadedToast: "Draft berhasil dimuat.", deletedToast: "Draft berhasil dihapus.", storageError: "Penyimpanan draft tidak tersedia di browser ini.",
+    desktopHint: "Gunakan mode desktop agar lebih nyaman saat mengatur pemain.", rareCategory: "Rare Ball", militaryCategory: "Military", hospitalCategory: "Hospital", refineryCategory: "Refinery", substituteCategory: "Substitute",
     phase1Title: "FASE 1 · REFINERY",
     phase1Text1: "Semua 30 pemain dikerahkan ke Refinery A–F.",
     phase1Text2: "Bangunan lain belum terbuka.",
@@ -147,11 +153,11 @@ const TEXT = {
     reserveText: "Pemain cadangan ditandai Substitute dan ditampilkan dengan teks abu-abu di map.",
     zoomHint: "Ketuk Perbesar untuk membaca nama di peta.",
     exportTitle: "Ekspor formasi sebagai PNG?",
-    exportDescription: "Gambar PNG akan dibuat dalam resolusi tinggi dan diberi watermark dajjalfamily.com.",
+    exportDescription: "Gambar PNG akan dibuat dalam resolusi tinggi.",
     yesExport: "Ya, Ekspor PNG",
     noExport: "Tidak",
     exportError: "PNG belum dapat dibuat. Coba lagi.",
-    downloadName: "bgb-strategy.png",
+    downloadPrefix: "Bgb-strategi-",
     count: "pemain",
     emptyName: "Belum diisi",
     map1Caption: "30 PEMAIN · PENEMPATAN AWAL REFINERY",
@@ -195,7 +201,13 @@ const TEXT = {
     map1: "1 · Refinery",
     map2: "2 · Hospital & Military",
     map3: "3 · Rare Ball / Final Positions",
-    divisions: "4 · Strategy Notes",
+    divisions: "4 · Position List",
+    saveDraft: "Save Draft", saveDraftTitle: "Save strategy", draftName: "Strategy name", draftNamePlaceholder: "Example: Saturday BGB Strategy",
+    drafts: "Saved Drafts", noDrafts: "No saved drafts yet.", loadDraft: "Load Draft", deleteDraft: "Delete",
+    loadDraftTitle: "Load this strategy?", deleteDraftTitle: "Delete this draft?", loadDraftDescription: "The current player names and formation will be replaced by the selected draft.", deleteDraftDescription: "This draft will be permanently deleted from this device.",
+    save: "Save", cancel: "Cancel", previous: "Previous", next: "Next", page: "Page", of: "of", showing: "Showing",
+    savedToast: "Draft saved successfully.", loadedToast: "Draft loaded successfully.", deletedToast: "Draft deleted successfully.", storageError: "Draft storage is unavailable in this browser.",
+    desktopHint: "Use desktop mode for a more comfortable player setup.", rareCategory: "Rare Ball", militaryCategory: "Military", hospitalCategory: "Hospital", refineryCategory: "Refinery", substituteCategory: "Substitute",
     phase1Title: "PHASE 1 · REFINERY",
     phase1Text1: "All 30 players deploy to Refineries A–F.",
     phase1Text2: "Other buildings are not open yet.",
@@ -214,11 +226,11 @@ const TEXT = {
     reserveText: "Substitute players are marked as Substitute and shown in gray on the map.",
     zoomHint: "Tap Expand to read map labels.",
     exportTitle: "Export this formation as PNG?",
-    exportDescription: "A high-resolution PNG will be created with a dajjalfamily.com watermark.",
+    exportDescription: "A high-resolution PNG will be created.",
     yesExport: "Yes, Export PNG",
     noExport: "No",
     exportError: "Could not create the PNG. Please try again.",
-    downloadName: "bgb-strategy.png",
+    downloadPrefix: "Bgb-strategi-",
     count: "players",
     emptyName: "Empty",
     map1Caption: "30 PLAYERS · INITIAL REFINERY DEPLOYMENT",
@@ -226,6 +238,53 @@ const TEXT = {
     map3Caption: "RARE BALL RUN · FINAL POSITIONS",
   },
 };
+
+const BGB_DRAFT_DB = "df-bgb-maker";
+const BGB_DRAFT_STORE = "drafts";
+
+function openBgbDraftDb() {
+  return new Promise((resolve, reject) => {
+    if (typeof indexedDB === "undefined") { reject(new Error("IndexedDB unavailable")); return; }
+    const request = indexedDB.open(BGB_DRAFT_DB, 1);
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      if (!db.objectStoreNames.contains(BGB_DRAFT_STORE)) db.createObjectStore(BGB_DRAFT_STORE, { keyPath: "id" });
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error || new Error("IndexedDB open failed"));
+  });
+}
+async function getAllBgbDrafts() {
+  const db = await openBgbDraftDb();
+  return new Promise((resolve, reject) => {
+    const request = db.transaction(BGB_DRAFT_STORE, "readonly").objectStore(BGB_DRAFT_STORE).getAll();
+    request.onsuccess = () => { db.close(); resolve((request.result || []).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))); };
+    request.onerror = () => { db.close(); reject(request.error); };
+  });
+}
+async function putBgbDraft(draft) {
+  const db = await openBgbDraftDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(BGB_DRAFT_STORE, "readwrite");
+    tx.objectStore(BGB_DRAFT_STORE).put(draft);
+    tx.oncomplete = () => { db.close(); resolve(); };
+    tx.onerror = () => { db.close(); reject(tx.error); };
+    tx.onabort = () => { db.close(); reject(tx.error); };
+  });
+}
+async function deleteBgbDraft(id) {
+  const db = await openBgbDraftDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(BGB_DRAFT_STORE, "readwrite");
+    tx.objectStore(BGB_DRAFT_STORE).delete(id);
+    tx.oncomplete = () => { db.close(); resolve(); };
+    tx.onerror = () => { db.close(); reject(tx.error); };
+    tx.onabort = () => { db.close(); reject(tx.error); };
+  });
+}
+function makeDraftId() {
+  return typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : "draft-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+}
 
 function makePlayers() {
   return Array.from({ length: 30 }, (_, index) => ({ id: index + 1, name: "" }));
@@ -267,10 +326,6 @@ function NameTag({ x, y, players, lineHeight = 16, fontSize = 13 }) {
           fontSize={fontSize}
           fontWeight="900"
           fill={playerColor(player)}
-          stroke="#ffffff"
-          strokeWidth="3.2"
-          strokeLinejoin="round"
-          paintOrder="stroke"
         >{player.name.trim()}</text>
       ))}
     </g>
@@ -332,32 +387,33 @@ function MapPanel({ x, y, title, stage, players, t }) {
   );
 }
 
-function DivisionPanel({ x, y, t }) {
+function DivisionPanel({ x, y, t, players }) {
+  const groups = [
+    { key: "rare", title: t.rareCategory, ids: [1, 2, 3, 4, 5, 6], color: "#d9363e" },
+    { key: "military", title: t.militaryCategory, ids: [7, 8, 9, 10, 21, 22], color: "#315f9b" },
+    { key: "hospital", title: t.hospitalCategory, ids: [11, 12, 23, 24], color: "#218653" },
+    { key: "refinery", title: t.refineryCategory, ids: [13, 14, 15, 16, 17, 18, 19, 20, 25, 26, 27, 28, 29, 30], color: "#168dbb" },
+    { key: "substitute", title: t.substituteCategory, ids: [21, 22, 23, 24, 25, 26, 27, 28, 29, 30], color: "#818894" },
+  ];
   return (
     <g transform={"translate(" + x + " " + y + ")"}>
       <rect x="4" y="4" width="616" height="592" rx="30" fill="#fff" stroke="#24170f" strokeWidth="8"/>
       <rect x="18" y="18" width="580" height="48" rx="12" fill="#211710"/>
       <text x="308" y="49" textAnchor="middle" fontSize="21" fontWeight="900" fill="#fff">{t.divisions}</text>
-      <text x="30" y="98" fontSize="15" fontWeight="900" fill="#8b572c">{t.phase1Title}</text>
-      <text x="30" y="121" fontSize="13" fontWeight="600" fill="#202020">{t.phase1Text1}</text>
-      <text x="30" y="139" fontSize="13" fontWeight="600" fill="#202020">{t.phase1Text2}</text>
-      <line x1="28" y1="157" x2="588" y2="157" stroke="#d6d6d6" strokeWidth="2"/>
-      <text x="30" y="187" fontSize="15" fontWeight="900" fill="#8b572c">{t.phase2Title}</text>
-      <text x="30" y="210" fontSize="13" fontWeight="600" fill="#202020">{t.phase2Text1}</text>
-      <text x="30" y="228" fontSize="13" fontWeight="600" fill="#202020">{t.phase2Text2}</text>
-      <line x1="28" y1="246" x2="588" y2="246" stroke="#d6d6d6" strokeWidth="2"/>
-      <text x="30" y="276" fontSize="15" fontWeight="900" fill="#8b572c">{t.phase3Title}</text>
-      <text x="30" y="299" fontSize="13" fontWeight="600" fill="#202020">{t.phase3Text1}</text>
-      <text x="30" y="317" fontSize="13" fontWeight="600" fill="#202020">{t.phase3Text2}</text>
-      <line x1="28" y1="335" x2="588" y2="335" stroke="#d6d6d6" strokeWidth="2"/>
-      <text x="30" y="365" fontSize="15" fontWeight="900" fill="#8b572c">{t.powerTitle}</text>
-      <text x="30" y="388" fontSize="13" fontWeight="600" fill="#202020">{t.powerText1}</text>
-      <text x="30" y="406" fontSize="13" fontWeight="600" fill="#202020">{t.powerText2}</text>
-      <line x1="28" y1="424" x2="588" y2="424" stroke="#d6d6d6" strokeWidth="2"/>
-      <text x="30" y="454" fontSize="15" fontWeight="900" fill="#8b572c">{t.legendTitle}</text>
-      <text x="30" y="477" fontSize="13" fontWeight="600" fill="#202020">{t.legendText1}</text>
-      <text x="30" y="495" fontSize="13" fontWeight="600" fill="#202020">{t.legendText2}</text>
-      <text x="30" y="536" fontSize="12" fontWeight="700" fill="#707780">{t.reserveText}</text>
+      {groups.map((group, index) => {
+        const center = 67 + index * 118;
+        const assigned = players.filter((player) => group.ids.includes(player.id) && player.name.trim()).sort((a, b) => a.id - b.id);
+        return (
+          <g key={group.key}>
+            <rect x={center - 53} y="91" width="106" height="34" rx="9" fill={group.color}/>
+            <text x={center} y="113" textAnchor="middle" fontSize="12" fontWeight="900" fill="#fff">{group.title}</text>
+            {assigned.length ? assigned.map((player, playerIndex) => (
+              <text key={player.id} x={center} y={151 + playerIndex * 25} textAnchor="middle" fontSize="11" fontWeight="750" fill="#242832">{player.name.trim()}</text>
+            )) : <text x={center} y="153" textAnchor="middle" fontSize="10" fill="#9299a3">—</text>}
+          </g>
+        );
+      })}
+      <text x="308" y="568" textAnchor="middle" fontSize="10" fill="#818894">{t.reserveText}</text>
     </g>
   );
 }
@@ -372,10 +428,7 @@ function BgbArtwork({ players, t, svgRef }) {
       <MapPanel x={0} y={0} title={t.map1.replace(/^1 · /, "")} stage={1} players={players} t={t}/>
       <MapPanel x={624} y={0} title={t.map2.replace(/^2 · /, "")} stage={2} players={players} t={t}/>
       <MapPanel x={0} y={624} title={t.map3.replace(/^3 · /, "")} stage={3} players={players} t={t}/>
-      <DivisionPanel x={624} y={624} t={t}/>
-      <g transform="translate(624 624) rotate(-17)">
-        <text x="0" y="0" textAnchor="middle" dominantBaseline="middle" fontSize="54" fontWeight="950" letterSpacing="4" fill="#ffffff" fillOpacity=".5" stroke="#211710" strokeOpacity=".35" strokeWidth="2" paintOrder="stroke">dajjalfamily.com</text>
-      </g>
+      <DivisionPanel x={624} y={624} t={t} players={players}/>
     </svg>
   );
 }
@@ -388,7 +441,20 @@ export default function BgbMakerClient() {
   const [confirmExport, setConfirmExport] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [notice, setNotice] = useState("");
+  const [toast, setToast] = useState(null);
+  const [showDesktopHint, setShowDesktopHint] = useState(true);
+  const [showSaveDialog, setShowSaveDialog] = useState(false);
+  const [draftName, setDraftName] = useState("");
+  const [drafts, setDrafts] = useState([]);
+  const [draftPage, setDraftPage] = useState(1);
+  const [selectedDraft, setSelectedDraft] = useState(null);
+  const [draftAction, setDraftAction] = useState("");
+  const [draftBusy, setDraftBusy] = useState(false);
   const svgRef = useRef(null);
+
+  const pageSize = 10;
+  const totalDraftPages = Math.max(1, Math.ceil(drafts.length / pageSize));
+  const visibleDrafts = drafts.slice((draftPage - 1) * pageSize, draftPage * pageSize);
 
   const counts = useMemo(() => ({
     main: players.filter((player) => player.id <= 20).length,
@@ -396,19 +462,82 @@ export default function BgbMakerClient() {
     named: players.filter((player) => player.name.trim()).length,
   }), [players]);
 
+  useEffect(() => {
+    const timer = window.setTimeout(() => setShowDesktopHint(false), 30000);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    if (!toast) return undefined;
+    const timer = window.setTimeout(() => setToast(null), 3000);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
+
+  useEffect(() => {
+    let active = true;
+    getAllBgbDrafts().then((items) => { if (active) setDrafts(items); }).catch(() => { if (active) showToast(t.storageError, "error"); });
+    return () => { active = false; };
+  }, [t.storageError]);
+
+  function showToast(message, type = "success") {
+    setToast({ message, type, id: Date.now() + Math.random() });
+  }
+
   function updatePlayer(id, name) {
     setPlayers((current) => current.map((player) => player.id === id ? { ...player, name } : player));
     setNotice("");
   }
 
   function loadSample() {
-    setPlayers((current) => current.map((player) => ({ ...player, name: "Pemain " + player.id })));
+    const samplePrefix = language === "en" ? "Player " : "Pemain ";
+    setPlayers((current) => current.map((player) => ({ ...player, name: samplePrefix + player.id })));
     setNotice("");
   }
 
   function clearNames() {
     setPlayers((current) => current.map((player) => ({ ...player, name: "" })));
     setNotice("");
+  }
+
+  async function refreshDrafts() {
+    const items = await getAllBgbDrafts();
+    setDrafts(items);
+    setDraftPage((current) => Math.min(current, Math.max(1, Math.ceil(items.length / pageSize))));
+  }
+
+  async function saveDraft() {
+    const name = draftName.trim();
+    if (!name || draftBusy) return;
+    setDraftBusy(true);
+    try {
+      await putBgbDraft({ id: makeDraftId(), name, players: players.map((player) => ({ ...player })), createdAt: new Date().toISOString() });
+      await refreshDrafts();
+      setShowSaveDialog(false);
+      setDraftName("");
+      showToast(t.savedToast);
+    } catch { showToast(t.storageError, "error"); }
+    finally { setDraftBusy(false); }
+  }
+
+  async function confirmDraftAction() {
+    if (!selectedDraft || draftBusy) return;
+    setDraftBusy(true);
+    try {
+      if (draftAction === "load") {
+        setPlayers(Array.from({ length: 30 }, (_, index) => {
+          const saved = selectedDraft.players.find((player) => player.id === index + 1);
+          return { id: index + 1, name: typeof saved?.name === "string" ? saved.name : "" };
+        }));
+        showToast(t.loadedToast);
+      } else if (draftAction === "delete") {
+        await deleteBgbDraft(selectedDraft.id);
+        await refreshDrafts();
+        showToast(t.deletedToast);
+      }
+      setSelectedDraft(null);
+      setDraftAction("");
+    } catch { showToast(t.storageError, "error"); }
+    finally { setDraftBusy(false); }
   }
 
   async function exportPng() {
@@ -418,6 +547,17 @@ export default function BgbMakerClient() {
     try {
       const clone = svgRef.current.cloneNode(true);
       clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+      const watermark = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      watermark.setAttribute("transform", "translate(624 624) rotate(-17)");
+      const watermarkText = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      watermarkText.setAttribute("x", "0"); watermarkText.setAttribute("y", "0");
+      watermarkText.setAttribute("text-anchor", "middle"); watermarkText.setAttribute("dominant-baseline", "middle");
+      watermarkText.setAttribute("font-size", "54"); watermarkText.setAttribute("font-weight", "950");
+      watermarkText.setAttribute("letter-spacing", "4"); watermarkText.setAttribute("fill", "#ffffff");
+      watermarkText.setAttribute("fill-opacity", ".5"); watermarkText.setAttribute("stroke", "#211710");
+      watermarkText.setAttribute("stroke-opacity", ".35"); watermarkText.setAttribute("stroke-width", "2");
+      watermarkText.setAttribute("paint-order", "stroke"); watermarkText.textContent = "dajjalfamily.com";
+      watermark.appendChild(watermarkText); clone.appendChild(watermark);
       clone.setAttribute("width", "2496");
       clone.setAttribute("height", "2496");
       const source = new XMLSerializer().serializeToString(clone);
@@ -442,7 +582,8 @@ export default function BgbMakerClient() {
             const downloadUrl = URL.createObjectURL(png);
             const link = document.createElement("a");
             link.href = downloadUrl;
-            link.download = t.downloadName;
+            const stamp = new Date().toISOString().replace(/T/, "_").replace(/:/g, "-").replace(/\..+$/, "");
+            link.download = t.downloadPrefix + stamp + "-dajjalfamily.com.png";
             link.click();
             URL.revokeObjectURL(downloadUrl);
             setExporting(false);
@@ -467,12 +608,14 @@ export default function BgbMakerClient() {
 
   return (
     <main className={styles.page}>
+      {toast && <div className={styles.toastRail} role="status" aria-live="polite"><div className={styles.toast + " " + (toast.type === "error" ? styles.toastError : "")}><SvgIcon name={toast.type === "error" ? "alert-circle" : "check-circle"} size={18}/><span>{toast.message}</span></div></div>}
       <header className={styles.header}>
         <div className={styles.heading}>
           <span className={styles.eyebrow}>{t.eyebrow}</span>
           <h1>{t.title}</h1>
           <p>{t.subtitle}</p>
         </div>
+        <div className={styles.headerOrnament} aria-hidden="true"><span/><span/><span/><i/><i/><i/><i/><i/></div>
         <div className={styles.stats}>
           <Badge variant="success">{counts.main} {t.active}</Badge>
           <Badge variant="neutral">{counts.reserve} {t.reserve}</Badge>
@@ -486,11 +629,13 @@ export default function BgbMakerClient() {
             <strong>{t.preview}</strong>
             <div className={styles.previewActions}>
               <button type="button" className={styles.textAction} onClick={() => setExpanded(true)}>{t.expand}</button>
+              <Button size="sm" variant="secondary" onClick={() => { setDraftName(""); setShowSaveDialog(true); }}><SvgIcon name="save" size={15}/>{t.saveDraft}</Button>
               <Button size="sm" onClick={() => setConfirmExport(true)} disabled={exporting}>
                 {exporting ? t.exporting : <><SvgIcon name="download" size={15}/>{t.export}</>}
               </Button>
             </div>
           </div>
+          {showDesktopHint && <div className={styles.desktopHint}><SvgIcon name="monitor" size={15}/><span>{t.desktopHint}</span></div>}
           <div className={styles.previewViewport}>
             <BgbArtwork players={players} t={t} svgRef={svgRef}/>
           </div>
@@ -534,6 +679,17 @@ export default function BgbMakerClient() {
               );
             })}
           </div>
+          <section className={styles.draftPanel}>
+            <div className={styles.draftHeading}><div><h3>{t.drafts}</h3><p>{drafts.length} {language === "en" ? "saved" : "tersimpan"}</p></div></div>
+            {drafts.length === 0 ? <p className={styles.emptyDrafts}>{t.noDrafts}</p> : <div className={styles.draftList}>
+              {visibleDrafts.map((draft) => <article className={styles.draftCard} key={draft.id}>
+                <div className={styles.draftMeta}><strong>{draft.name}</strong><span>{new Date(draft.createdAt).toLocaleString(language === "en" ? "en-US" : "id-ID", { dateStyle: "medium", timeStyle: "short" })}</span></div>
+                <p>30 {t.count} · 3 Maps</p>
+                <div className={styles.draftActions}><Button size="sm" onClick={() => { setSelectedDraft(draft); setDraftAction("load"); }}><SvgIcon name="folder-open" size={14}/>{t.loadDraft}</Button><Button size="sm" variant="danger" onClick={() => { setSelectedDraft(draft); setDraftAction("delete"); }}><SvgIcon name="trash-2" size={14}/>{t.deleteDraft}</Button></div>
+              </article>)}
+            </div>}
+            {drafts.length > pageSize && <div className={styles.draftPagination}><span>{t.showing} {(draftPage - 1) * pageSize + 1}–{Math.min(draftPage * pageSize, drafts.length)} / {drafts.length}</span><div><Button size="sm" variant="secondary" disabled={draftPage <= 1} onClick={() => setDraftPage((page) => page - 1)}>{t.previous}</Button><span>{t.page} {draftPage} {t.of} {totalDraftPages}</span><Button size="sm" variant="secondary" disabled={draftPage >= totalDraftPages} onClick={() => setDraftPage((page) => page + 1)}>{t.next}</Button></div></div>}
+          </section>
         </section>
       </section>
 
@@ -544,6 +700,32 @@ export default function BgbMakerClient() {
         </div>
       </div>}
 
+      <ConfirmDialog
+        open={showSaveDialog}
+        onClose={() => { if (!draftBusy) setShowSaveDialog(false); }}
+        onConfirm={saveDraft}
+        title={t.saveDraftTitle}
+        description={t.draftName}
+        confirmLabel={t.save}
+        cancelLabel={t.cancel}
+        confirmVariant="primary"
+        loading={draftBusy}
+      >
+        <TextField label={t.draftName} placeholder={t.draftNamePlaceholder} value={draftName} maxLength={60} onChange={(event) => setDraftName(event.target.value)} />
+      </ConfirmDialog>
+      <ConfirmDialog
+        open={Boolean(selectedDraft && draftAction)}
+        onClose={() => { if (!draftBusy) { setSelectedDraft(null); setDraftAction(""); } }}
+        onConfirm={confirmDraftAction}
+        title={draftAction === "load" ? t.loadDraftTitle : t.deleteDraftTitle}
+        description={draftAction === "load" ? t.loadDraftDescription : t.deleteDraftDescription}
+        confirmLabel={draftAction === "load" ? t.loadDraft : t.deleteDraft}
+        cancelLabel={t.cancel}
+        confirmVariant={draftAction === "load" ? "primary" : "danger"}
+        loading={draftBusy}
+      >
+        {selectedDraft && <strong>{selectedDraft.name}</strong>}
+      </ConfirmDialog>
       <ConfirmDialog
         open={confirmExport}
         onClose={() => { if (!exporting) setConfirmExport(false); }}
