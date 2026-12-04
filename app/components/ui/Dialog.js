@@ -16,6 +16,7 @@ export function Dialog({
   closeOnEscape = true,
   closeOnBackdrop = false,
   closeLabel = "Close dialog",
+  closeDisabled = false,
   initialFocusRef,
   className = "",
   ...props
@@ -37,7 +38,7 @@ export function Dialog({
   }, [open, initialFocusRef]);
 
   function handleCancel(event) {
-    if (!closeOnEscape) event.preventDefault();
+    if (!closeOnEscape || closeDisabled) event.preventDefault();
   }
 
   function handleClose() {
@@ -68,7 +69,7 @@ export function Dialog({
             {title ? <h2 className="ui-dialog-title" id={titleId}>{title}</h2> : null}
             {description ? <p className="ui-dialog-description" id={descriptionId}>{description}</p> : null}
           </div>
-          <button className="ui-icon-button ui-dialog-close" type="button" aria-label={closeLabel} onClick={() => dialogRef.current?.close()}>
+          <button className="ui-icon-button ui-dialog-close" type="button" aria-label={closeLabel} disabled={closeDisabled} onClick={() => dialogRef.current?.close()}>
             <span aria-hidden="true">×</span>
           </button>
         </div>
