@@ -22,11 +22,11 @@ export default function CheckoutClient({products=[],mode="cart",embedded=false})
    if(!user&&!/^\+?[0-9]{9,15}$/.test(cleanPhone))throw new Error("Masukkan nomor HP aktif, 9–15 digit.");
    await saveBuyerProfile({name:cleanName,phone:cleanPhone}).catch(()=>{});
    const {data:{session}}=await supabase.auth.getSession();
-   const headers={"Content-Type":"application/json"};if(session?.access_token&&!session.user?.is_anonymous)headers.Authorization="Bearer "+session.access_token;
+   const accountUser=session?.user&&!session.user.is_anonymous?session.user:null;const headers={"Content-Type":"application/json"};if(session?.access_token&&accountUser)headers.Authorization="Bearer "+session.access_token;
    const response=await fetch("/api/store/checkout",{method:"POST",headers,body:JSON.stringify({productIds:products.map(p=>p.id),customerName:cleanName,customerPhone:cleanPhone})});
    const result=await response.json();if(!response.ok||!result.snap_token)throw new Error(result.error||"Checkout belum dapat diproses.");
    const midtransUrl=result.redirect_url||((result.is_production?"https://app.midtrans.com":"https://app.sandbox.midtrans.com")+"/snap/v2/vtweb/"+encodeURIComponent(result.snap_token));
-   try{await saveLocalOrder({order_code:result.order_code,customer_name:cleanName,customer_phone:cleanPhone,customer_email:user?.email||"",amount:total,currency:"IDR",payment_status:"pending",created_at:new Date().toISOString(),snap_token:result.snap_token,items:products.map(p=>({product_title:p.title,line_total:Number(p.price)}))});}catch(_){notifyStore("Pesanan dibuat. Simpan kode pesanan: "+result.order_code,"warning");}
+   if(!accountUser){try{await saveLocalOrder({order_type:"guest",order_code:result.order_code,customer_name:cleanName,customer_phone:cleanPhone,customer_email:"",amount:total,currency:"IDR",payment_status:"pending",created_at:new Date().toISOString(),snap_token:result.snap_token,items:products.map(p=>({product_title:p.title,line_total:Number(p.price),cover_image_url:p.cover_image_url||null}))});}catch(_){notifyStore("Pesanan dibuat. Simpan kode pesanan: "+result.order_code,"warning");}}
    if(mode==="cart")await clearCart().catch(()=>{});
    window.location.assign(midtransUrl);
   }catch(err){setError(err.message||"Terjadi kesalahan.");}
