@@ -7,7 +7,7 @@ import styles from "./store.module.css";
 import {notifyStore} from "@/app/components/ui/StoreToast";
 import SvgIcon from "@/app/components/ui/SvgIcon";
 const money=v=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(v||0));
-export default function CheckoutClient({products=[],mode="cart",embedded=false}){
+export default function CheckoutClient({products=[],mode="cart",embedded=false,compact=false}){
  const [name,setName]=useState("");const [phone,setPhone]=useState("");const [email,setEmail]=useState("");const [user,setUser]=useState(null);
  const [busy,setBusy]=useState(false);const [error,setError]=useState("");const [profileReady,setProfileReady]=useState(false);
  
@@ -35,18 +35,22 @@ export default function CheckoutClient({products=[],mode="cart",embedded=false})
  return <section className={embedded?styles.embeddedCheckout:styles.store}>
   {!embedded?<div className={styles.topline}><Link className={styles.brand} href="/"><span className={styles.brandMark}>DV</span><span>FAMILY <b>STORE</b></span></Link><Link className={styles.secure} href="/orders">Pesanan saya</Link></div>:null}
   <div className={embedded?styles.embeddedCheckoutInner:styles.catalog} style={!embedded?{maxWidth:760,margin:"auto",paddingTop:42,minHeight:"70vh"}:undefined}>
-   <span className={styles.eyebrow}>CHECKOUT / {mode==="cart"?"KERANJANG":"PEMBELIAN LANGSUNG"}</span>
-   <h2 className={styles.checkoutHeading}>Periksa pesanan</h2>
-   <fieldset className={styles.checkoutFieldset+" "+styles.checkoutSummary}><legend>Ringkasan pembelian</legend>{products.map(p=><div key={p.id} className={styles.checkoutSummaryRow}><span>{p.title}</span><strong>{money(p.price)}</strong></div>)}<div className={styles.checkoutTotal}><strong>Total pembayaran</strong><strong>{money(total)}</strong></div></fieldset>
-   {products.length?<form className={styles.checkoutForm} onSubmit={submit}>
+   {!compact?<><span className={styles.eyebrow}>CHECKOUT / {mode==="cart"?"KERANJANG":"PEMBELIAN LANGSUNG"}</span><h2 className={styles.checkoutHeading}>Periksa pesanan</h2></>:null}
+   {compact?<div className={styles.checkoutProductCard}>{products.map(p=><div className={styles.checkoutProductRow} key={p.id}>
+    <div className={styles.checkoutProductCover}>{p.cover_image_url?<img src={p.cover_image_url} alt={"Cover "+p.title}/>:<span><SvgIcon name="book-open" size="24px"/></span>}</div>
+    <div className={styles.checkoutProductName}><strong>{p.title}</strong><small>{String(p.product_type||"ebook").toLowerCase()==="ebook"?"E-book · Digital":p.product_type}</small></div>
+    <strong className={styles.checkoutProductPrice}>{money(p.price)}</strong>
+   </div>)}{products.length>1?<div className={styles.checkoutProductTotal}><span>Total</span><strong>{money(total)}</strong></div>:null}</div>
+   :<fieldset className={styles.checkoutFieldset+" "+styles.checkoutSummary}><legend>Ringkasan pembelian</legend>{products.map(p=><div key={p.id} className={styles.checkoutSummaryRow}><span>{p.title}</span><strong>{money(p.price)}</strong></div>)}<div className={styles.checkoutTotal}><strong>Total pembayaran</strong><strong>{money(total)}</strong></div></fieldset>}
+   {products.length?<form className={styles.checkoutForm+(compact?" "+styles.checkoutFormCompact:"")} onSubmit={submit}>
     <fieldset className={styles.checkoutFieldset}><legend>Data pembeli</legend>
-    {user?<p className={styles.emailHint}>Login sebagai <strong>{email}</strong>. Riwayat pesanan tersimpan di akun dan dapat dibuka dari perangkat lain.</p>:<p className={styles.emailHint}>Belanja sebagai tamu. Nomor HP digunakan bersama kode pesanan untuk akses pesanan.</p>}
+    {!compact?(user?<p className={styles.emailHint}>Login sebagai <strong>{email}</strong>. Riwayat pesanan tersimpan di akun dan dapat dibuka dari perangkat lain.</p>:<p className={styles.emailHint}>Belanja sebagai tamu. Nomor HP digunakan bersama kode pesanan untuk akses pesanan.</p>):null}
     <label>Nama lengkap<input value={name} onChange={e=>{setName(e.target.value);saveBuyerProfile({name:e.target.value,phone}).catch(()=>{});}} required minLength={2} maxLength={100} autoComplete="name" placeholder="Nama lengkap"/></label>
-    <label>Nomor HP aktif<input type="tel" inputMode="tel" value={phone} onChange={e=>{setPhone(e.target.value);saveBuyerProfile({name,phone:e.target.value}).catch(()=>{});}} required={!user} maxLength={18} autoComplete="tel" placeholder="Contoh: 081234567890"/></label>
-    {user?<small className={styles.paymentNote}>Email akun: {email}</small>:null}
+    <label>Nomor WhatsApp<input type="tel" inputMode="tel" value={phone} onChange={e=>{setPhone(e.target.value);saveBuyerProfile({name,phone:e.target.value}).catch(()=>{});}} required={!user} maxLength={18} autoComplete="tel" placeholder="Nomor WhatsApp"/></label>
+    {user&&!compact?<small className={styles.paymentNote}>Email akun: {email}</small>:null}
     {error?<p className={styles.error} role="alert">{error}</p>:null}
-    <button className={styles.payButton} disabled={busy||!profileReady}>{busy?"Menyiapkan pembayaran...":"Lanjut ke metode pembayaran"}</button>
-    <small className={styles.paymentNote}>Pembayaran diproses aman oleh Midtrans. Produk digital tersedia setelah pembayaran terverifikasi.</small>
+    <button className={styles.payButton} disabled={busy||!profileReady}>{busy?"Menyiapkan pembayaran...":compact?"Lanjut Bayar":"Lanjut ke metode pembayaran"}</button>
+    {!compact?<small className={styles.paymentNote}>Pembayaran diproses aman oleh Midtrans. Produk digital tersedia setelah pembayaran terverifikasi.</small>:null}
     </fieldset>
    </form>:null}
    {!products.length?<div className={styles.empty}><h3>Produk tidak ditemukan</h3><Link href="/" className={styles.heroButton}>Kembali ke toko</Link></div>:null}
