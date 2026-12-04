@@ -1,5 +1,6 @@
 "use client";
 import {useEffect,useState} from "react";
+import {Dialog} from "@/app/components/ui/Dialog";
 import Link from "next/link";
 import {addCartProduct} from "../../store-orders-db";
 import styles from "../../store.module.css";
@@ -28,7 +29,9 @@ function DescriptionContent({value}){
 }
 export default function ProductDetailClient({product}){
  const [showCheckout,setShowCheckout]=useState(false);
- useEffect(()=>{if(showCheckout)document.getElementById("store-product-checkout")?.scrollIntoView({behavior:"smooth",block:"start"});},[showCheckout]);
+ const [isMobile,setIsMobile]=useState(false);
+ useEffect(()=>{const media=window.matchMedia("(max-width: 760px)");const update=()=>setIsMobile(media.matches);update();media.addEventListener?.("change",update);return()=>media.removeEventListener?.("change",update);},[]);
+ useEffect(()=>{if(!showCheckout||!isMobile)return;const previous=document.body.style.overflow;document.body.style.overflow="hidden";const onKeyDown=e=>{if(e.key==="Escape")setShowCheckout(false);};window.addEventListener("keydown",onKeyDown);return()=>{document.body.style.overflow=previous;window.removeEventListener("keydown",onKeyDown);};},[showCheckout,isMobile]);
  async function add(){try{await addCartProduct(product);notifyStore("Berhasil ditambahkan ke keranjang.");}catch(error){notifyStore(error.message||"Keranjang tidak dapat diperbarui.","error");}}
  const tags=productTags(product);
  const pages=product.page_count??product.pages??product.total_pages??null;
@@ -66,6 +69,19 @@ export default function ProductDetailClient({product}){
     <button type="button" className={styles.addCartButton} onClick={add}><SvgIcon name="shopping-cart" size="19px"/> Add to cart</button>
    </div>
   </div>
-  {showCheckout?<div id="store-product-checkout" className={styles.productCheckoutPanel}><CheckoutClient products={[product]} mode="direct" embedded/></div>:null}
+  <div className={styles.productDetailStickyActions}>
+   <button type="button" className={styles.addCartButton} onClick={add}><SvgIcon name="shopping-cart" size="18px"/> Add to Cart</button>
+   <button type="button" className={styles.buyNowButton} onClick={()=>setShowCheckout(true)}><SvgIcon name="credit-card" size="18px"/> Checkout</button>
+  </div>
+  {isMobile?(
+   <div className={styles.checkoutSheetBackdrop} data-open={showCheckout?"true":"false"} onClick={e=>{if(e.target===e.currentTarget)setShowCheckout(false);}} aria-hidden={!showCheckout}>
+    <section className={styles.checkoutSheet} role="dialog" aria-modal="true" aria-label="Ringkasan Pembelian">
+     <div className={styles.checkoutSheetHeader}><h2>Ringkasan Pembelian</h2><button type="button" aria-label="Tutup checkout" onClick={()=>setShowCheckout(false)}><SvgIcon name="x" size="22px"/></button></div>
+     <div className={styles.checkoutSheetBody}><CheckoutClient products={[product]} mode="direct" embedded compact/></div>
+    </section>
+   </div>
+  ):<Dialog open={showCheckout} onClose={()=>setShowCheckout(false)} title="Ringkasan Pembelian" closeOnEscape closeOnBackdrop className={styles.productCheckoutDialog}>
+    <CheckoutClient products={[product]} mode="direct" embedded compact/>
+   </Dialog>}
  </section>;
 }
