@@ -475,7 +475,7 @@
 .checkoutFormCompact .checkoutFieldset input{min-height:49px;padding:11px 14px;border:1px solid rgba(255,255,255,.1);border-radius:11px;background:#090909;color:#fff;font-size:14px}
 .checkoutFormCompact .payButton{min-height:56px;margin-top:10px;border-radius:11px;background:#a51f31;color:#fff;font-size:15px}
 .productCheckoutDialog{max-height:min(85dvh,760px)}
-.productCheckoutDialog .ui-dialog-body{overflow-y:auto}
+.productCheckoutDialog :global(.ui-dialog-body){overflow-y:auto}
 .productCheckoutDialog .embeddedCheckoutInner{gap:15px}
 .productCheckoutDialog .checkoutFormCompact .checkoutFieldset{gap:13px}
 @media(max-width:760px){
