@@ -35,7 +35,7 @@ export default function AdminStorePage() {
   const [comparePrice, setComparePrice] = useState("");
   const [type, setType] = useState("ebook");
   const [ebookLanguage, setEbookLanguage] = useState("id");
-  const [featured, setFeatured] = useState(false);
+  const [catalogLabel, setCatalogLabel] = useState("none");
   const [productFile, setProductFile] = useState(null);
   const [initialFileProvider, setInitialFileProvider] = useState("google_drive");
   const [initialFileUrl, setInitialFileUrl] = useState("");
@@ -87,7 +87,7 @@ export default function AdminStorePage() {
       form.set("tagline", tagline); form.set("content_summary", summary); form.set("description", description);
       form.set("format_label", formatLabel); form.set("page_count", pageCount);
       form.set("price", price); form.set("compare_at_price", comparePrice); form.set("product_type", type); form.set("language", type === "ebook" ? ebookLanguage : "");
-      form.set("featured", String(featured));
+      form.set("catalog_label", catalogLabel);
       form.set("status", "draft");
       form.set("delivery_provider", initialFileProvider);
       form.set("delivery_url", initialFileUrl);
@@ -99,7 +99,7 @@ export default function AdminStorePage() {
       if (!response.ok) throw new Error(result.error || "Produk gagal dibuat.");
       notifyStore("Produk berhasil disimpan sebagai draft.");
       setTitle(""); setSlug(""); setSlugEdited(false); setCategoryInput(""); setAuthor(""); setTagline(""); setSummary(""); setDescription(""); setFormatLabel(""); setPageCount("");
-      setPrice(""); setComparePrice(""); setType("ebook"); setEbookLanguage("id"); setFeatured(false); setProductFile(null); setCoverFile(null); setInitialFileProvider("google_drive"); setInitialFileUrl(""); setInitialFileTitle("");
+      setPrice(""); setComparePrice(""); setType("ebook"); setEbookLanguage("id"); setCatalogLabel("none"); setProductFile(null); setCoverFile(null); setInitialFileProvider("google_drive"); setInitialFileUrl(""); setInitialFileTitle("");
       event.target.reset();
       await loadProducts();
     } catch (e) { notifyStore(e.message, "error"); }
@@ -148,7 +148,7 @@ export default function AdminStorePage() {
   }
 
   function startEditProduct(product) {
-    setEditingProduct({ id: product.id, title: product.title || "", slug: product.slug || "", author: product.author || "", category_tags: Array.isArray(product.category_tags) ? product.category_tags.join(", ") : "", tagline: product.tagline || "", description: product.description || "", content_summary: product.content_summary || "", price: String(product.price ?? ""), compare_at_price: String(product.compare_at_price ?? ""), product_type: product.product_type || "ebook", language: product.language || "id", format_label: product.format_label || "", page_count: product.page_count ?? product.pages ?? "", status: product.status || "draft", featured: !!product.featured, cover_file: null });
+    setEditingProduct({ id: product.id, title: product.title || "", slug: product.slug || "", author: product.author || "", category_tags: Array.isArray(product.category_tags) ? product.category_tags.join(", ") : "", tagline: product.tagline || "", description: product.description || "", content_summary: product.content_summary || "", price: String(product.price ?? ""), compare_at_price: String(product.compare_at_price ?? ""), product_type: product.product_type || "ebook", language: product.language || "id", format_label: product.format_label || "", page_count: product.page_count ?? product.pages ?? "", status: product.status || "draft", catalog_label: product.catalog_label || (product.featured ? "featured" : "none"), cover_file: null });
   }
 
   async function saveProductMetadata() {
@@ -163,7 +163,7 @@ export default function AdminStorePage() {
     try {
       const form = new FormData();
       for (const key of ["title","slug","author","category_tags","tagline","description","content_summary","price","compare_at_price","product_type","language","format_label","status"]) form.set(key, String(editingProduct[key] ?? ""));
-      form.set("page_count", page_count === null ? "" : String(page_count)); form.set("featured", String(editingProduct.featured));
+      form.set("page_count", page_count === null ? "" : String(page_count)); form.set("catalog_label", editingProduct.catalog_label || "none");
       if (editingProduct.cover_file) form.set("cover_file", editingProduct.cover_file);
       const response = await fetch("/api/admin/store/products/" + editingProduct.id, { method: "PATCH", headers: { Authorization: "Bearer " + token }, body: form });
       const result = await response.json(); if (!response.ok) throw new Error(result.error || "Produk gagal diperbarui.");
@@ -214,7 +214,8 @@ export default function AdminStorePage() {
           <fieldset className={styles.formGroup}><legend>Informasi utama</legend>
           <label>Judul E-book<input required minLength={3} maxLength={140} value={title} onChange={(e) => { setTitle(e.target.value); if (!slugEdited) setSlug(slugify(e.target.value)); }} placeholder="Contoh: Panduan Strategi Kill Day" /></label>
           <label>Kategori<input required maxLength={500} value={categoryInput} onChange={e=>setCategoryInput(e.target.value)} placeholder="Spiritual, Pengembangan Diri, Filsafat"/></label>
-          <label>Deskripsi singkat<textarea required rows="2" maxLength={500} value={summary} onChange={e=>setSummary(e.target.value)} placeholder="Ringkasan manfaat utama E-book"/></label>
+          <label>Tagline<textarea rows="2" maxLength={300} value={tagline} onChange={e=>setTagline(e.target.value)} placeholder="Kalimat utama yang menggambarkan pesan penting ebook"/></label>
+          <label>Deskripsi singkat<textarea required rows="2" maxLength={500} value={summary} onChange={e=>setSummary(e.target.value)} placeholder="Informasi produk: judul buku, jumlah halaman, penerbit, dan format"/></label>
           <label>Deskripsi lengkap<textarea required rows="4" maxLength={12000} value={description} onChange={e=>setDescription(e.target.value)} placeholder="Jelaskan isi dan manfaat E-book"/></label>
           </fieldset>
           <fieldset className={styles.formGroup}><legend>Informasi tambahan</legend>
@@ -230,9 +231,11 @@ export default function AdminStorePage() {
             <label>Harga coret (opsional)<input type="number" min="1" step="1" value={comparePrice} onChange={e=>setComparePrice(e.target.value)} placeholder="69000"/></label>
           </div>
           <label>Format file<input required maxLength="120" value={formatLabel} onChange={e=>setFormatLabel(e.target.value)} placeholder="Contoh: PDF"/></label>
-          <div className={styles.twoCol}>
-            <label className={styles.check}><input type="checkbox" checked={featured} onChange={(e) => setFeatured(e.target.checked)} /> Tandai sebagai pilihan utama</label>
-          </div>
+          <fieldset className={styles.formGroup}><legend>Label katalog</legend>
+            <div className={styles.labelChoices}>
+              {[{value:"none",label:"Tanpa label"},{value:"featured",label:"Featured"},{value:"promo",label:"Promo"},{value:"limited",label:"Limited"},{value:"bundle",label:"Bundle"}].map(option=><label className={styles.labelChoice} key={option.value}><input type="radio" name="catalog_label" value={option.value} checked={catalogLabel===option.value} onChange={()=>setCatalogLabel(option.value)}/><span>{option.label}</span></label>)}
+            </div>
+          </fieldset>
           <div className={styles.twoCol}>
             <label>Sumber file utama<select value={initialFileProvider} onChange={e => setInitialFileProvider(e.target.value)}>
               <option value="google_drive">Google Drive (file / folder)</option>
@@ -266,7 +269,8 @@ export default function AdminStorePage() {
                 <fieldset className={styles.formGroup}><legend>Informasi utama</legend>
                   <label>Judul E-book<input required value={editingProduct.title} onChange={e=>setEditingProduct(v=>({...v,title:e.target.value}))}/></label>
                   <label>Kategori<input value={editingProduct.category_tags} onChange={e=>setEditingProduct(v=>({...v,category_tags:e.target.value}))} placeholder="Spiritual, Pengembangan Diri"/></label>
-                  <label>Deskripsi singkat<textarea rows="2" value={editingProduct.content_summary} onChange={e=>setEditingProduct(v=>({...v,content_summary:e.target.value}))}/></label>
+                  <label>Tagline<textarea rows="2" maxLength={300} value={editingProduct.tagline} onChange={e=>setEditingProduct(v=>({...v,tagline:e.target.value}))} placeholder="Kalimat utama yang menggambarkan pesan penting ebook"/></label>
+                  <label>Deskripsi singkat<textarea rows="2" value={editingProduct.content_summary} onChange={e=>setEditingProduct(v=>({...v,content_summary:e.target.value}))} placeholder="Informasi produk: judul buku, halaman, penerbit, format"/></label>
                   <label>Deskripsi lengkap<textarea rows="4" value={editingProduct.description} onChange={e=>setEditingProduct(v=>({...v,description:e.target.value}))}/></label>
                 </fieldset>
                 <fieldset className={styles.formGroup}><legend>Informasi tambahan</legend>
@@ -285,7 +289,7 @@ export default function AdminStorePage() {
                   <label>Status<select value={editingProduct.status} onChange={e=>setEditingProduct(v=>({...v,status:e.target.value}))}><option value="draft">Draft</option><option value="active">Aktif</option><option value="archived">Arsip</option></select></label>
                   <div className={styles.coverEdit}><ImageDropzone label="Ganti cover E-book" description="JPG, PNG atau WebP · maksimal 8 MB · Google Drive" actionLabel="Pilih cover" onFiles={files=>setEditingProduct(v=>({...v,cover_file:files[0]}))}/>{editingProduct.cover_file?<span>{editingProduct.cover_file.name}</span>:null}</div>
                 </fieldset>
-                <label className={styles.check}><input type="checkbox" checked={editingProduct.featured} onChange={e=>setEditingProduct(v=>({...v,featured:e.target.checked}))}/> Produk pilihan</label>
+                <fieldset className={styles.formGroup}><legend>Label katalog</legend><div className={styles.labelChoices}>{[{value:"none",label:"Tanpa label"},{value:"featured",label:"Featured"},{value:"promo",label:"Promo"},{value:"limited",label:"Limited"},{value:"bundle",label:"Bundle"}].map(option=><label className={styles.labelChoice} key={option.value}><input type="radio" name={"catalog_label_"+editingProduct.id} value={option.value} checked={(editingProduct.catalog_label||"none")===option.value} onChange={()=>setEditingProduct(v=>({...v,catalog_label:option.value}))}/><span>{option.label}</span></label>)}</div></fieldset>
                 <div className={styles.editActions}><button type="button" disabled={saving} onClick={saveProductMetadata}>{saving?"Menyimpan...":"Simpan perubahan"}</button><button type="button" className={styles.refresh} onClick={()=>setEditingProduct(null)}>Batal</button></div>
               </> : <p className={styles.hint}>Form jenis produk ini belum tersedia.</p>}
             </div> : null}
