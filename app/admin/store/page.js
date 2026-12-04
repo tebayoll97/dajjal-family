@@ -260,7 +260,6 @@ export default function AdminStorePage() {
               <button type="button" onClick={e => { e.currentTarget.closest("details")?.removeAttribute("open"); startEditProduct(p); }}>Edit info</button>
               <button type="button" onClick={e => { e.currentTarget.closest("details")?.removeAttribute("open"); loadDeliveryFiles(p); }}>Kelola file</button>
               <button type="button" onClick={e => { e.currentTarget.closest("details")?.removeAttribute("open"); updateProduct(p.id, { status: p.status === "active" ? "draft" : "active" }); }}>{p.status === "active" ? "Jadikan draft" : "Terbitkan"}</button>
-              <button type="button" onClick={e => { e.currentTarget.closest("details")?.removeAttribute("open"); updateProduct(p.id, { featured: !p.featured }); }}>{p.featured ? "Lepas pilihan" : "Jadikan pilihan"}</button>
               <button type="button" className={styles.dangerAction} onClick={e => { e.currentTarget.closest("details")?.removeAttribute("open"); setDeleteTarget(p); }}>Hapus produk</button>
             </DropdownMenu>
             {editingProduct?.id === p.id ? <div className={styles.editPanel}>
