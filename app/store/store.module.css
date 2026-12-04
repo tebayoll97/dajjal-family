@@ -395,6 +395,14 @@
 .catalogCardBodyTop .productType{margin-right:auto}
 .catalogCardBodyTop .featured{position:static;margin-left:auto;display:inline-flex;align-items:center}
 
+/* DV Store product labels — semantic colors for catalog and product detail. */
+.catalogBadge{display:inline-flex;align-items:center;width:max-content;max-width:100%;padding:5px 8px;border:1px solid transparent;border-radius:5px;font-size:8px;font-weight:850;letter-spacing:.12em;line-height:1.2;white-space:nowrap}
+.catalogBadge_featured{background:rgba(215,45,66,.16);border-color:rgba(239,104,121,.48);color:#ff8795}
+.catalogBadge_promo{background:rgba(22,163,74,.15);border-color:rgba(74,222,128,.4);color:#86efac}
+.catalogBadge_limited{background:rgba(217,119,6,.16);border-color:rgba(251,191,36,.42);color:#fcd34d}
+.catalogBadge_bundle{background:rgba(124,58,237,.17);border-color:rgba(167,139,250,.45);color:#c4b5fd}
+.productTagline{margin:14px 0;padding:13px 15px;border-left:3px solid var(--df-primary);border-radius:0 9px 9px 0;background:var(--df-primary-soft);color:var(--df-text);font-size:14px;font-weight:700;line-height:1.7}
+
 /* Payment action is visible on the collapsed order card. */
 .orderCardPaymentAction{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;margin-top:12px;padding:10px 14px;border:1px solid var(--df-info,#2868ad);border-radius:var(--df-radius-md);background:var(--df-info,#245a98);color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
 .orderCardPaymentAction:disabled{opacity:.55;cursor:wait}
