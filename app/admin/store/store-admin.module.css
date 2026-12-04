@@ -53,3 +53,11 @@
 .form .labelChoice input[type=radio]{width:16px;height:16px;min-height:0;padding:0}
 .editPanel .labelChoice input[type=radio]{width:16px;height:16px;min-height:0;accent-color:var(--df-primary)}
 .editPanel .formGroup{background:var(--df-surface)}
+
+
+.transactionProducts{display:grid;gap:7px;margin:12px 0 10px;padding:11px 12px;border:1px solid var(--df-border);border-radius:9px;background:var(--df-bg)}
+.transactionProductHeading{font-size:10px;font-weight:800;letter-spacing:.04em;color:var(--df-primary);margin-bottom:2px}
+.transactionProductLine{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;font-size:11px;line-height:1.5;color:var(--df-text)}
+.transactionProductLine span{min-width:0;overflow-wrap:anywhere}
+.transactionProductLine small{color:var(--df-text-muted);font-weight:700}
+.transactionProductLine strong{flex:0 0 auto;font-size:10px;white-space:nowrap;color:var(--df-text-secondary)}
