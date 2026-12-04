@@ -9,7 +9,7 @@ function rupiah(value){return new Intl.NumberFormat("id-ID",{style:"currency",cu
 function categoriesOf(product){const value=product.category_tags??product.categories??[];if(Array.isArray(value))return value.map(item=>typeof item==="string"?item:item?.name||item?.label).filter(Boolean);if(typeof value==="string")return value.split(",").map(item=>item.trim()).filter(Boolean);return [];}
 export default function Storefront({products=[]}){
  const [cartCount,setCartCount]=useState(0);
- useEffect(()=>{getCart().then(items=>setCartCount(items.length)).catch(()=>{})},[]);
+ useEffect(()=>{let active=true;const refresh=()=>getCart().then(items=>{if(active)setCartCount(items.length)}).catch(()=>{});refresh();window.addEventListener("df-store-cart-changed",refresh);window.addEventListener("focus",refresh);let channel;try{channel=new BroadcastChannel("df-store-cart");channel.onmessage=refresh;}catch{}return()=>{active=false;window.removeEventListener("df-store-cart-changed",refresh);window.removeEventListener("focus",refresh);channel?.close();}},[]);
  async function add(product){try{await addCartProduct(product);const items=await getCart();setCartCount(items.length);notifyStore("Berhasil ditambahkan ke keranjang.")}catch(e){notifyStore(e.message||"Keranjang tidak dapat diperbarui.","error")}}
  return <main className={styles.store}>
   <div className={styles.topline}><Link className={styles.brand} href="/"><img className={styles.brandLogo} src="/store/logo-dv-store.png" alt="DV FAMILY STORE"/><span>FAMILY <b>STORE</b></span></Link><div className="df-store-header-actions"><Link href="/cart" aria-label={"Keranjang saya, "+cartCount+" produk"}><SvgIcon name="shopping-cart" size="20px"/><span>Keranjang saya ({cartCount})</span></Link></div></div>
