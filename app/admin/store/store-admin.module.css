@@ -40,4 +40,10 @@
 .formGroup{min-width:0;margin:3px 0 5px;padding:13px 13px 14px;border:1px solid var(--df-border);border-radius:13px;display:grid;gap:12px}
 .formGroup legend{padding:0 9px;color:var(--df-primary);font-size:13px;font-weight:800;letter-spacing:-.02em}
 .formGroup label{min-width:0}
+.labelChoices{display:flex;flex-wrap:wrap;gap:8px}
+.labelChoice{display:flex!important;align-items:center!important;gap:7px!important;min-height:38px;padding:8px 11px;border:1px solid var(--df-border);border-radius:9px;background:var(--df-bg);color:var(--df-text)!important;cursor:pointer}
+.labelChoice input[type=radio]{width:16px;height:16px;min-height:0;margin:0;accent-color:var(--df-primary);flex:0 0 auto}
+.labelChoice span{font-size:11px;font-weight:750}
+.form .labelChoice input[type=radio]{width:16px;height:16px;min-height:0;padding:0}
+.editPanel .labelChoice input[type=radio]{width:16px;height:16px;min-height:0;accent-color:var(--df-primary)}
 .editPanel .formGroup{background:var(--df-surface)}
