@@ -4,6 +4,7 @@ import useAdminAccess from "@/app/components/useAdminAccess";
 import { supabaseAdminClient } from "@/lib/supabaseAdminClient";
 import styles from "./store-admin.module.css";
 import StoreTransactionLogs from "./StoreTransactionLogs";
+import StoreSalesAnalytics from "./StoreSalesAnalytics";
 import { ImageDropzone } from "@/app/components/ui/ImageDropzone";
 import { DropdownMenu } from "@/app/components/ui/DropdownMenu";
 import { ConfirmDialog } from "@/app/components/ui/ConfirmDialog";
@@ -211,8 +212,9 @@ export default function AdminStorePage() {
   return (
     <main className={styles.page}>
       <header className={styles.header}><div><span>DV FAMILY STORE / COMMERCE</span><h1>DV FAMILY STORE</h1><p>Kelola katalog produk digital, harga, dan publikasi.</p></div><a href="/store" target="_blank" rel="noreferrer">Lihat toko ↗</a></header>
-      <nav className={styles.adminTabs} role="tablist" aria-label="Menu Admin Store">{[{id:"transactions",label:"Log Transaksi"},{id:"add",label:"Tambah Produk"},{id:"catalog",label:"Katalog"}].map(tab => <button key={tab.id} type="button" role="tab" aria-selected={activeTab===tab.id} className={activeTab===tab.id?styles.adminTabActive:styles.adminTab} onClick={()=>setActiveTab(tab.id)}>{tab.label}</button>)}</nav>
+      <nav className={styles.adminTabs} role="tablist" aria-label="Menu Admin Store">{[{id:"transactions",label:"Log Transaksi"},{id:"add",label:"Tambah Produk"},{id:"catalog",label:"Katalog"},{id:"analytics",label:"Analitik Penjualan"}].map(tab => <button key={tab.id} type="button" role="tab" aria-selected={activeTab===tab.id} className={activeTab===tab.id?styles.adminTabActive:styles.adminTab} onClick={()=>setActiveTab(tab.id)}>{tab.label}</button>)}</nav>
       {activeTab === "transactions" ? <StoreTransactionLogs token={token} /> : null}
+      {activeTab === "analytics" ? <StoreSalesAnalytics token={token} /> : null}
       {activeTab === "add" ? <section className={styles.panel}>
         <div className={styles.panelHead}><div><span>PRODUCT MANAGEMENT</span><h2>Tambah produk</h2></div><small>File produk disimpan privat</small></div>
         <form className={styles.form} onSubmit={createProduct}>
