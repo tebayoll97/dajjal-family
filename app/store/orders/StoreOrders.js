@@ -6,7 +6,7 @@ import styles from "../store.module.css";
 import {notifyStore} from "@/app/components/ui/StoreToast";
 import SvgIcon from "@/app/components/ui/SvgIcon";
 import {ConfirmDialog} from "@/app/components/ui/ConfirmDialog";
-import {mergeGuestCart,syncGuestOrders,getLocalOrders,updateLocalOrder} from "../store-orders-db";
+import {syncGuestOrders,getLocalOrders,updateLocalOrder} from "../store-orders-db";
 
 const tabs=[{id:"all",label:"Semua"},{id:"pending",label:"Menunggu"},{id:"paid",label:"Berhasil"},{id:"other",label:"Lainnya"}];
 const labels={pending:"Menunggu pembayaran",paid:"Pembayaran sukses",failed:"Pembayaran gagal",expired:"Kedaluwarsa",cancelled:"Dibatalkan"};
@@ -40,7 +40,6 @@ export default function StoreOrders(){
      guestSyncUser.current=current.id;
      await syncGuestOrders().catch(error=>console.warn("Store guest order sync deferred:",error));
     }
-    await mergeGuestCart().catch(()=>{});
     const response=await fetch("/api/store/orders",{
      headers:{Authorization:"Bearer "+session.access_token},
      cache:"no-store"
