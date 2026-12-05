@@ -514,3 +514,36 @@
 .cartTotal strong{font-size:14px;font-weight:850;font-variant-numeric:tabular-nums}
 .cartStatus{font-size:13px;color:var(--df-text-secondary)}
 @media(max-width:560px){.cartFieldset{padding:13px 11px 12px}.cartFieldset>legend{font-size:15px}.cartProductCard{padding:9px}.cartProductRow{grid-template-columns:56px minmax(0,1fr);gap:10px}.cartProductCover{width:56px}.cartProductInfo strong{font-size:12px}.cartProductInfo span{font-size:11px}.cartTotal{font-size:12px}.cartTotal strong{font-size:13px}}
+
+
+/* Cart cards: delete action sits at the lower-right, aligned with the cover. */
+.cartProductCard{padding:10px 11px}
+.cartProductRow{align-items:start}
+.cartProductInfo{align-content:start;padding:2px 58px 24px 0;gap:5px}
+.cartProductInfo span{color:var(--df-text);font-weight:750}
+.cartProductInfo del{font-size:11px;line-height:1.35;color:var(--df-text-muted);font-variant-numeric:tabular-nums}
+.cartRemoveButton{position:absolute;right:11px;bottom:10px;display:block;width:auto;height:auto;min-height:26px;padding:3px 2px;border:0;border-radius:0;background:transparent;color:#f05268;font:inherit;font-size:11px;font-weight:750;line-height:1.3;text-decoration:none}
+.cartRemoveButton:hover{background:transparent;border-color:transparent;color:#ff7588;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:560px){.cartProductCard{padding:9px}.cartProductInfo{padding:1px 52px 22px 0}.cartRemoveButton{right:9px;bottom:9px;font-size:10px}}
+
+/* Compact checkout summary: title, current price and optional struck-through comparison price. */
+.checkoutProductRow{grid-template-columns:64px minmax(0,1fr);align-items:start;gap:10px}
+.checkoutProductCover{width:64px}
+.checkoutProductName{gap:3px;align-content:start}
+.checkoutProductName strong{font-size:13px;line-height:1.3}
+.checkoutProductName small{font-size:10px;line-height:1.3}
+.checkoutProductPrice{font-size:13px;line-height:1.35;font-weight:800}
+.checkoutProductComparePrice{font-size:10px;line-height:1.3;color:#a6a6a6;text-decoration:line-through;font-variant-numeric:tabular-nums}
+.checkoutProductCard{gap:9px;padding-bottom:12px}
+.checkoutSheetBody{padding-top:13px}
+.checkoutSheetBody .embeddedCheckoutInner{gap:11px}
+.checkoutSheetHeader{padding:16px 0 12px}
+.checkoutSheetHeader h2{font-size:18px}
+.checkoutSheetHeader button{flex-basis:36px;width:36px;height:36px}
+.checkoutFormCompact .checkoutFieldset{gap:10px}
+.checkoutFormCompact .checkoutFieldset>legend{font-size:15px}
+.checkoutFormCompact .checkoutFieldset label{font-size:11px}
+.checkoutFormCompact .checkoutFieldset input{min-height:43px;padding:9px 11px;font-size:13px}
+.checkoutFormCompact .payButton{min-height:48px;font-size:13px}
+.productCheckoutDialog .embeddedCheckoutInner{gap:11px}
+.productCheckoutDialog .checkoutFormCompact .checkoutFieldset{gap:10px}
