@@ -134,16 +134,16 @@ All tables have RLS enabled and no direct anon/authenticated table grants. Publi
 - Migration `20261202150000_add_store_product_files.sql` was applied to Supabase Production on 2026-12-02. It is additive, enables RLS, revokes anon/authenticated access, and backfills legacy private Storage files.
 - Browser QA, payment-to-download end-to-end verification, and production deployment verification remain pending until actually run.
 
-## Buyer accounts, guest phone checkout, and synced Store cart — 2026-12-02
+## Buyer accounts, email-first checkout, and synced Store cart — 2026-12-05
 
 - Store buyer authentication reuses the existing Supabase Auth project and Google provider. Store login is hosted on the Store origin so the browser session is available to Store routes; the Supabase Auth user identity remains the same ecosystem account. No second buyer-auth system or buyer-profile identity table is created.
 - `df_store_orders.user_id` is nullable and references `auth.users(id)`. A non-null owner is required for account order access. Guest orders retain `user_id = NULL`.
 - Checkout uses email as the buyer contact. Guest buyers provide a name and email; the backend trims and validates the email. Signed-in buyers use the email from the server-validated Supabase session and their profile name is prefilled from auth metadata.
-- `customer_email` becomes nullable for new guest orders and `customer_phone` stores the guest contact. Existing guest orders with email remain readable through their legacy email check while no phone exists.
+- New orders store `customer_email` and leave `customer_phone` null. The legacy `customer_phone` column and historical values remain untouched; legacy phone-based access remains only as a compatibility fallback for old guest orders.
 - `df_store_carts` is a private server-managed Store cart keyed by `(user_id, product_id)`. RLS is enabled and browser-role privileges are revoked. Server APIs verify the Supabase access token before cart operations.
 - Guest cart remains in IndexedDB. On account login, local product IDs are merged into the account cart without duplicates, then the local cart is cleared. Product price and active status are always re-read server-side at checkout.
 - `/orders` loads account-owned orders from Supabase for logged-in buyers. Guest history remains discoverable from the current browser's local order list and is verified using checkout email together with the high-entropy order code. Historical phone-only guest orders retain a compatibility fallback.
-- Order detail, cancellation, and download endpoints now require the authenticated account owner for account orders, or the matching guest phone for new guest orders. Legacy email matching is retained only for old guest orders without a phone. Paid status is still checked server-side before any delivery URL is returned.
+- Order detail, retry, claim, and download endpoints use matching email for new guest orders and authenticated account ownership for account orders. Legacy phone-based access remains a fallback only for historical phone-only orders. Paid status is still checked server-side before any delivery URL is returned.
 - Migration `20261202180000_store_buyer_accounts_and_carts.sql` was approved by the owner and applied to Supabase Production. It adds nullable ownership/contact fields and the private cart table; existing order rows are preserved.
 - Verification still required: run application build/lint, inspect exact-HEAD Vercel deployment, exercise Google OAuth on the Store host, test guest phone checkout, account checkout, cross-device cart/history, merge behavior, order ownership denial, cancellation, and paid downloads. Do not treat the migration alone as end-to-end verification.
 
@@ -165,3 +165,13 @@ All tables have RLS enabled and no direct anon/authenticated table grants. Publi
 - `page_count` remains an optional integer. Admins may leave it blank when the number of pages is unknown; blank is stored as `NULL`, and the public detail omits the page row. The legacy `pages` field is kept in sync with `page_count` during admin create/edit for backward compatibility.
 - Admin product creation and metadata editing expose both fields. Server routes validate page counts as whole numbers from 1 to 100,000 or `NULL`; format labels are trimmed and capped at 120 characters.
 - Google Drive directory URLs remain managed through the existing multi-file delivery manager. Use the folder URL as one delivery entry, give it a clear title such as `Folder materi ebook`, and ensure Drive sharing permissions allow intended buyers to open it.
+
+
+## Email-first checkout update — 2026-12-05
+
+- Guest checkout requires buyer name and a trimmed, lowercased, frontend- and backend-validated email. No phone field is shown or sent for new orders.
+- Signed-in checkout derives the email from the server-validated Supabase Auth session and prefills the name from Auth profile metadata. The account email is displayed read-only below the name field.
+- Midtrans Snap `customer_details` now sends `first_name` and `email`. The existing transaction amount, item snapshots, callback destination, expiry, Server Key, and notification Signature Secret configuration are unchanged.
+- No database migration was needed: `customer_email` already exists and accepts guest email; `customer_phone` remains for historical rows and is null on new transactions.
+- Midtrans notification signature verification and status mapping were not changed.
+- Automated build, browser, and live Midtrans sandbox/production transaction tests remain pending before deployment approval.
