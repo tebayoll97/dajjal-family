@@ -38,8 +38,7 @@ export default function CheckoutClient({products=[],mode="cart",embedded=false,c
    {!compact?<><span className={styles.eyebrow}>CHECKOUT / {mode==="cart"?"KERANJANG":"PEMBELIAN LANGSUNG"}</span><h2 className={styles.checkoutHeading}>Periksa pesanan</h2></>:null}
    {compact?<div className={styles.checkoutProductCard}>{products.map(p=><div className={styles.checkoutProductRow} key={p.id}>
     <div className={styles.checkoutProductCover}>{p.cover_image_url?<img src={p.cover_image_url} alt={"Cover "+p.title}/>:<span><SvgIcon name="book-open" size="24px"/></span>}</div>
-    <div className={styles.checkoutProductName}><strong>{p.title}</strong><small>{String(p.product_type||"ebook").toLowerCase()==="ebook"?"E-book · Digital":p.product_type}</small></div>
-    <strong className={styles.checkoutProductPrice}>{money(p.price)}</strong>
+    <div className={styles.checkoutProductName}><strong>{p.title}</strong><small>{String(p.product_type||"ebook").toLowerCase()==="ebook"?"E-book · Digital":p.product_type}</small><strong className={styles.checkoutProductPrice}>{money(p.price)}</strong>{Number(p.compare_at_price)>Number(p.price)?<del className={styles.checkoutProductComparePrice}>{money(p.compare_at_price)}</del>:null}</div>
    </div>)}{products.length>1?<div className={styles.checkoutProductTotal}><span>Total</span><strong>{money(total)}</strong></div>:null}</div>
    :<fieldset className={styles.checkoutFieldset+" "+styles.checkoutSummary}><legend>Ringkasan pembelian</legend>{products.map(p=><div key={p.id} className={styles.checkoutSummaryRow}><span>{p.title}</span><strong>{money(p.price)}</strong></div>)}<div className={styles.checkoutTotal}><strong>Total pembayaran</strong><strong>{money(total)}</strong></div></fieldset>}
    {products.length?<form className={styles.checkoutForm+(compact?" "+styles.checkoutFormCompact:"")} onSubmit={submit}>
