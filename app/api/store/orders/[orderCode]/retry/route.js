@@ -23,9 +23,10 @@ export async function POST(request,{params}){
    const phone=String(body.phone||"").replace(/[^0-9+]/g,"");
    const email=String(body.email||"").trim().toLowerCase();
    const storedPhone=String(order.customer_phone||"").replace(/[^0-9+]/g,"");
-   const phoneMatches=!!phone&&phone===storedPhone;
-   const emailMatches=!storedPhone&&!!email&&email===String(order.customer_email||"").trim().toLowerCase();
-   if(!phoneMatches&&!emailMatches)return reply({error:"Pesanan tidak ditemukan. Periksa data kontak checkout."},404);
+   const storedEmail=String(order.customer_email||"").trim().toLowerCase();
+   const emailMatches=!!email&&email===storedEmail;
+   const legacyPhoneMatches=!!storedPhone&&!!phone&&phone===storedPhone;
+   if(!emailMatches&&!legacyPhoneMatches)return reply({error:"Pesanan tidak ditemukan. Periksa data kontak checkout."},404);
   }
   if(!["failed","expired"].includes(order.payment_status))return reply({error:order.payment_status==="paid"?"Pesanan ini sudah dibayar.":"Pembayaran ulang hanya tersedia untuk pesanan gagal atau kedaluwarsa."},409);
   const serverKey=process.env.MIDTRANS_SERVER_KEY;
@@ -56,7 +57,7 @@ export async function POST(request,{params}){
   if(!Number.isSafeInteger(amount)||amount<1||amount!==Number(order.amount))return reply({error:"Total pesanan tidak valid. Hubungi admin toko."},409);
   const providerOrderId="DFS-R-"+Date.now().toString(36).toUpperCase()+"-"+randomBytes(5).toString("hex").toUpperCase();
   const siteUrl=(process.env.STORE_PUBLIC_URL||"https://store.dajjalfamily.com").replace(/\/$/,"");
-  const customerDetails={first_name:order.customer_name,...(order.customer_email?{email:order.customer_email}:{}),...(order.customer_phone?{phone:order.customer_phone}:{})};
+  const customerDetails={first_name:order.customer_name,email:String(order.customer_email||"").trim().toLowerCase()};
   const gatewayResponse=await fetch(snapBase+"/snap/v1/transactions",{
    method:"POST",headers:{Authorization:auth,Accept:"application/json","Content-Type":"application/json"},
    body:JSON.stringify({
