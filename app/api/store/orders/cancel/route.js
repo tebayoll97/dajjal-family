@@ -7,7 +7,7 @@ const reply=(data,status=200)=>NextResponse.json(data,{status,headers});
 export async function POST(request){try{
  const body=await request.json();const orderCode=typeof body.orderCode==="string"?body.orderCode.trim():"";
  const {user,error:authError}=await getStoreUser(request);if(authError)return reply({error:authError},401);
- const {data:order,error}=await supabaseAdmin.from("df_store_orders").select("id,order_code,provider_order_id,user_id,customer_phone,customer_email,payment_status").eq("order_code",orderCode).maybeSingle();
+ const {data:order,error}=await supabaseAdmin.from("df_store_orders").select("id,order_code,provider_order_id,user_id,payment_status").eq("order_code",orderCode).maybeSingle();
  if(error||!order)return reply({error:"Pesanan tidak ditemukan."},404);
  if(order.user_id){if(!user||user.id!==order.user_id)return reply({error:"Pesanan tidak ditemukan."},404);}
  else{ /* Guest order codes are high-entropy references; confirmation is handled by the Store dialog. */ }
