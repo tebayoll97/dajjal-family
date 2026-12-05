@@ -6,7 +6,8 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 const PRIVATE_HEADERS = { "Cache-Control": "private, no-store, max-age=0" };
 function json(data,status=200){return NextResponse.json(data,{status,headers:PRIVATE_HEADERS});}
-function cleanPhone(value){return String(value||"").replace(/[\s().-]/g,"").slice(0,18);}
+function cleanEmail(value){return String(value||"").trim().toLowerCase().slice(0,254);}
+function validEmail(value){return value.length<=254&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);}
 export async function POST(request){
  try{
   const body=await request.json();
@@ -14,11 +15,11 @@ export async function POST(request){
   if(authError)return json({error:authError},401);
   const productIds=Array.isArray(body.productIds)?[...new Set(body.productIds.filter(x=>typeof x==="string"&&x.length<=80))].slice(0,30):typeof body.productId==="string"?[body.productId]:[];
   const customerName=typeof body.customerName==="string"?body.customerName.trim().slice(0,100):"";
-  const customerPhone=cleanPhone(body.customerPhone);
-  const customerEmail=user?.email?.trim().toLowerCase()||null;
+  const suppliedEmail=cleanEmail(body.customerEmail);
+  const customerEmail=user?cleanEmail(user.email):suppliedEmail;
   if(!productIds.length||customerName.length<2)return json({error:"Periksa nama dan produk yang dipilih."},400);
-  if(!user&&!/^\+?[0-9]{9,15}$/.test(customerPhone))return json({error:"Masukkan nomor HP aktif dengan kode negara bila diperlukan."},400);
-  if(user&&body.customerEmail&&String(body.customerEmail).trim().toLowerCase()!==customerEmail)return json({error:"Email akun tidak sesuai dengan sesi login."},400);
+  if(!validEmail(customerEmail))return json({error:"Masukkan alamat email yang valid."},400);
+  if(user&&suppliedEmail&&suppliedEmail!==customerEmail)return json({error:"Email akun tidak sesuai dengan sesi login."},400);
   const serverKey=process.env.MIDTRANS_SERVER_KEY;
   const clientKey=process.env.MIDTRANS_CLIENT_KEY||process.env.NEXT_PUBLIC_MIDTRANS_CLIENT_KEY;
   if(!serverKey||!clientKey)return json({error:"Konfigurasi pembayaran Midtrans belum lengkap. Silakan hubungi admin toko."},503);
@@ -29,7 +30,7 @@ export async function POST(request){
   if(!Number.isSafeInteger(amount)||amount<1||ordered.some(p=>!Number.isSafeInteger(Number(p.price))||Number(p.price)<1))return json({error:"Harga atau total pembayaran tidak valid."},400);
   const orderCode="DFS-"+Date.now().toString(36).toUpperCase()+"-"+randomBytes(16).toString("hex").toUpperCase();
   const {data:order,error:orderError}=await supabaseAdmin.from("df_store_orders").insert({
-   order_code:orderCode,customer_name:customerName,customer_email:customerEmail,customer_phone:user?cleanPhone(body.customerPhone)||null:customerPhone,
+   order_code:orderCode,customer_name:customerName,customer_email:customerEmail,customer_phone:null,
    user_id:user?.id||null,amount,currency:"IDR",payment_provider:"midtrans",provider_order_id:orderCode,payment_status:"pending"
   }).select("id,order_code,amount").single();
   if(orderError||!order){console.error("Store order creation failed:",orderError);return json({error:"Pesanan belum dapat dibuat. Silakan coba lagi."},500);}
@@ -45,7 +46,7 @@ export async function POST(request){
   const endpoint=production?"https://app.midtrans.com/snap/v1/transactions":"https://app.sandbox.midtrans.com/snap/v1/transactions";
   const siteUrl=(process.env.STORE_PUBLIC_URL||"https://store.dajjalfamily.com").replace(/\/$/,"");
   const auth=Buffer.from(serverKey+":").toString("base64");
-  const customerDetails={first_name:customerName,...(customerEmail?{email:customerEmail}:{}),...(customerPhone?{phone:customerPhone}:{})};
+  const customerDetails={first_name:customerName,email:customerEmail};
   const gatewayResponse=await fetch(endpoint,{method:"POST",headers:{Accept:"application/json","Content-Type":"application/json",Authorization:"Basic "+auth},body:JSON.stringify({
    transaction_details:{order_id:orderCode,gross_amount:amount},
    item_details:ordered.map(p=>({id:p.id,price:Number(p.price),quantity:1,name:p.title.slice(0,50)})),
