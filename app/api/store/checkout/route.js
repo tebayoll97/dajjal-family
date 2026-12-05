@@ -14,7 +14,9 @@ export async function POST(request){
   const {user,error:authError}=await getStoreUser(request);
   if(authError)return json({error:authError},401);
   const productIds=Array.isArray(body.productIds)?[...new Set(body.productIds.filter(x=>typeof x==="string"&&x.length<=80))].slice(0,30):typeof body.productId==="string"?[body.productId]:[];
-  const customerName=typeof body.customerName==="string"?body.customerName.trim().slice(0,100):"";
+  const submittedName=typeof body.customerName==="string"?body.customerName.trim().slice(0,100):"";
+  const profileName=String(user?.user_metadata?.full_name||user?.user_metadata?.name||user?.user_metadata?.display_name||"").trim().slice(0,100);
+  const customerName=user?(profileName||submittedName):submittedName;
   const suppliedEmail=cleanEmail(body.customerEmail);
   const customerEmail=user?cleanEmail(user.email):suppliedEmail;
   if(!productIds.length||customerName.length<2)return json({error:"Periksa nama dan produk yang dipilih."},400);
