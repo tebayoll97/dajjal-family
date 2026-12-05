@@ -13,12 +13,12 @@ export default function OrderAccess({orderCode}){
   const [{data:{session}},local]=await Promise.all([supabase.auth.getSession(),getLocalOrders()]);
   const current=session?.user&&!session.user.is_anonymous?session.user:null;
   const localOrder=(local||[]).find(x=>x.order_code===orderCode);
-  const params=new URLSearchParams();if(localOrder?.customer_phone)params.set("phone",localOrder.customer_phone);else if(localOrder?.customer_email)params.set("email",localOrder.customer_email);
+  const params=new URLSearchParams();if(localOrder?.customer_email)params.set("email",localOrder.customer_email);else if(localOrder?.customer_phone)params.set("phone",localOrder.customer_phone);
   const headers={};if(current&&session?.access_token)headers.Authorization="Bearer "+session.access_token;
   const r=await fetch("/api/store/orders/"+encodeURIComponent(orderCode)+(params.size?"?"+params.toString():""),{headers,cache:"no-store"});const d=await r.json();
   if(!r.ok)throw new Error(d.error||"Pesanan tidak ditemukan.");
   if(!active)return;setOrder(d.order);setError("");
-  if(d.order.payment_status==="paid"&&!loaded){setLoading(true);const dl=await fetch("/api/store/download",{method:"POST",headers:{"Content-Type":"application/json",...headers},body:JSON.stringify({orderCode,phone:localOrder?.customer_phone,email:localOrder?.customer_email}),cache:"no-store"});const result=await dl.json();if(active){if(dl.ok)setDownloads(result.downloads||[]);else setError(result.error||"File belum tersedia.");setLoaded(true);setLoading(false);}}
+  if(d.order.payment_status==="paid"&&!loaded){setLoading(true);const dl=await fetch("/api/store/download",{method:"POST",headers:{"Content-Type":"application/json",...headers},body:JSON.stringify({orderCode,email:localOrder?.customer_email,phone:localOrder?.customer_email?undefined:localOrder?.customer_phone}),cache:"no-store"});const result=await dl.json();if(active){if(dl.ok)setDownloads(result.downloads||[]);else setError(result.error||"File belum tersedia.");setLoaded(true);setLoading(false);}}
  }catch(e){if(active)setError(e.message||"Informasi pesanan belum dapat dimuat.");}}
  refresh();timer=window.setInterval(refresh,7000);return()=>{active=false;window.clearInterval(timer);};
  },[orderCode,loaded]);
@@ -36,7 +36,7 @@ export default function OrderAccess({orderCode}){
    const current=session?.user&&!session.user.is_anonymous?session.user:null;
    const localOrder=(local||[]).find(x=>x.order_code===orderCode);
    const headers={"Content-Type":"application/json"};if(current&&session?.access_token)headers.Authorization="Bearer "+session.access_token;
-   const response=await fetch("/api/store/orders/"+encodeURIComponent(orderCode)+"/retry",{method:"POST",headers,body:JSON.stringify({phone:localOrder?.customer_phone,email:localOrder?.customer_email}),cache:"no-store"});
+   const response=await fetch("/api/store/orders/"+encodeURIComponent(orderCode)+"/retry",{method:"POST",headers,body:JSON.stringify({email:localOrder?.customer_email,phone:localOrder?.customer_email?undefined:localOrder?.customer_phone}),cache:"no-store"});
    const result=await response.json();if(!response.ok)throw new Error(result.error||"Pembayaran ulang belum dapat dibuat.");
    if(!result.redirect_url)throw new Error("Sesi pembayaran baru tidak memiliki tautan tujuan.");
    window.location.assign(result.redirect_url);
