@@ -19,11 +19,11 @@ export default function CartClient(){
   <fieldset className={styles.checkoutFieldset+" "+styles.cartFieldset}>
    <legend>Keranjang</legend>
    <div className={styles.cartProductList}>{items.map(p=><article className={styles.cartProductCard} key={p.id}>
-    <div className={styles.cartProductActions}><button className={styles.cartRemoveButton} type="button" onClick={()=>remove(p.id)} aria-label={"Hapus "+p.title} title="Hapus produk"><SvgIcon name="trash-2" size="18px"/></button></div>
     <div className={styles.cartProductRow}>
      <div className={styles.cartProductCover}>{p.cover_image_url?<img src={p.cover_image_url} alt={"Cover "+p.title}/>:<SvgIcon name="book-open" size="25px"/>}</div>
-     <div className={styles.cartProductInfo}><strong>{p.title}</strong><span>{money(p.price)}</span></div>
+     <div className={styles.cartProductInfo}><strong>{p.title}</strong><span>{money(p.price)}</span>{Number(p.compare_at_price)>Number(p.price)?<del>{money(p.compare_at_price)}</del>:null}</div>
     </div>
+    <button className={styles.cartRemoveButton} type="button" onClick={()=>remove(p.id)} aria-label={"Hapus "+p.title}>Hapus</button>
    </article>)}</div>
    <div className={styles.cartTotal}><span>Total Bayar</span><strong>{money(items.reduce((s,p)=>s+Number(p.price||0),0))}</strong></div>
   </fieldset>
