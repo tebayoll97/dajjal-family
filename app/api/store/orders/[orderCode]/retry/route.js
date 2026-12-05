@@ -58,7 +58,7 @@ export async function POST(request,{params}){
   const providerOrderId="DFS-R-"+Date.now().toString(36).toUpperCase()+"-"+randomBytes(5).toString("hex").toUpperCase();
   const siteUrl=(process.env.STORE_PUBLIC_URL||"https://store.dajjalfamily.com").replace(/\/$/,"");
   const customerEmail=String(order.customer_email||"").trim().toLowerCase();
-  const customerDetails={first_name:order.customer_name,...(/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(customerEmail)?{email:customerEmail}:{}),...(order.customer_phone&&!customerEmail?{phone:order.customer_phone}:{})};
+  const customerDetails={first_name:order.customer_name,...(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)?{email:customerEmail}:{}),...(order.customer_phone&&!customerEmail?{phone:order.customer_phone}:{})};
   const gatewayResponse=await fetch(snapBase+"/snap/v1/transactions",{
    method:"POST",headers:{Authorization:auth,Accept:"application/json","Content-Type":"application/json"},
    body:JSON.stringify({
