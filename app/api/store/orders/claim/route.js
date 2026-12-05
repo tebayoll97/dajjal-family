@@ -23,9 +23,10 @@ export async function POST(request){
   }
   const storedPhone=cleanPhone(order.customer_phone);
   const storedEmail=String(order.customer_email||"").trim().toLowerCase();
-  const phoneMatches=!!storedPhone&&!!phone&&phone===storedPhone;
-  const legacyEmailMatches=!storedPhone&&!!storedEmail&&!!email&&email===storedEmail&&email===String(user.email||"").trim().toLowerCase();
-  if(!phoneMatches&&!legacyEmailMatches)return reply({error:"Data kontak pesanan tidak cocok. Pesanan tetap tersimpan sebagai guest."},403);
+  const accountEmail=String(user.email||"").trim().toLowerCase();
+  const emailMatches=!!storedEmail&&!!email&&email===storedEmail&&email===accountEmail;
+  const legacyPhoneMatches=!storedEmail&&!!storedPhone&&!!phone&&phone===storedPhone;
+  if(!emailMatches&&!legacyPhoneMatches)return reply({error:"Data kontak pesanan tidak cocok. Pesanan tetap tersimpan sebagai guest."},403);
   const {data:updated,error:updateError}=await supabaseAdmin.from("df_store_orders").update({user_id:user.id,updated_at:new Date().toISOString()}).eq("id",order.id).is("user_id",null).select("id").maybeSingle();
   if(updateError)return reply({error:"Pesanan belum dapat disinkronkan. Coba lagi nanti."},500);
   if(!updated){
