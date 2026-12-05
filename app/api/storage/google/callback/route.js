@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import {
-  createDriveRootFolder, exchangeGoogleCode, getGoogleAccountEmail,
+  createDriveRootFolder, exchangeGoogleCode, getDriveFolderById, getGoogleAccountEmail,
   saveDriveConnection, verifyOAuthState,
 } from "@/lib/googleDriveStorage";
 
@@ -34,7 +34,25 @@ export async function GET(request) {
 
     const tokenData = await exchangeGoogleCode(code);
     const email = await getGoogleAccountEmail(tokenData.access_token);
-    const rootFolder = await createDriveRootFolder(tokenData.access_token);
+
+    // Reuse the saved root folder for the same Google account. Never create a
+    // new root on every OAuth reconnect; verify the stored ID directly.
+    const { data: previousConnection, error: connectionError } = await supabaseAdmin
+      .from("df_storage_connections")
+      .select("account_email,drive_root_folder_id")
+      .eq("singleton", true)
+      .maybeSingle();
+    if (connectionError) throw connectionError;
+
+    let rootFolder = null;
+    if (previousConnection?.account_email === email && previousConnection?.drive_root_folder_id) {
+      rootFolder = await getDriveFolderById({
+        accessToken: tokenData.access_token,
+        folderId: previousConnection.drive_root_folder_id,
+      });
+    }
+    if (!rootFolder) rootFolder = await createDriveRootFolder(tokenData.access_token);
+
     await saveDriveConnection({ adminId: state.adminId, tokenData, rootFolder, email });
     return finish(request, "connected");
   } catch (error) {
