@@ -6,7 +6,7 @@ import styles from "../store.module.css";
 import {notifyStore} from "@/app/components/ui/StoreToast";
 import SvgIcon from "@/app/components/ui/SvgIcon";
 import {ConfirmDialog} from "@/app/components/ui/ConfirmDialog";
-import {syncGuestOrders,getLocalOrders,updateLocalOrder} from "../store-orders-db";
+import {syncGuestOrders,getLocalOrders,updateLocalOrder,removeLocalOrder} from "../store-orders-db";
 
 const tabs=[{id:"all",label:"Semua"},{id:"pending",label:"Menunggu"},{id:"paid",label:"Berhasil"},{id:"other",label:"Lainnya"}];
 const labels={pending:"Menunggu pembayaran",paid:"Pembayaran sukses",failed:"Pembayaran gagal",expired:"Kedaluwarsa",cancelled:"Dibatalkan"};
@@ -23,6 +23,7 @@ export default function StoreOrders(){
  const [user,setUser]=useState(null);
  const [authReady,setAuthReady]=useState(false);
  const [cancelTarget,setCancelTarget]=useState(null);
+ const [deleteTarget,setDeleteTarget]=useState(null);
  const [logoutConfirm,setLogoutConfirm]=useState(false);
  const [expandedOrders,setExpandedOrders]=useState({});
  const refreshSequence=useRef(0);
@@ -176,6 +177,22 @@ export default function StoreOrders(){
   finally{setBusy("");}
  }
 
+ async function deleteOrder(order){
+  setBusy("delete:"+order.order_code);
+  try{
+   const headers={"Content-Type":"application/json",...await authHeaders()};
+   const response=await fetch("/api/store/orders/delete",{method:"POST",headers,body:JSON.stringify({orderCode:order.order_code,email:order.customer_email,phone:order.customer_email?undefined:order.customer_phone}),cache:"no-store"});
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(data.error||"Riwayat pesanan gagal dihapus.");
+   if(data.is_guest)await removeLocalOrder(order.order_code);
+   setOrders(current=>current.filter(item=>item.order_code!==order.order_code));
+   setExpandedOrders(current=>{const next={...current};delete next[order.order_code];return next;});
+   setDeleteTarget(null);
+   notifyStore("Riwayat pesanan berhasil dihapus.","success",{duration:2000});
+  }catch(e){notifyStore(e.message||"Riwayat pesanan gagal dihapus.","error");}
+  finally{setBusy("");}
+ }
+
  async function loadDownloads(order){
   setBusy(order.order_code);
   try{
@@ -316,6 +333,7 @@ export default function StoreOrders(){
          Tutup Detail <SvgIcon name="chevron-down" size="16px" className={styles.chevronExpanded}/>
         </button>
        </div>:null}
+       {["failed","expired"].includes(status)?<div style={{display:"flex",justifyContent:"flex-end",padding:"10px 14px 2px"}}><button type="button" className={styles.orderCancelAction} style={{width:"auto",margin:0,padding:"9px 13px"}} disabled={busy==="delete:"+order.order_code} onClick={()=>setDeleteTarget(order)}><SvgIcon name="trash-2" size="15px"/> Hapus Riwayat</button></div>:null}
       </article>;
      })}
     </div>
@@ -329,7 +347,7 @@ export default function StoreOrders(){
   </section>
 
   <ConfirmDialog open={!!cancelTarget} onClose={()=>{if(!busy)setCancelTarget(null);}} onConfirm={()=>cancelTarget&&cancel(cancelTarget)} title="Batalkan pesanan?" description={cancelTarget?("Apakah kamu yakin ingin membatalkan pesanan "+cancelTarget.order_code+"?"):""} confirmLabel="Ya, Batalkan" cancelLabel="Tidak" confirmVariant="danger" loading={!!cancelTarget&&busy===cancelTarget.order_code}/>
-  <ConfirmDialog open={logoutConfirm} onClose={()=>{if(busy!=="logout")setLogoutConfirm(false);}} onConfirm={logout} title="Keluar dari akun?" description="Kamu akan keluar dari akun Google DV FAMILY STORE pada perangkat ini. Riwayat pesanan di akun tetap tersimpan." confirmLabel="Ya, Keluar" cancelLabel="Tidak" confirmVariant="danger" loading={busy==="logout"}/>
+  <ConfirmDialog open={!!deleteTarget} onClose={()=>{if(!busy.startsWith("delete:"))setDeleteTarget(null);}} onConfirm={()=>deleteTarget&&deleteOrder(deleteTarget)} title="Hapus riwayat pesanan?" description={deleteTarget?("Riwayat "+deleteTarget.order_code+" akan dihapus permanen."): ""} confirmLabel="Ya, Hapus" cancelLabel="Tidak" confirmVariant="danger" loading={!!deleteTarget&&busy==="delete:"+deleteTarget.order_code}/>\n  <ConfirmDialog open={logoutConfirm} onClose={()=>{if(busy!=="logout")setLogoutConfirm(false);}} onConfirm={logout} title="Keluar dari akun?" description="Kamu akan keluar dari akun Google DV FAMILY STORE pada perangkat ini. Riwayat pesanan di akun tetap tersimpan." confirmLabel="Ya, Keluar" cancelLabel="Tidak" confirmVariant="danger" loading={busy==="logout"}/>
 
  </main>;
 }
