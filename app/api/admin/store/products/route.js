@@ -48,6 +48,7 @@ export async function POST(request) {
     const compareRaw = String(form.get("compare_at_price") || "").trim();
     const compareAtPrice = compareRaw ? Number(compareRaw) : null;
     const productType = String(form.get("product_type") || "ebook");
+    const status = String(form.get("status") || "draft");
     const language = productType === "ebook" ? String(form.get("language") || "id") : null;
     const productFile = form.get("product_file");
     const deliveryProvider = String(form.get("delivery_provider") || "google_drive");
@@ -61,6 +62,7 @@ export async function POST(request) {
     if (!["ebook", "download", "template", "license", "gaming"].includes(productType)) return reply({ error: "Jenis produk tidak valid." }, 400);
     if (productType === "ebook" && !["id", "en", "id_en", "other"].includes(language)) return reply({ error: "Bahasa e-book tidak valid." }, 400);
     if (!["none", "featured", "promo", "limited", "bundle"].includes(catalogLabel)) return reply({ error: "Label katalog tidak valid." }, 400);
+    if (!["draft", "active"].includes(status)) return reply({ error: "Status publikasi tidak valid." }, 400);
     if (!["google_drive"].includes(deliveryProvider) || deliveryTitle.length < 1) return reply({ error: "Nama dan sumber file utama wajib diisi." }, 400);
     
     {
@@ -92,7 +94,7 @@ export async function POST(request) {
       slug, title, tagline, description, content_summary: contentSummary, product_type: productType, language,
       price, compare_at_price: compareAtPrice, cover_image_url: coverUrl, cover_google_drive_file_id: coverDriveId, file_path: productPath,
       format_label: formatLabel || null, page_count: pageCount, pages: pageCount, category_tags: categories,
-      status: "draft", catalog_label: catalogLabel, featured: catalogLabel === "featured",
+      status, catalog_label: catalogLabel, featured: catalogLabel === "featured",
     }).select("id,slug,title,status").single();
     if (error) throw new Error("Data produk gagal disimpan.");
     if (productType === "ebook") {
