@@ -6,7 +6,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 const PRIVATE_HEADERS = { "Cache-Control": "private, no-store, max-age=0" };
 function json(data,status=200){return NextResponse.json(data,{status,headers:PRIVATE_HEADERS});}
-function cleanEmail(value){return String(value||"").trim().toLowerCase().slice(0,254);}
+function cleanEmail(value){return String(value||"").trim().toLowerCase();}
 function validEmail(value){return value.length<=254&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);}
 export async function POST(request){
  try{
