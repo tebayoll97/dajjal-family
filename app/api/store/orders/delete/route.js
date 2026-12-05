@@ -26,11 +26,20 @@ export async function POST(request){
    if(!(email&&storedEmail&&email===storedEmail)&&!(phone&&storedPhone&&phone===storedPhone))return reply({error:"Pesanan tidak ditemukan. Data kontak checkout tidak cocok."},404);
   }
   if(!["failed","expired"].includes(order.payment_status))return reply({error:"Hanya pesanan gagal atau kedaluwarsa yang dapat dihapus."},409);
+  // Claim the terminal order first so a concurrent retry cannot move it back to pending.
+  const {data:claimed,error:claimError}=await supabaseAdmin.from("df_store_orders").update({payment_status:"deleting",updated_at:new Date().toISOString()}).eq("id",order.id).in("payment_status",["failed","expired"]).select("payment_status").maybeSingle();
+  if(claimError)return reply({error:"Riwayat pesanan belum dapat diproses untuk dihapus."},500);
+  if(!claimed)return reply({error:"Status pesanan berubah. Muat ulang riwayat sebelum mencoba lagi."},409);
   const {error:itemError}=await supabaseAdmin.from("df_store_order_items").delete().eq("order_id",order.id);
-  if(itemError)return reply({error:"Detail pesanan belum dapat dihapus. Coba lagi."},500);
-  const {data:deleted,error:deleteError}=await supabaseAdmin.from("df_store_orders").delete().eq("id",order.id).in("payment_status",["failed","expired"]).select("id").maybeSingle();
-  if(deleteError)return reply({error:"Riwayat pesanan belum dapat dihapus. Coba lagi."},500);
-  if(!deleted)return reply({error:"Status pesanan berubah. Muat ulang riwayat sebelum mencoba lagi."},409);
+  if(itemError){
+   await supabaseAdmin.from("df_store_orders").update({payment_status:order.payment_status,updated_at:new Date().toISOString()}).eq("id",order.id).eq("payment_status","deleting");
+   return reply({error:"Detail pesanan belum dapat dihapus. Status pesanan dipulihkan; coba lagi."},500);
+  }
+  const {data:deleted,error:deleteError}=await supabaseAdmin.from("df_store_orders").delete().eq("id",order.id).eq("payment_status","deleting").select("id").maybeSingle();
+  if(deleteError||!deleted){
+   await supabaseAdmin.from("df_store_orders").update({payment_status:order.payment_status,updated_at:new Date().toISOString()}).eq("id",order.id).eq("payment_status","deleting");
+   return reply({error:"Riwayat pesanan belum dapat dihapus. Status pesanan dipulihkan; coba lagi."},500);
+  }
   return reply({success:true,is_guest:isGuest});
  }catch(error){
   console.error("Store order deletion failed:",error);
