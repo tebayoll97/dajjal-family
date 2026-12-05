@@ -1,5 +1,5 @@
 "use client";
-import {useEffect,useMemo,useState} from "react";
+import {useEffect,useMemo,useRef,useState} from "react";
 import Link from "next/link";
 import {supabase} from "@/lib/supabase";
 import {clearCart,getBuyerProfile,saveBuyerProfile,saveLocalOrder} from "./store-orders-db";
@@ -9,7 +9,7 @@ import SvgIcon from "@/app/components/ui/SvgIcon";
 const money=v=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(v||0));
 export default function CheckoutClient({products=[],mode="cart",embedded=false,compact=false}){
  const [name,setName]=useState("");const [email,setEmail]=useState("");const [user,setUser]=useState(null);
- const [busy,setBusy]=useState(false);const [error,setError]=useState("");const [profileReady,setProfileReady]=useState(false);
+ const [busy,setBusy]=useState(false);const [error,setError]=useState("");const [profileReady,setProfileReady]=useState(false);const checkoutSessionRef=useRef(null);
  
  
  const total=useMemo(()=>products.reduce((sum,p)=>sum+Number(p.price||0),0),[products]);
@@ -23,14 +23,15 @@ export default function CheckoutClient({products=[],mode="cart",embedded=false,c
    if(user&&cleanEmail!==(user.email||"").trim().toLowerCase())throw new Error("Email akun tidak sesuai dengan sesi login.");
    await saveBuyerProfile({name:cleanName,email:cleanEmail}).catch(()=>{});
    const {data:{session}}=await supabase.auth.getSession();
+   if(!checkoutSessionRef.current)checkoutSessionRef.current=crypto.randomUUID();
    const accountUser=session?.user&&!session.user.is_anonymous?session.user:null;const headers={"Content-Type":"application/json"};if(session?.access_token&&accountUser)headers.Authorization="Bearer "+session.access_token;
-   const response=await fetch("/api/store/checkout",{method:"POST",headers,body:JSON.stringify({productIds:products.map(p=>p.id),customerName:cleanName,customerEmail:cleanEmail})});
+   const response=await fetch("/api/store/checkout",{method:"POST",headers,body:JSON.stringify({checkoutSessionId:checkoutSessionRef.current,productIds:products.map(p=>p.id),customerName:cleanName,customerEmail:cleanEmail})});
    const result=await response.json();if(!response.ok||!result.snap_token)throw new Error(result.error||"Checkout belum dapat diproses.");
    const midtransUrl=result.redirect_url||((result.is_production?"https://app.midtrans.com":"https://app.sandbox.midtrans.com")+"/snap/v2/vtweb/"+encodeURIComponent(result.snap_token));
    if(!accountUser){try{await saveLocalOrder({order_type:"guest",order_code:result.order_code,customer_name:cleanName,customer_email:cleanEmail,amount:total,currency:"IDR",payment_status:"pending",created_at:new Date().toISOString(),snap_token:result.snap_token,items:products.map(p=>({product_title:p.title,line_total:Number(p.price),cover_image_url:p.cover_image_url||null}))});}catch(_){notifyStore("Pesanan dibuat. Simpan kode pesanan: "+result.order_code,"warning");}}
    if(mode==="cart")await clearCart().catch(()=>{});
-   window.location.assign(midtransUrl);
-  }catch(err){setError(err.message||"Terjadi kesalahan.");}
+   window.location.replace(midtransUrl);
+  }catch(err){setError(err.message||"Terjadi kesalahan.");if(!String(err.message||"").toLowerCase().includes("sedang diproses")&&!String(err.message||"").toLowerCase().includes("sedang disiapkan"))checkoutSessionRef.current=null;}
   finally{setBusy(false);}
  }
  return <section className={embedded?styles.embeddedCheckout:styles.store}>
