@@ -12,7 +12,7 @@ export async function GET(request,{params}){
  if(error||!order)return NextResponse.json({error:"Pesanan tidak ditemukan."},{status:404,headers});
  if(order.user_id){if(!user||user.id!==order.user_id)return NextResponse.json({error:"Pesanan tidak ditemukan."},{status:404,headers});}
  else{
-  const searchParams=new URL(request.url).searchParams;const phone=searchParams.get("phone")||"";const email=(searchParams.get("email")||"").trim().toLowerCase();
+  const searchParams=new URL(request.url).searchParams;const phone=searchParams.get("phone")||"";const email=(request.headers.get("x-store-order-email")||searchParams.get("email")||"").trim().toLowerCase();
   const emailMatches=!!email&&email===String(order.customer_email||"").trim().toLowerCase();
   const legacyPhoneMatches=!!phone&&phone.replace(/[^0-9+]/g,"")===String(order.customer_phone||"").replace(/[^0-9+]/g,"");
   if(!emailMatches&&!legacyPhoneMatches)return NextResponse.json({error:"Pesanan tidak ditemukan. Periksa data kontak saat checkout."},{status:404,headers});
