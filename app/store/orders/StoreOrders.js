@@ -168,7 +168,6 @@ export default function StoreOrders(){
    });
    const data=await response.json();
    if(!response.ok)throw new Error(data.error||"Pembayaran ulang belum dapat dibuat.");
-   await refresh();
    if(!data.redirect_url&&!data.snap_token)throw new Error("Sesi pembayaran baru belum tersedia. Muat ulang pesanan.");
    const production=!!data.is_production;
    const url=data.redirect_url||((production?"https://app.midtrans.com":"https://app.sandbox.midtrans.com")+"/snap/v2/vtweb/"+encodeURIComponent(data.snap_token));
