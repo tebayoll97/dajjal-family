@@ -157,13 +157,13 @@ export default function StoreOrders(){
   const url=order.redirect_url||((production?"https://app.midtrans.com":"https://app.sandbox.midtrans.com")+"/snap/v2/vtweb/"+encodeURIComponent(order.snap_token));
   window.location.assign(url);
  }
- async function retryPayment(order){
+ async function retryPayment(order,changeMethod=false){
   setBusy(order.order_code);
   try{
    const headers={"Content-Type":"application/json",...await authHeaders()};
    const response=await fetch("/api/store/orders/"+encodeURIComponent(order.order_code)+"/retry",{
     method:"POST",headers,
-    body:JSON.stringify({email:order.customer_email,phone:order.customer_email?undefined:order.customer_phone}),
+    body:JSON.stringify({email:order.customer_email,phone:order.customer_email?undefined:order.customer_phone,changeMethod}),
     cache:"no-store"
    });
    const data=await response.json();
@@ -302,7 +302,10 @@ export default function StoreOrders(){
         </div>
         <span className={styles.orderStatus+" "+styles["orderStatus_"+(statusStyles[status]||"unknown")]}>{labels[status]||status}</span>
        </div>
-       {isPending?<button className={styles.orderCardPaymentAction} type="button" disabled={busy===order.order_code} onClick={()=>continuePayment(order)}><SvgIcon name="credit-card" size="17px"/>Lanjutkan Pembayaran</button>:null}
+       {isPending?<div className={styles.pendingOrderActions}>
+        <button className={styles.orderCardPaymentAction} type="button" disabled={busy===order.order_code} onClick={()=>continuePayment(order)}><SvgIcon name="credit-card" size="16px"/>Lanjutkan Pembayaran</button>
+        <button className={styles.orderCardChangePaymentAction} type="button" disabled={busy===order.order_code} onClick={()=>retryPayment(order,true)}><SvgIcon name="refresh-cw" size="15px"/>{busy===order.order_code?"Memproses...":"Ubah Metode Pembayaran"}</button>
+       </div>:null}
        {["failed","expired"].includes(status)?<button className={styles.orderCardPaymentAction} type="button" disabled={busy===order.order_code} onClick={()=>retryPayment(order)}><SvgIcon name="refresh-cw" size="17px"/>{busy===order.order_code?"Menyiapkan pembayaran...":"Bayar Kembali"}</button>:null}
        {!expanded?<div className={styles.orderDetailToggleRow}>
         <button type="button" className={styles.orderDetailToggle} aria-expanded="false" aria-controls={"order-detail-"+order.order_code} onClick={()=>setExpandedOrders(old=>({...old,[order.order_code]:true}))}>
@@ -347,7 +350,8 @@ export default function StoreOrders(){
   </section>
 
   <ConfirmDialog open={!!cancelTarget} onClose={()=>{if(!busy)setCancelTarget(null);}} onConfirm={()=>cancelTarget&&cancel(cancelTarget)} title="Batalkan pesanan?" description={cancelTarget?("Apakah kamu yakin ingin membatalkan pesanan "+cancelTarget.order_code+"?"):""} confirmLabel="Ya, Batalkan" cancelLabel="Tidak" confirmVariant="danger" loading={!!cancelTarget&&busy===cancelTarget.order_code}/>
-  <ConfirmDialog open={!!deleteTarget} onClose={()=>{if(!busy.startsWith("delete:"))setDeleteTarget(null);}} onConfirm={()=>deleteTarget&&deleteOrder(deleteTarget)} title="Hapus riwayat pesanan?" description={deleteTarget?("Riwayat "+deleteTarget.order_code+" akan dihapus permanen."): ""} confirmLabel="Ya, Hapus" cancelLabel="Tidak" confirmVariant="danger" loading={!!deleteTarget&&busy==="delete:"+deleteTarget.order_code}/>\n  <ConfirmDialog open={logoutConfirm} onClose={()=>{if(busy!=="logout")setLogoutConfirm(false);}} onConfirm={logout} title="Keluar dari akun?" description="Kamu akan keluar dari akun Google DV FAMILY STORE pada perangkat ini. Riwayat pesanan di akun tetap tersimpan." confirmLabel="Ya, Keluar" cancelLabel="Tidak" confirmVariant="danger" loading={busy==="logout"}/>
+  <ConfirmDialog open={!!deleteTarget} onClose={()=>{if(!busy.startsWith("delete:"))setDeleteTarget(null);}} onConfirm={()=>deleteTarget&&deleteOrder(deleteTarget)} title="Hapus riwayat pesanan?" description={deleteTarget?("Riwayat "+deleteTarget.order_code+" akan dihapus permanen."): ""} confirmLabel="Ya, Hapus" cancelLabel="Tidak" confirmVariant="danger" loading={!!deleteTarget&&busy==="delete:"+deleteTarget.order_code}/>
+  <ConfirmDialog open={logoutConfirm} onClose={()=>{if(busy!=="logout")setLogoutConfirm(false);}} onConfirm={logout} title="Keluar dari akun?" description="Kamu akan keluar dari akun Google DV FAMILY STORE pada perangkat ini. Riwayat pesanan di akun tetap tersimpan." confirmLabel="Ya, Keluar" cancelLabel="Tidak" confirmVariant="danger" loading={busy==="logout"}/>
 
  </main>;
 }
