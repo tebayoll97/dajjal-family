@@ -30,7 +30,9 @@ function DescriptionContent({value}){
 export default function ProductDetailClient({product}){
  const [showCheckout,setShowCheckout]=useState(false);
  const [isMobile,setIsMobile]=useState(false);
+ const [showBackTop,setShowBackTop]=useState(false);
  useEffect(()=>{const media=window.matchMedia("(max-width: 760px)");const update=()=>setIsMobile(media.matches);update();media.addEventListener?.("change",update);return()=>media.removeEventListener?.("change",update);},[]);
+ useEffect(()=>{const update=()=>setShowBackTop(window.scrollY>320);update();window.addEventListener("scroll",update,{passive:true});return()=>window.removeEventListener("scroll",update);},[]);
  useEffect(()=>{if(!showCheckout||!isMobile)return;const previous=document.body.style.overflow;document.body.style.overflow="hidden";const onKeyDown=e=>{if(e.key==="Escape")setShowCheckout(false);};window.addEventListener("keydown",onKeyDown);return()=>{document.body.style.overflow=previous;window.removeEventListener("keydown",onKeyDown);};},[showCheckout,isMobile]);
  async function add(){try{await addCartProduct(product);notifyStore("Berhasil ditambahkan ke keranjang.");}catch(error){notifyStore(error.message||"Keranjang tidak dapat diperbarui.","error");}}
  const tags=productTags(product);
@@ -69,6 +71,7 @@ export default function ProductDetailClient({product}){
     <button type="button" className={styles.addCartButton} onClick={add}><SvgIcon name="shopping-cart" size="19px"/> Add to cart</button>
    </div>
   </div>
+  {isMobile&&showBackTop?<button type="button" className={styles.productDetailBackTop} aria-label="Kembali ke atas" title="Kembali ke atas" onClick={()=>window.scrollTo({top:0,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}><SvgIcon name="arrow-up" size="20px"/></button>:null}
   <div className={styles.productDetailStickyActions}>
    <button type="button" className={styles.addCartButton} onClick={add}><SvgIcon name="shopping-cart" size="18px"/> Add to Cart</button>
    <button type="button" className={styles.buyNowButton} onClick={()=>setShowCheckout(true)}><SvgIcon name="credit-card" size="18px"/> Checkout</button>
