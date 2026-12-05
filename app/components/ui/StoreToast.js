@@ -5,7 +5,7 @@ export function notifyStore(message, type = "success", options = {}) {
   const text = typeof message === "string" ? message.trim() : String(message ?? "").trim();
   if (!text) return false;
   const safeType = TOAST_TYPES.has(type) ? type : "success";
-  const duration = Number.isFinite(options.duration) ? Math.min(12000, Math.max(1500, options.duration)) : 4000;
+  const duration = Number.isFinite(options.duration) ? Math.min(12000, Math.max(1500, options.duration)) : 2000;
   window.dispatchEvent(new CustomEvent("df-store-toast", { detail: { message: text, type: safeType, duration } }));
   return true;
 }
