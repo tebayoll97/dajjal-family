@@ -226,10 +226,7 @@ export default function StoreOrders(){
  const accountName=user?.user_metadata?.full_name||user?.user_metadata?.name||"Akun Google";
 
  return <main className={styles.store}>
-  <div className={styles.topline}>
-   <Link className={styles.brand} href="/"><img className={styles.brandLogo} src="/store/logo-dv-store.png" alt="DV FAMILY STORE"/><span>FAMILY <b>STORE</b></span></Link>
-   <Link className={styles.secure} href="/cart"><SvgIcon name="shopping-cart" size="17px"/> KERANJANG</Link>
-  </div>
+  <div className={styles.topline}><Link className={styles.brand} href="/"><img className={styles.brandLogo} src="/store/logo-dv-store.png" alt="DV FAMILY STORE"/><span>FAMILY <b>STORE</b></span></Link><div className="df-store-header-actions"><Link href="/cart" aria-label="Keranjang saya"><SvgIcon name="shopping-cart" size="20px"/><span>Keranjang saya</span></Link></div></div>
   <section className={styles.catalog} style={{paddingTop:34,minHeight:"65vh"}}>
    <div className={styles.sectionHead}>
     <div><span className={styles.eyebrow}>PURCHASE HISTORY</span><h1>Pesanan saya</h1></div>
