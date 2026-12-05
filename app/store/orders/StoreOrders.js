@@ -58,8 +58,8 @@ export default function StoreOrders(){
     const synced=await Promise.all(localOrders.map(async localOrder=>{
      try{
       const params=new URLSearchParams();
-      if(localOrder.customer_phone)params.set("phone",localOrder.customer_phone);
-      else if(localOrder.customer_email)params.set("email",localOrder.customer_email);
+      if(localOrder.customer_email)params.set("email",localOrder.customer_email);
+      else if(localOrder.customer_phone)params.set("phone",localOrder.customer_phone);
       const response=await fetch("/api/store/orders/"+encodeURIComponent(localOrder.order_code)+(params.size?"?"+params.toString():""),{cache:"no-store"});
       const data=await response.json();
       if(!response.ok||!data.order)return localOrder;
@@ -130,7 +130,7 @@ export default function StoreOrders(){
    const response=await fetch("/api/store/orders/cancel",{
     method:"POST",
     headers,
-    body:JSON.stringify({orderCode:order.order_code,phone:order.customer_phone,email:order.customer_email})
+    body:JSON.stringify({orderCode:order.order_code,email:order.customer_email,phone:order.customer_email?undefined:order.customer_phone})
    });
    const data=await response.json();
    if(!response.ok)throw new Error(data.error||"Pesanan gagal dibatalkan.");
@@ -157,7 +157,7 @@ export default function StoreOrders(){
    const headers={"Content-Type":"application/json",...await authHeaders()};
    const response=await fetch("/api/store/orders/"+encodeURIComponent(order.order_code)+"/retry",{
     method:"POST",headers,
-    body:JSON.stringify({phone:order.customer_phone,email:order.customer_email}),
+    body:JSON.stringify({email:order.customer_email,phone:order.customer_email?undefined:order.customer_phone}),
     cache:"no-store"
    });
    const data=await response.json();
@@ -178,7 +178,7 @@ export default function StoreOrders(){
    const response=await fetch("/api/store/download",{
     method:"POST",
     headers,
-    body:JSON.stringify({orderCode:order.order_code,phone:order.customer_phone,email:order.customer_email}),
+    body:JSON.stringify({orderCode:order.order_code,email:order.customer_email,phone:order.customer_email?undefined:order.customer_phone}),
     cache:"no-store"
    });
    const data=await response.json();
@@ -201,7 +201,7 @@ export default function StoreOrders(){
     const response=await fetch("/api/store/download",{
      method:"POST",
      headers,
-     body:JSON.stringify({orderCode:order.order_code,phone:order.customer_phone,email:order.customer_email}),
+     body:JSON.stringify({orderCode:order.order_code,email:order.customer_email,phone:order.customer_email?undefined:order.customer_phone}),
      cache:"no-store"
     });
     const data=await response.json();
