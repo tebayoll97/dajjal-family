@@ -11,7 +11,7 @@ export async function POST(request){try{
  const {data:order,error:orderError}=await supabaseAdmin.from("df_store_orders").select("id,user_id,customer_phone,customer_email,payment_status").eq("order_code",orderCode).maybeSingle();
  if(orderError||!order)return reply({error:"Pesanan tidak ditemukan."},404);
  if(order.user_id){if(!user||user.id!==order.user_id)return reply({error:"Pesanan tidak ditemukan."},404);}
- else{const phone=String(body.phone||"").replace(/[^0-9+]/g,"");const email=String(body.email||"").trim().toLowerCase();const phoneOk=phone&&phone===String(order.customer_phone||"").replace(/[^0-9+]/g,"");const legacyEmailOk=!order.customer_phone&&email&&email===String(order.customer_email||"").toLowerCase();if(!phoneOk&&!legacyEmailOk)return reply({error:"Pesanan tidak ditemukan."},404);}
+ else{const phone=String(body.phone||"").replace(/[^0-9+]/g,"");const email=String(body.email||"").trim().toLowerCase();const emailOk=!!email&&email===String(order.customer_email||"").trim().toLowerCase();const legacyPhoneOk=!!phone&&phone===String(order.customer_phone||"").replace(/[^0-9+]/g,"");if(!emailOk&&!legacyPhoneOk)return reply({error:"Pesanan tidak ditemukan."},404);}
  if(order.payment_status!=="paid")return reply({error:"File tersedia setelah pembayaran terverifikasi."},403);
  const {data:items,error:itemError}=await supabaseAdmin.from("df_store_order_items").select("product_id,product_title,file_path").eq("order_id",order.id);
  if(itemError||!items?.length)return reply({error:"Produk pesanan tidak ditemukan."},404);
