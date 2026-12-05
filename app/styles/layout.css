@@ -377,3 +377,11 @@
  .df-store-theme .df-store-mobile-header__logo{align-self:center}
  .df-store-theme .df-store-brand-words{font-size:11px;line-height:1.08}
 }
+
+
+/* Mobile footer contact links sit inline beside the existing contact label. */
+@media(max-width:760px){
+ .df-store-global-footer__contact{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+ .df-store-global-footer__contact strong{flex:0 0 auto}
+ .df-store-global-footer__contact a{display:inline-flex;align-items:center;gap:6px}
+}
