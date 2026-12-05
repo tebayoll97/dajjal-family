@@ -24,6 +24,7 @@ export default function AdminStorePage() {
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [confirmAction, setConfirmAction] = useState(null);
   const addProductFormRef = useRef(null);
+  const actionLockRef = useRef(false);
   const [toast, setToast] = useState(null);
   const [title, setTitle] = useState("");
   const [categoryInput, setCategoryInput] = useState("");
@@ -92,6 +93,8 @@ export default function AdminStorePage() {
   useEffect(() => { if (!coverFile) { setCoverPreview(""); return; } const url = URL.createObjectURL(coverFile); setCoverPreview(url); return () => URL.revokeObjectURL(url); }, [coverFile]);
 
   async function createProduct(status = "draft") {
+    if (actionLockRef.current) return;
+    actionLockRef.current = true;
     setSaving(true); clearStoreToast();
     try {
       const form = new FormData();
@@ -113,9 +116,13 @@ export default function AdminStorePage() {
       setTitle(""); setSlug(""); setSlugEdited(false); setCategoryInput(""); setAuthor(""); setTagline(""); setSummary(""); setDescription(""); setFormatLabel(""); setPageCount("");
       setPrice(""); setComparePrice(""); setType("ebook"); setEbookLanguage("id"); setCatalogLabel("none"); setProductFile(null); setCoverFile(null); setInitialFileProvider("google_drive"); setInitialFileUrl(""); setInitialFileTitle("");
       setConfirmAction(null);
+      setActiveTab("catalog");
       await loadProducts();
-    } catch (e) { notifyStore(e.message, "error"); }
-    finally { setSaving(false); }
+    } catch (e) {
+      setConfirmAction(null);
+      notifyStore(e.message, "error");
+    }
+    finally { actionLockRef.current = false; setSaving(false); }
   }
 
   async function loadDeliveryFiles(product) {
@@ -187,6 +194,9 @@ export default function AdminStorePage() {
   }
 
   async function updateProduct(id, patch) {
+    if (actionLockRef.current) return false;
+    actionLockRef.current = true;
+    setSaving(true);
     clearStoreToast();
     try {
       const response = await fetch("/api/admin/store/products/" + id, {
@@ -195,7 +205,8 @@ export default function AdminStorePage() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Perubahan gagal disimpan.");
       notifyStore(patch.status === "active" ? "Produk berhasil diterbitkan." : patch.status === "draft" ? "Produk berhasil dijadikan draft." : "Perubahan produk tersimpan."); await loadProducts(); setConfirmAction(null); return true;
-    } catch (e) { notifyStore(e.message, "error"); return false; }
+    } catch (e) { setConfirmAction(null); notifyStore(e.message, "error"); return false; }
+    finally { actionLockRef.current = false; setSaving(false); }
   }
 
   async function deleteProduct() {
