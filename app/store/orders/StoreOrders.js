@@ -37,8 +37,12 @@ export default function StoreOrders(){
    setUser(current);
    if(current){
     if(guestSyncUser.current!==current.id){
-     guestSyncUser.current=current.id;
-     await syncGuestOrders().catch(error=>console.warn("Store guest order sync deferred:",error));
+     const syncResult=await syncGuestOrders().catch(error=>{
+      console.warn("Store guest order sync deferred:",error);
+      return{remaining:1};
+     });
+     // Keep retrying on later refreshes while any local guest order remains unclaimed.
+     guestSyncUser.current=syncResult?.remaining===0?current.id:"";
     }
     const response=await fetch("/api/store/orders",{
      headers:{Authorization:"Bearer "+session.access_token},
