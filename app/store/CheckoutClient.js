@@ -8,25 +8,26 @@ import {notifyStore} from "@/app/components/ui/StoreToast";
 import SvgIcon from "@/app/components/ui/SvgIcon";
 const money=v=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(v||0));
 export default function CheckoutClient({products=[],mode="cart",embedded=false,compact=false}){
- const [name,setName]=useState("");const [phone,setPhone]=useState("");const [email,setEmail]=useState("");const [user,setUser]=useState(null);
+ const [name,setName]=useState("");const [email,setEmail]=useState("");const [user,setUser]=useState(null);
  const [busy,setBusy]=useState(false);const [error,setError]=useState("");const [profileReady,setProfileReady]=useState(false);
  
  
  const total=useMemo(()=>products.reduce((sum,p)=>sum+Number(p.price||0),0),[products]);
- useEffect(()=>{let live=true;Promise.all([getBuyerProfile(),supabase.auth.getSession()]).then(([p,{data}])=>{if(!live)return;const current=data?.session?.user&&!data.session.user.is_anonymous?data.session.user:null;setUser(current);setName(p.name||current?.user_metadata?.full_name||"");setPhone(p.phone||"");setEmail(current?.email||"");setProfileReady(true);}).catch(()=>setProfileReady(true));const {data:listener}=supabase.auth.onAuthStateChange((_event,session)=>{if(live){const current=session?.user&&!session.user.is_anonymous?session.user:null;setUser(current);setEmail(current?.email||"");}});return()=>{live=false;listener.subscription.unsubscribe();};},[]);
+ useEffect(()=>{let live=true;Promise.all([getBuyerProfile(),supabase.auth.getSession()]).then(([p,{data}])=>{if(!live)return;const current=data?.session?.user&&!data.session.user.is_anonymous?data.session.user:null;setUser(current);setName(current?(current.user_metadata?.full_name||current.user_metadata?.name||current.user_metadata?.display_name||p.name||""):p.name||"");setEmail(current?.email?.trim().toLowerCase()||p.email||"");setProfileReady(true);}).catch(()=>setProfileReady(true));const {data:listener}=supabase.auth.onAuthStateChange((_event,session)=>{if(live){const current=session?.user&&!session.user.is_anonymous?session.user:null;setUser(current);setName(current?(current.user_metadata?.full_name||current.user_metadata?.name||current.user_metadata?.display_name||""):"");setEmail(current?.email?.trim().toLowerCase()||"");}});return()=>{live=false;listener.subscription.unsubscribe();};},[]);
  async function submit(e){
   e.preventDefault();if(busy||!products.length)return;setBusy(true);setError("");
-  const cleanName=name.trim(),cleanPhone=phone.replace(/[\s().-]/g,"");
+  const cleanName=name.trim(),cleanEmail=email.trim().toLowerCase();
   try{
    if(cleanName.length<2)throw new Error("Periksa nama lengkap.");
-   if(!user&&!/^\+?[0-9]{9,15}$/.test(cleanPhone))throw new Error("Masukkan nomor HP aktif, 9–15 digit.");
-   await saveBuyerProfile({name:cleanName,phone:cleanPhone}).catch(()=>{});
+   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)||cleanEmail.length>254)throw new Error("Masukkan alamat email yang valid.");
+   if(user&&cleanEmail!==(user.email||"").trim().toLowerCase())throw new Error("Email akun tidak sesuai dengan sesi login.");
+   await saveBuyerProfile({name:cleanName,email:cleanEmail}).catch(()=>{});
    const {data:{session}}=await supabase.auth.getSession();
    const accountUser=session?.user&&!session.user.is_anonymous?session.user:null;const headers={"Content-Type":"application/json"};if(session?.access_token&&accountUser)headers.Authorization="Bearer "+session.access_token;
-   const response=await fetch("/api/store/checkout",{method:"POST",headers,body:JSON.stringify({productIds:products.map(p=>p.id),customerName:cleanName,customerPhone:cleanPhone})});
+   const response=await fetch("/api/store/checkout",{method:"POST",headers,body:JSON.stringify({productIds:products.map(p=>p.id),customerName:cleanName,customerEmail:cleanEmail})});
    const result=await response.json();if(!response.ok||!result.snap_token)throw new Error(result.error||"Checkout belum dapat diproses.");
    const midtransUrl=result.redirect_url||((result.is_production?"https://app.midtrans.com":"https://app.sandbox.midtrans.com")+"/snap/v2/vtweb/"+encodeURIComponent(result.snap_token));
-   if(!accountUser){try{await saveLocalOrder({order_type:"guest",order_code:result.order_code,customer_name:cleanName,customer_phone:cleanPhone,customer_email:"",amount:total,currency:"IDR",payment_status:"pending",created_at:new Date().toISOString(),snap_token:result.snap_token,items:products.map(p=>({product_title:p.title,line_total:Number(p.price),cover_image_url:p.cover_image_url||null}))});}catch(_){notifyStore("Pesanan dibuat. Simpan kode pesanan: "+result.order_code,"warning");}}
+   if(!accountUser){try{await saveLocalOrder({order_type:"guest",order_code:result.order_code,customer_name:cleanName,customer_email:cleanEmail,amount:total,currency:"IDR",payment_status:"pending",created_at:new Date().toISOString(),snap_token:result.snap_token,items:products.map(p=>({product_title:p.title,line_total:Number(p.price),cover_image_url:p.cover_image_url||null}))});}catch(_){notifyStore("Pesanan dibuat. Simpan kode pesanan: "+result.order_code,"warning");}}
    if(mode==="cart")await clearCart().catch(()=>{});
    window.location.assign(midtransUrl);
   }catch(err){setError(err.message||"Terjadi kesalahan.");}
@@ -43,10 +44,9 @@ export default function CheckoutClient({products=[],mode="cart",embedded=false,c
    :<fieldset className={styles.checkoutFieldset+" "+styles.checkoutSummary}><legend>Ringkasan pembelian</legend>{products.map(p=><div key={p.id} className={styles.checkoutSummaryRow}><span>{p.title}</span><strong>{money(p.price)}</strong></div>)}<div className={styles.checkoutTotal}><strong>Total pembayaran</strong><strong>{money(total)}</strong></div></fieldset>}
    {products.length?<form className={styles.checkoutForm+(compact?" "+styles.checkoutFormCompact:"")} onSubmit={submit}>
     <fieldset className={styles.checkoutFieldset}><legend>Data pembeli</legend>
-    {!compact?(user?<p className={styles.emailHint}>Login sebagai <strong>{email}</strong>. Riwayat pesanan tersimpan di akun dan dapat dibuka dari perangkat lain.</p>:<p className={styles.emailHint}>Belanja sebagai tamu. Nomor HP digunakan bersama kode pesanan untuk akses pesanan.</p>):null}
-    <label>Nama lengkap<input value={name} onChange={e=>{setName(e.target.value);saveBuyerProfile({name:e.target.value,phone}).catch(()=>{});}} required minLength={2} maxLength={100} autoComplete="name" placeholder="Nama lengkap"/></label>
-    <label>Nomor WhatsApp<input type="tel" inputMode="tel" value={phone} onChange={e=>{setPhone(e.target.value);saveBuyerProfile({name,phone:e.target.value}).catch(()=>{});}} required={!user} maxLength={18} autoComplete="tel" placeholder="Nomor WhatsApp"/></label>
-    {user&&!compact?<small className={styles.paymentNote}>Email akun: {email}</small>:null}
+    {!compact?(user?<p className={styles.emailHint}>Login sebagai <strong>{email}</strong>. Riwayat pesanan tersimpan di akun dan dapat dibuka dari perangkat lain.</p>:<p className={styles.emailHint}>Belanja sebagai tamu. Email digunakan bersama kode pesanan untuk akses pesanan.</p>):null}
+    <label>Nama lengkap<input value={name} onChange={e=>{if(!user){setName(e.target.value);saveBuyerProfile({name:e.target.value,email}).catch(()=>{});}}} readOnly={!!user} required minLength={2} maxLength={100} autoComplete="name" placeholder="Nama lengkap"/></label>
+    {user?<small className={styles.checkoutAccountEmail}>Email akun: <strong>{email}</strong></small>:<label>Email<input type="email" inputMode="email" value={email} onChange={e=>{setEmail(e.target.value);saveBuyerProfile({name,email:e.target.value}).catch(()=>{});}} required maxLength={254} autoComplete="email" placeholder="nama@email.com"/></label>}
     {error?<p className={styles.error} role="alert">{error}</p>:null}
     <button className={styles.payButton} disabled={busy||!profileReady}>{busy?"Menyiapkan pembayaran...":compact?"Lanjut Bayar":"Lanjut ke metode pembayaran"}</button>
     {!compact?<small className={styles.paymentNote}>Pembayaran diproses aman oleh Midtrans. Produk digital tersedia setelah pembayaran terverifikasi.</small>:null}
