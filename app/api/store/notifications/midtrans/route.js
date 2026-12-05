@@ -68,7 +68,7 @@ export async function POST(request) {
 
     const { data: order, error: lookupError } = await supabaseAdmin
       .from("df_store_orders")
-      .select("id,amount,payment_status")
+      .select("id,amount,payment_status,provider_payload")
       .eq("provider_order_id", orderCode)
       .maybeSingle();
 
@@ -95,6 +95,12 @@ export async function POST(request) {
     else if (transactionStatus === "cancel") nextStatus = "cancelled";
     else if (transactionStatus === "deny" || transactionStatus === "failure") nextStatus = "failed";
 
+    // A cancel notification emitted while the customer is replacing a Snap session must not
+    // hide the still-pending store order before the replacement token is persisted.
+    if (transactionStatus === "cancel" && order.provider_payload?._payment_change_in_progress === true) {
+      return json({ success: true, ignored: true, reason: "payment_method_change_in_progress" });
+    }
+
     // Never let a delayed non-paid notification downgrade an already paid order.
     if (order.payment_status === "paid" && nextStatus !== "paid") {
       return json({ success: true, ignored: true });
@@ -112,7 +118,8 @@ export async function POST(request) {
     const { error: updateError } = await supabaseAdmin
       .from("df_store_orders")
       .update(update)
-      .eq("id", order.id);
+      .eq("id", order.id)
+      .eq("provider_order_id", orderCode);
 
     if (updateError) {
       console.error("Midtrans notification update failed:", { orderCode, error: updateError });
