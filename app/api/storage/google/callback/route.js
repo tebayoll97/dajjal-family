@@ -35,8 +35,7 @@ export async function GET(request) {
     const tokenData = await exchangeGoogleCode(code);
     const email = await getGoogleAccountEmail(tokenData.access_token);
 
-    // Reuse the saved root folder for the same Google account. Never create a
-    // new root on every OAuth reconnect; verify the stored ID directly.
+    // Existing storage is authoritative: never silently replace its root.
     const { data: previousConnection, error: connectionError } = await supabaseAdmin
       .from("df_storage_connections")
       .select("account_email,drive_root_folder_id")
@@ -44,14 +43,25 @@ export async function GET(request) {
       .maybeSingle();
     if (connectionError) throw connectionError;
 
-    let rootFolder = null;
-    if (previousConnection?.account_email === email && previousConnection?.drive_root_folder_id) {
+    let rootFolder;
+    if (previousConnection) {
+      if (previousConnection.account_email !== email) {
+        return finish(request, "account_mismatch");
+      }
+      if (!previousConnection.drive_root_folder_id) {
+        return finish(request, "root_folder_missing");
+      }
       rootFolder = await getDriveFolderById({
         accessToken: tokenData.access_token,
         folderId: previousConnection.drive_root_folder_id,
       });
+      if (!rootFolder) {
+        return finish(request, "root_folder_unavailable");
+      }
+    } else {
+      // A root folder is created only for the first-ever storage connection.
+      rootFolder = await createDriveRootFolder(tokenData.access_token);
     }
-    if (!rootFolder) rootFolder = await createDriveRootFolder(tokenData.access_token);
 
     await saveDriveConnection({ adminId: state.adminId, tokenData, rootFolder, email });
     return finish(request, "connected");
