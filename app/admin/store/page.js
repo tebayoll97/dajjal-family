@@ -63,7 +63,7 @@ export default function AdminStorePage() {
       const detail = event.detail || {};
       const message = typeof detail.message === "string" ? detail.message.trim() : "";
       if (!message) return;
-      setToast({ message, type: ["success", "error", "warning", "info"].includes(detail.type) ? detail.type : "success", duration: Number(detail.duration) || 4000, id: Date.now() });
+      setToast({ message, type: ["success", "error", "warning", "info"].includes(detail.type) ? detail.type : "success", duration: 4000, id: Date.now() });
     };
     const onClear = () => setToast(null);
     window.addEventListener("df-store-toast", onToast);
