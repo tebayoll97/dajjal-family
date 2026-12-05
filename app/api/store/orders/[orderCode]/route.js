@@ -20,6 +20,9 @@ function resolvePaymentStatus(transactionStatus, fraudStatus) {
 
 async function reconcilePendingOrder(order) {
   if (order.payment_status !== "pending" || !order.provider_order_id) return order;
+  // The retry endpoint is replacing the old Snap session. Do not reconcile its
+  // cancellation notification into the store order while the replacement is in flight.
+  if (order.provider_payload?._payment_change_in_progress === true) return order;
 
   const serverKey = process.env.MIDTRANS_SERVER_KEY;
   if (!serverKey) {
@@ -84,8 +87,9 @@ async function reconcilePendingOrder(order) {
       .from("df_store_orders")
       .update(update)
       .eq("id", order.id)
-      .eq("payment_status", "pending")
-      .select("payment_status,paid_at")
+.eq("payment_status", "pending")
+      .eq("provider_order_id", order.provider_order_id)
+      .select("payment_status,paid_at,provider_order_id,snap_redirect_url,snap_token,provider_payload")
       .maybeSingle();
 
     if (error) {
@@ -107,7 +111,7 @@ async function reconcilePendingOrder(order) {
     // Another webhook/request may have updated the order concurrently. Read its latest state.
     const { data: latest } = await supabaseAdmin
       .from("df_store_orders")
-      .select("payment_status,paid_at")
+      .select("payment_status,paid_at,provider_order_id,snap_redirect_url,snap_token,provider_payload")
       .eq("id", order.id)
       .maybeSingle();
     return latest ? { ...order, ...latest } : order;
@@ -128,7 +132,7 @@ export async function GET(request, { params }) {
 
   const { data: storedOrder, error } = await supabaseAdmin
     .from("df_store_orders")
-    .select("id,order_code,provider_order_id,user_id,customer_phone,customer_email,payment_status,amount,currency,created_at,paid_at,snap_redirect_url,snap_token")
+    .select("id,order_code,provider_order_id,user_id,customer_phone,customer_email,payment_status,amount,currency,created_at,paid_at,snap_redirect_url,snap_token,provider_payload")
     .eq("order_code", code)
     .maybeSingle();
 
