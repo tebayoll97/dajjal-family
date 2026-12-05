@@ -58,9 +58,10 @@ export default function StoreOrders(){
     const synced=await Promise.all(localOrders.map(async localOrder=>{
      try{
       const params=new URLSearchParams();
-      if(localOrder.customer_email)params.set("email",localOrder.customer_email);
+      const headers={};
+      if(localOrder.customer_email)headers["x-store-order-email"]=localOrder.customer_email;
       else if(localOrder.customer_phone)params.set("phone",localOrder.customer_phone);
-      const response=await fetch("/api/store/orders/"+encodeURIComponent(localOrder.order_code)+(params.size?"?"+params.toString():""),{cache:"no-store"});
+      const response=await fetch("/api/store/orders/"+encodeURIComponent(localOrder.order_code)+(params.size?"?"+params.toString():""),{headers,cache:"no-store"});
       const data=await response.json();
       if(!response.ok||!data.order)return localOrder;
       const updated={...localOrder,...data.order,items:data.order.items?.length?data.order.items:localOrder.items};
