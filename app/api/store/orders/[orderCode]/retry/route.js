@@ -57,7 +57,8 @@ export async function POST(request,{params}){
   if(!Number.isSafeInteger(amount)||amount<1||amount!==Number(order.amount))return reply({error:"Total pesanan tidak valid. Hubungi admin toko."},409);
   const providerOrderId="DFS-R-"+Date.now().toString(36).toUpperCase()+"-"+randomBytes(5).toString("hex").toUpperCase();
   const siteUrl=(process.env.STORE_PUBLIC_URL||"https://store.dajjalfamily.com").replace(/\/$/,"");
-  const customerDetails={first_name:order.customer_name,email:String(order.customer_email||"").trim().toLowerCase()};
+  const customerEmail=String(order.customer_email||"").trim().toLowerCase();
+  const customerDetails={first_name:order.customer_name,...(/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(customerEmail)?{email:customerEmail}:{}),...(order.customer_phone&&!customerEmail?{phone:order.customer_phone}:{})};
   const gatewayResponse=await fetch(snapBase+"/snap/v1/transactions",{
    method:"POST",headers:{Authorization:auth,Accept:"application/json","Content-Type":"application/json"},
    body:JSON.stringify({
