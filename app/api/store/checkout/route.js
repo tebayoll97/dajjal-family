@@ -8,11 +8,17 @@ const PRIVATE_HEADERS = { "Cache-Control": "private, no-store, max-age=0" };
 function json(data,status=200){return NextResponse.json(data,{status,headers:PRIVATE_HEADERS});}
 function cleanEmail(value){return String(value||"").trim().toLowerCase();}
 function validEmail(value){return value.length<=254&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);}
+function snapUrl(order,production){
+ return order.snap_redirect_url||(order.snap_token?((production?"https://app.midtrans.com":"https://app.sandbox.midtrans.com")+"/snap/v2/vtweb/"+encodeURIComponent(order.snap_token)):null);
+}
 export async function POST(request){
  try{
   const body=await request.json();
   const {user,error:authError}=await getStoreUser(request);
   if(authError)return json({error:authError},401);
+  const checkoutSessionId=String(body.checkoutSessionId||"").trim();
+  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(checkoutSessionId))
+   return json({error:"Sesi checkout tidak valid. Muat ulang halaman dan coba kembali."},400);
   const productIds=Array.isArray(body.productIds)?[...new Set(body.productIds.filter(x=>typeof x==="string"&&x.length<=80))].slice(0,30):typeof body.productId==="string"?[body.productId]:[];
   const submittedName=typeof body.customerName==="string"?body.customerName.trim().slice(0,100):"";
   const profileName=String(user?.user_metadata?.full_name||user?.user_metadata?.name||user?.user_metadata?.display_name||"").trim().slice(0,100);
@@ -30,12 +36,36 @@ export async function POST(request){
   const ordered=productIds.map(id=>products.find(p=>p.id===id)).filter(Boolean);
   const amount=ordered.reduce((sum,p)=>sum+Number(p.price),0);
   if(!Number.isSafeInteger(amount)||amount<1||ordered.some(p=>!Number.isSafeInteger(Number(p.price))||Number(p.price)<1))return json({error:"Harga atau total pembayaran tidak valid."},400);
+  const production=process.env.MIDTRANS_IS_PRODUCTION==="true";
   const orderCode="DFS-"+Date.now().toString(36).toUpperCase()+"-"+randomBytes(16).toString("hex").toUpperCase();
+
   const {data:order,error:orderError}=await supabaseAdmin.from("df_store_orders").insert({
-   order_code:orderCode,customer_name:customerName,customer_email:customerEmail,customer_phone:null,
+   checkout_session_id:checkoutSessionId,order_code:orderCode,customer_name:customerName,customer_email:customerEmail,customer_phone:null,
    user_id:user?.id||null,amount,currency:"IDR",payment_provider:"midtrans",provider_order_id:orderCode,payment_status:"pending"
-  }).select("id,order_code,amount").single();
-  if(orderError||!order){console.error("Store order creation failed:",orderError);return json({error:"Pesanan belum dapat dibuat. Silakan coba lagi."},500);}
+  }).select("id,order_code,amount,snap_token,snap_redirect_url,user_id,customer_email").single();
+
+  if(orderError||!order){
+   if(orderError?.code==="23505"){
+    const {data:existing,error:existingError}=await supabaseAdmin.from("df_store_orders")
+     .select("id,order_code,amount,snap_token,snap_redirect_url,payment_status,user_id,customer_email")
+     .eq("checkout_session_id",checkoutSessionId).maybeSingle();
+    if(existingError||!existing)return json({error:"Checkout sedang diproses. Tunggu sebentar lalu coba lagi."},409);
+    const sameOwner=user?existing.user_id===user.id:!existing.user_id&&cleanEmail(existing.customer_email)===customerEmail;
+    if(!sameOwner)return json({error:"Sesi checkout tidak dapat digunakan untuk akun ini."},403);
+    const {data:existingItems,error:existingItemsError}=await supabaseAdmin.from("df_store_order_items").select("product_id").eq("order_id",existing.id);
+    const savedIds=(existingItems||[]).map(x=>x.product_id).filter(Boolean).sort();
+    const requestedIds=[...productIds].sort();
+    if(existingItemsError||savedIds.length!==requestedIds.length||savedIds.some((id,index)=>id!==requestedIds[index])||Number(existing.amount)!==amount)
+     return json({error:"Isi checkout berubah. Mulai checkout baru dari keranjang atau halaman produk."},409);
+    if(existing.snap_token){
+     return json({order_code:existing.order_code,snap_token:existing.snap_token,redirect_url:snapUrl(existing,production),is_production:production,reused:true,items:ordered.map(p=>({product_title:p.title,line_total:Number(p.price)}))});
+    }
+    return json({error:"Pesanan dengan sesi ini sedang disiapkan. Tunggu beberapa detik lalu tekan kembali."},409);
+   }
+   console.error("Store order creation failed:",orderError);
+   return json({error:"Pesanan belum dapat dibuat. Silakan coba lagi."},500);
+  }
+
   const itemRows=ordered.map(p=>({order_id:order.id,product_id:p.id,product_slug:p.slug,product_title:p.title,unit_price:Number(p.price),quantity:1,line_total:Number(p.price)}));
   const {data:savedItems,error:itemError}=await supabaseAdmin.from("df_store_order_items").insert(itemRows).select("id");
   if(itemError||!savedItems||savedItems.length!==itemRows.length){
@@ -44,7 +74,6 @@ export async function POST(request){
    console.error("Store order items creation incomplete:",{expected:itemRows.length,created:savedItems?.length||0,error:itemError||null});
    return json({error:"Detail seluruh produk dalam keranjang gagal disimpan. Pesanan belum dibuat."},500);
   }
-  const production=process.env.MIDTRANS_IS_PRODUCTION==="true";
   const endpoint=production?"https://app.midtrans.com/snap/v1/transactions":"https://app.sandbox.midtrans.com/snap/v1/transactions";
   const siteUrl=(process.env.STORE_PUBLIC_URL||"https://store.dajjalfamily.com").replace(/\/$/,"");
   const auth=Buffer.from(serverKey+":").toString("base64");
