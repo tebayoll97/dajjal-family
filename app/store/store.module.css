@@ -488,3 +488,9 @@
 }
 @media(min-width:761px){.checkoutSheetBackdrop{display:none!important}}
 @media(prefers-reduced-motion:reduce){.checkoutSheet,.checkoutSheetBackdrop{transition:none}}
+
+
+/* Mobile product page: Back to Top floats immediately above the sticky purchase actions. */
+.productDetailBackTop{position:fixed;z-index:1110;right:17px;bottom:calc(88px + env(safe-area-inset-bottom,0px));display:grid;place-items:center;width:44px;height:44px;border:1px solid rgba(239,104,121,.5);border-radius:50%;background:#a51f31;color:#fff;box-shadow:0 7px 22px rgba(0,0,0,.38);cursor:pointer}
+.productDetailBackTop:focus-visible{outline:3px solid rgba(241,123,137,.6);outline-offset:3px}
+@media(min-width:761px){.productDetailBackTop{display:none}}
