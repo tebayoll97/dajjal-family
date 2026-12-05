@@ -14,7 +14,7 @@ export async function POST(request,{params}){
   const {user,error:authError}=await getStoreUser(request);
   if(authError)return reply({error:authError},401);
   const {data:order,error}=await supabaseAdmin.from("df_store_orders")
-   .select("id,order_code,provider_order_id,user_id,customer_name,customer_email,customer_phone,amount,payment_status")
+   .select("id,order_code,provider_order_id,user_id,customer_name,customer_email,customer_phone,amount,payment_status,provider_payload")
    .eq("order_code",code).maybeSingle();
   if(error||!order)return reply({error:"Pesanan tidak ditemukan."},404);
   if(order.user_id){
@@ -44,30 +44,45 @@ export async function POST(request,{params}){
   });
   let providerStatus=await statusResponse.json().catch(()=>({}));
   let terminal=String(providerStatus.transaction_status||"").toLowerCase();
+  const markChangeInProgress=async()=>{
+   const payload=order.provider_payload&&typeof order.provider_payload==="object"&&!Array.isArray(order.provider_payload)?order.provider_payload:{};
+   const {data,error}=await supabaseAdmin.from("df_store_orders").update({provider_payload:{...payload,_payment_change_in_progress:true},updated_at:new Date().toISOString()}).eq("id",order.id).eq("provider_order_id",order.provider_order_id).eq("payment_status","pending").select("id").maybeSingle();
+   return !error&&!!data;
+  };
+  const clearChangeInProgress=async()=>{
+   const payload=order.provider_payload&&typeof order.provider_payload==="object"&&!Array.isArray(order.provider_payload)?order.provider_payload:{};
+   const next={...payload};delete next._payment_change_in_progress;
+   await supabaseAdmin.from("df_store_orders").update({provider_payload:next,updated_at:new Date().toISOString()}).eq("id",order.id).eq("provider_order_id",order.provider_order_id).eq("payment_status","pending");
+  };
+  let changeMarkerSet=false;
   if(isPendingChange){
    if(statusResponse.status===404){
     // Snap session can exist before a payment method is selected and before Core API has a transaction.
+    if(!await markChangeInProgress())return reply({error:"Status pesanan berubah. Muat ulang sebelum mengubah metode pembayaran."},409);
+    changeMarkerSet=true;
     const snapCancel=await fetch(snapBase+"/snap/v1/transactions/"+encodeURIComponent(order.snap_token||"")+"/cancel",{
      method:"POST",headers:{Authorization:auth,Accept:"application/json","Content-Type":"application/json"},
      cache:"no-store",signal:AbortSignal.timeout(10000)
     }).catch(()=>null);
-    if(!order.snap_token||!snapCancel?.ok)return reply({error:"Sesi pembayaran lama belum dapat ditutup. Silakan muat ulang dan coba lagi."},409);
+    if(!order.snap_token||!snapCancel?.ok){await clearChangeInProgress();return reply({error:"Sesi pembayaran lama belum dapat ditutup. Silakan muat ulang dan coba lagi."},409);}
     terminal="cancel";
    }else if(!statusResponse.ok){
     return reply({error:"Status pembayaran terakhir belum dapat diverifikasi. Muat ulang beberapa saat lagi."},502);
    }else if(terminal==="pending"){
+    if(!await markChangeInProgress())return reply({error:"Status pesanan berubah. Muat ulang sebelum mengubah metode pembayaran."},409);
+    changeMarkerSet=true;
     const cancelResponse=await fetch(apiBase+"/v2/"+encodeURIComponent(order.provider_order_id)+"/cancel",{
      method:"POST",headers:{Authorization:auth,Accept:"application/json","Content-Type":"application/json"},
      cache:"no-store",signal:AbortSignal.timeout(12000)
     });
     const cancelData=await cancelResponse.json().catch(()=>({}));
-    if(!cancelResponse.ok)return reply({error:cancelData.status_message||"Midtrans belum dapat membatalkan transaksi lama. Metode pembayaran belum diubah."},409);
+    if(!cancelResponse.ok){await clearChangeInProgress();return reply({error:cancelData.status_message||"Midtrans belum dapat membatalkan transaksi lama. Metode pembayaran belum diubah."},409);}
     const verifyResponse=await fetch(apiBase+"/v2/"+encodeURIComponent(order.provider_order_id)+"/status",{
      headers:{Authorization:auth,Accept:"application/json"},cache:"no-store",signal:AbortSignal.timeout(12000)
     });
     providerStatus=await verifyResponse.json().catch(()=>({}));
     terminal=String(providerStatus.transaction_status||"").toLowerCase();
-    if(!verifyResponse.ok||terminal!=="cancel")return reply({error:"Pembatalan transaksi lama belum terverifikasi. Sesi baru tidak dibuat untuk mencegah tagihan ganda."},409);
+    if(!verifyResponse.ok||terminal!=="cancel"){await clearChangeInProgress();return reply({error:"Pembatalan transaksi lama belum terverifikasi. Sesi baru tidak dibuat untuk mencegah tagihan ganda."},409);}
    }else if(["settlement","capture","authorize"].includes(terminal)){
     if(terminal==="settlement"||(terminal==="capture"&&String(providerStatus.fraud_status||"").toLowerCase()==="accept")){
      await supabaseAdmin.from("df_store_orders").update({payment_status:"paid",paid_at:new Date().toISOString(),provider_transaction_id:providerStatus.transaction_id||null,updated_at:new Date().toISOString()}).eq("id",order.id).eq("provider_order_id",order.provider_order_id);
@@ -96,9 +111,9 @@ export async function POST(request,{params}){
   }
   const {data:items,error:itemError}=await supabaseAdmin.from("df_store_order_items")
    .select("product_id,product_title,quantity,unit_price,line_total").eq("order_id",order.id);
-  if(itemError||!items?.length)return reply({error:"Detail pesanan tidak tersedia untuk pembayaran ulang."},409);
+  if(itemError||!items?.length){if(changeMarkerSet)await clearChangeInProgress();return reply({error:"Detail pesanan tidak tersedia untuk pembayaran ulang."},409);}
   const amount=items.reduce((sum,item)=>sum+Number(item.line_total||0),0);
-  if(!Number.isSafeInteger(amount)||amount<1||amount!==Number(order.amount))return reply({error:"Total pesanan tidak valid. Hubungi admin toko."},409);
+  if(!Number.isSafeInteger(amount)||amount<1||amount!==Number(order.amount)){if(changeMarkerSet)await clearChangeInProgress();return reply({error:"Total pesanan tidak valid. Hubungi admin toko."},409);}
   const providerOrderId="DFS-R-"+Date.now().toString(36).toUpperCase()+"-"+randomBytes(5).toString("hex").toUpperCase();
   const siteUrl=(process.env.STORE_PUBLIC_URL||"https://store.dajjalfamily.com").replace(/\/$/,"");
   const customerEmail=String(order.customer_email||"").trim().toLowerCase();
@@ -114,7 +129,7 @@ export async function POST(request,{params}){
    }),cache:"no-store",signal:AbortSignal.timeout(15000)
   });
   const gatewayData=await gatewayResponse.json().catch(()=>({}));
-  if(!gatewayResponse.ok||!gatewayData.token||!gatewayData.redirect_url)return reply({error:"Midtrans belum dapat membuat sesi pembayaran baru. Coba lagi nanti."},502);
+  if(!gatewayResponse.ok||!gatewayData.token||!gatewayData.redirect_url){if(changeMarkerSet)await clearChangeInProgress();return reply({error:"Midtrans belum dapat membuat sesi pembayaran baru. Coba lagi nanti."},502);}
   const {data:updated,error:updateError}=await supabaseAdmin.from("df_store_orders").update({
    provider_order_id:providerOrderId,snap_token:gatewayData.token,snap_redirect_url:gatewayData.redirect_url,
    payment_status:"pending",provider_transaction_id:null,payment_type:null,paid_at:null,provider_payload:{retry_of:order.provider_order_id,verified_status:terminal,reason:isPendingChange?"payment_method_change":"payment_retry"},
@@ -124,6 +139,7 @@ export async function POST(request,{params}){
   if(updateError||!updated){
    // Best-effort cancellation prevents an orphaned second charge if the order changed concurrently.
    await fetch(apiBase+"/v2/"+encodeURIComponent(providerOrderId)+"/cancel",{method:"POST",headers:{Authorization:auth,Accept:"application/json"},cache:"no-store",signal:AbortSignal.timeout(8000)}).catch(()=>{});
+   if(changeMarkerSet)await clearChangeInProgress();
    return reply({error:"Status pesanan berubah saat pembayaran ulang dibuat. Muat ulang riwayat pesanan."},409);
   }
   return reply({order_code:order.order_code,snap_token:gatewayData.token,redirect_url:gatewayData.redirect_url,is_production:production});
