@@ -13,7 +13,21 @@ export default function CartClient(){
  async function remove(id){try{await removeCartProduct(id);await load();notifyStore("Produk dihapus dari keranjang.");}catch(error){notifyStore(error.message||"Produk gagal dihapus.","error");}}
  const ids=items.map(x=>x.id);
  return <main className={styles.store}><div className={styles.topline}><Link className={styles.brand} href="/"><img className={styles.brandLogo} src="/store/logo-dv-store.png" alt="DV FAMILY STORE"/><span>FAMILY <b>STORE</b></span></Link><div className="df-store-header-actions"><Link href="/cart" aria-label="Keranjang saya"><SvgIcon name="shopping-cart" size="20px"/><span>Keranjang saya</span></Link></div></div>
- <section className={styles.catalog} style={{maxWidth:850,margin:"auto",minHeight:"70vh",paddingTop:40}}><span className={styles.eyebrow}><SvgIcon name="shopping-cart" size="16px"/> SHOPPING CART</span><h1 style={{fontSize:38,margin:"10px 0 24px"}}>Keranjang</h1>
- {loading?<p>Memuat keranjang...</p>:items.length?<><fieldset className={styles.checkoutFieldset}><legend>Daftar produk</legend><div style={{display:"grid",gap:12}}>{items.map(p=><article className={styles.bottomNote} key={p.id} style={{margin:0,padding:16,display:"flex",alignItems:"center",justifyContent:"space-between",gap:12}}><div><strong>{p.title}</strong><p style={{margin:"5px 0 0"}}>{money(p.price)}</p></div><button type="button" onClick={()=>remove(p.id)}>Hapus</button></article>)}</div></fieldset><fieldset className={styles.checkoutFieldset}><legend>Ringkasan keranjang</legend><div style={{display:"flex",justifyContent:"space-between",padding:"12px 0",fontWeight:800}}><span>Total</span><span>{money(items.reduce((s,p)=>s+Number(p.price||0),0))}</span></div></fieldset><Link className={styles.payButton} href={"/checkout?mode=cart&ids="+encodeURIComponent(ids.join(","))}>Lanjut checkout</Link></>:<div className={styles.empty}><h3>Keranjang masih kosong</h3><p>Pilih produk digital yang ingin dibeli.</p><Link className={styles.heroButton} href="/">Jelajahi produk</Link></div>}
+ <section className={styles.catalog} style={{maxWidth:850,margin:"auto",minHeight:"70vh",paddingTop:30}}>
+ <span className={styles.eyebrow}><SvgIcon name="shopping-cart" size="15px"/> SHOPPING CART</span>
+ {loading?<p className={styles.cartStatus}>Memuat keranjang...</p>:items.length?<>
+  <fieldset className={styles.checkoutFieldset+" "+styles.cartFieldset}>
+   <legend>Keranjang</legend>
+   <div className={styles.cartProductList}>{items.map(p=><article className={styles.cartProductCard} key={p.id}>
+    <div className={styles.cartProductActions}><button className={styles.cartRemoveButton} type="button" onClick={()=>remove(p.id)} aria-label={"Hapus "+p.title} title="Hapus produk"><SvgIcon name="trash-2" size="18px"/></button></div>
+    <div className={styles.cartProductRow}>
+     <div className={styles.cartProductCover}>{p.cover_image_url?<img src={p.cover_image_url} alt={"Cover "+p.title}/>:<SvgIcon name="book-open" size="25px"/>}</div>
+     <div className={styles.cartProductInfo}><strong>{p.title}</strong><span>{money(p.price)}</span></div>
+    </div>
+   </article>)}</div>
+   <div className={styles.cartTotal}><span>Total Bayar</span><strong>{money(items.reduce((s,p)=>s+Number(p.price||0),0))}</strong></div>
+  </fieldset>
+  <Link className={styles.payButton} href={"/checkout?mode=cart&ids="+encodeURIComponent(ids.join(","))}>Lanjut checkout</Link>
+ </>:<div className={styles.empty}><h3>Keranjang masih kosong</h3><p>Pilih produk digital yang ingin dibeli.</p><Link className={styles.heroButton} href="/">Jelajahi produk</Link></div>}
  </section></main>;
 }
