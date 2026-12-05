@@ -547,3 +547,9 @@
 .checkoutFormCompact .payButton{min-height:48px;font-size:13px}
 .productCheckoutDialog .embeddedCheckoutInner{gap:11px}
 .productCheckoutDialog .checkoutFormCompact .checkoutFieldset{gap:10px}
+
+
+/* Email-first checkout buyer identity. */
+.checkoutAccountEmail{display:block;margin:-3px 0 2px;color:var(--df-text-secondary);font-size:11px;line-height:1.55}
+.checkoutAccountEmail strong{color:var(--df-text);font-weight:750;overflow-wrap:anywhere}
+.checkoutForm input[readonly]{opacity:.88;cursor:default}
