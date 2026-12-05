@@ -45,7 +45,7 @@ export default function CheckoutClient({products=[],mode="cart",embedded=false,c
    {products.length?<form className={styles.checkoutForm+(compact?" "+styles.checkoutFormCompact:"")} onSubmit={submit}>
     <fieldset className={styles.checkoutFieldset}><legend>Data pembeli</legend>
     {!compact?(user?<p className={styles.emailHint}>Login sebagai <strong>{email}</strong>. Riwayat pesanan tersimpan di akun dan dapat dibuka dari perangkat lain.</p>:<p className={styles.emailHint}>Belanja sebagai tamu. Email digunakan bersama kode pesanan untuk akses pesanan.</p>):null}
-    <label>Nama lengkap<input value={name} onChange={e=>{if(!user){setName(e.target.value);saveBuyerProfile({name:e.target.value,email}).catch(()=>{});}}} readOnly={!!user} required minLength={2} maxLength={100} autoComplete="name" placeholder="Nama lengkap"/></label>
+    <label>Nama lengkap<input value={name} onChange={e=>{if(!user||!name){setName(e.target.value);if(!user)saveBuyerProfile({name:e.target.value,email}).catch(()=>{});}}} readOnly={!!user&&!!name} required minLength={2} maxLength={100} autoComplete="name" placeholder="Nama lengkap"/></label>
     {user?<small className={styles.checkoutAccountEmail}>Email akun: <strong>{email}</strong></small>:<label>Email<input type="email" inputMode="email" value={email} onChange={e=>{setEmail(e.target.value);saveBuyerProfile({name,email:e.target.value}).catch(()=>{});}} required maxLength={254} autoComplete="email" placeholder="nama@email.com"/></label>}
     {error?<p className={styles.error} role="alert">{error}</p>:null}
     <button className={styles.payButton} disabled={busy||!profileReady}>{busy?"Menyiapkan pembayaran...":compact?"Lanjut Bayar":"Lanjut ke metode pembayaran"}</button>
