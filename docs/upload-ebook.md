@@ -1,0 +1,105 @@
+# Tata Cara Upload E-book — DV FAMILY STORE
+
+Dokumen ini menjadi panduan tetap saat menyiapkan produk e-book untuk Admin Store pada repository `tebayoll97/dajjal-family`.
+
+## 1. Alur kerja setiap kali ada e-book baru
+
+1. Pengguna mengunggah file e-book ke percakapan ChatGPT (umumnya PDF).
+2. Baca dan analisis file yang benar-benar diunggah. Gunakan isi buku sebagai sumber utama untuk mengenali judul, penulis, bahasa, tema, pokok bahasan, dan jumlah halaman.
+3. Jangan mengarang informasi yang tidak didukung file. Jika penulis, penerbit, bahasa, atau jumlah halaman tidak dapat dipastikan, tandai sebagai tidak diketahui dan minta konfirmasi bila kolom perlu diisi.
+4. Siapkan nilai untuk setiap kolom pada formulir **Admin Store → Tambah Produk → E-book** sesuai urutan pada bagian 2.
+5. Tampilkan hasil dalam bahasa Indonesia. Setiap nilai kolom harus disajikan terpisah dan memiliki tombol **Copy** agar pengguna dapat menyalin satu kolom pada satu waktu. Jangan hanya memberikan satu blok gabungan.
+6. Jangan tampilkan atau meminta pengguna mengisi metadata SEO, slug, Open Graph, maupun alt cover. Semua itu dibuat otomatis saat produk diterbitkan.
+7. Buat cover e-book berdasarkan isi buku dan spesifikasi pada bagian 3.
+8. Pengguna mengunggah file PDF ke Google Drive, lalu mengisi nama file/folder dan URL Google Drive pada formulir.
+9. Pengguna menentukan harga jual dan, jika diperlukan, harga coret. Jangan menetapkan harga sendiri tanpa arahan pengguna.
+10. Sebelum diterbitkan, ingatkan pengguna untuk memastikan hak distribusi/penjualan digital atas buku dan terjemahannya.
+
+## 2. Audit formulir Tambah Produk E-book
+
+Berikut kolom yang benar-benar tersedia pada formulir saat diaudit. Urutan mengikuti tampilan formulir.
+
+### Jenis produk
+- **Jenis produk:** pilih **E-book**.
+
+### Informasi utama
+1. **Judul E-book** — wajib. Ambil dari halaman judul buku. Rapikan kapitalisasi seperlunya tanpa mengubah judul.
+2. **Kategori** — wajib. Tulis kategori relevan dalam bahasa Indonesia, dipisahkan koma. Pilih berdasarkan isi buku, bukan dugaan dari judul saja.
+3. **Tagline** — opsional. Satu kalimat pendek yang menangkap gagasan utama buku. Jangan membuat klaim yang tidak didukung isi.
+4. **Deskripsi singkat** — wajib. Ringkasan ringkas untuk menjelaskan buku kepada calon pembeli. Gunakan bahasa Indonesia yang jelas dan menarik, tetap setia pada isi sumber.
+5. **Deskripsi panjang** — wajib. Uraikan isi, tema, pokok bahasan, dan manfaat membaca yang memang dapat disimpulkan dari buku. Boleh memakai paragraf dan daftar topik, tetapi jangan menambahkan fakta yang tidak ada di sumber.
+
+### Informasi tambahan
+6. **Penulis / Penerbit** — opsional. Isi nama penulis atau penerbit sesuai informasi yang tercantum pada buku. Jangan menyimpulkan penerbit dari nama seri atau sumber file.
+7. **Jumlah halaman** — opsional. Periksa jumlah halaman berkas dan/atau penomoran halaman cetak. Jika keduanya berbeda, jelaskan dasar angka yang dipakai. Jangan menebak.
+8. **Bahasa e-book** — pilih salah satu:
+   - Bahasa Indonesia
+   - English
+   - Bilingual (Indonesia & English)
+   - Bahasa lainnya
+
+### File dan harga
+9. **Harga jual (IDR)** — wajib. Minta nilai dari pengguna jika belum ditentukan.
+10. **Harga coret** — opsional. Isi hanya jika pengguna memberikan harga pembanding.
+11. **Format file** — wajib. Umumnya isi `PDF` untuk berkas PDF.
+12. **Label katalog** — pilih satu radio:
+    - Tanpa label
+    - Featured
+    - Promo
+    - Limited
+    - Bundle
+    Jangan memilih label secara otomatis; rekomendasikan bila relevan, lalu biarkan pengguna menentukan.
+13. **Sumber file utama** — gunakan **Google Drive (file / folder)**.
+14. **Nama file / folder** — wajib. Gunakan nama file atau nama folder yang benar-benar digunakan di Google Drive.
+15. **URL file / folder Google Drive** — wajib. Minta tautan asli dari pengguna; jangan membuat atau menebak URL.
+16. **Cover produk** — wajib. Buat dan siapkan gambar cover sesuai spesifikasi bagian 3. Form menerima JPG, PNG, atau WebP, maksimal 8 MB.
+
+### Hal yang otomatis
+- Slug dibuat otomatis.
+- Metadata SEO dibuat otomatis.
+- Open Graph dibuat otomatis.
+- Alt cover dibuat otomatis.
+
+Jangan tampilkan hal-hal otomatis tersebut sebagai kolom yang perlu diisi pengguna.
+
+## 3. Spesifikasi desain cover e-book
+
+Setiap cover harus dibuat khusus berdasarkan isi e-book, bukan sekadar mengganti judul pada desain lama.
+
+### Teks yang boleh tampil
+
+Hanya tampilkan unsur berikut:
+1. **Jenis e-book** — di kiri atas (contoh: `E-BOOK`).
+2. **Bahasa Indonesia** — di bagian atas halaman.
+3. **Judul** — judul resmi buku.
+4. **Penulis** — nama penulis; jika diketahui, tampilkan nama penulis (contoh: `Osho`).
+5. **Tagline** — gunakan tagline yang disiapkan untuk kolom produk.
+6. **Jumlah halaman** — di kanan bawah (contoh: `166 HALAMAN`).
+
+Jangan menambahkan sinopsis, kalimat promosi, nama toko, subjudul buatan, label dekoratif lain, atau teks tambahan yang tidak diminta. Jika tagline tidak tersedia, minta/siapkan tagline terlebih dahulu; jangan mengisi ruang dengan teks tambahan.
+
+### Arahan visual
+- Rasio dan komposisi berupa cover buku potret.
+- Gunakan wajah/karakter penulis jika diminta atau relevan; untuk buku Osho, tampilkan karakter Osho.
+- Setiap cover Osho harus memakai ekspresi wajah, arah pandang, pose, sudut kamera, dan komposisi yang berbeda dari cover Osho sebelumnya. Jangan mengulang potret Osho yang menatap ke atas dengan topi rajut gelap dan komposisi wajah besar di sisi kiri seperti cover *Jalan Cinta* sebelumnya.
+- Bedakan palet warna dan suasana latar dari cover sebelumnya. Jangan memakai kombinasi merah-crimson/emas yang sama secara otomatis.
+- Pilih latar yang mencerminkan tema dan isi buku setelah membaca materi. Contohnya suasana alam, ruang kontemplatif, simbol, atau objek yang memang sesuai dengan isi—bukan ornamen acak.
+- Desain sederhana, bersih, mudah dibaca sebagai thumbnail katalog. Utamakan hierarki judul dan keterbacaan.
+- Pastikan semua teks tepat ejaan, tidak terpotong, dan tidak tertutup elemen visual.
+
+## 4. Format jawaban ChatGPT untuk setiap e-book
+
+Berikan hasil analisis singkat terlebih dahulu, lalu data formulir satu per satu. Gunakan label yang sama dengan formulir Admin Store.
+
+Untuk setiap kolom yang memiliki nilai, tampilkan:
+- Nama kolom.
+- Nilai final dalam blok tersendiri.
+- Tombol **Copy** yang menyalin hanya nilai kolom tersebut.
+
+Jangan gabungkan semua nilai menjadi satu tombol Copy. Untuk kolom yang membutuhkan keputusan pengguna (harga, harga coret, label, dan tautan/nama file Google Drive), tandai dengan jelas bahwa pengguna perlu mengisi atau mengonfirmasi. Jangan mengarang nilai.
+
+Setelah seluruh isi form siap, buat cover sesuai bagian 3. Akhiri dengan daftar singkat hal yang masih harus disediakan pengguna, misalnya harga dan URL Google Drive.
+
+## 5. Catatan hak distribusi
+
+File yang diunggah ke ChatGPT tidak otomatis berarti pengguna memiliki hak untuk menjual atau mendistribusikannya. Jika buku atau terjemahannya merupakan karya pihak lain, ingatkan pengguna untuk memastikan izin atau hak distribusi digital sebelum menerbitkannya di DV FAMILY STORE.
