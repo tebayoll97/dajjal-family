@@ -31,7 +31,7 @@ export default function CheckoutClient({products=[],mode="cart",embedded=false,c
    if(!accountUser){try{await saveLocalOrder({order_type:"guest",order_code:result.order_code,customer_name:cleanName,customer_email:cleanEmail,amount:total,currency:"IDR",payment_status:"pending",created_at:new Date().toISOString(),snap_token:result.snap_token,items:products.map(p=>({product_title:p.title,line_total:Number(p.price),cover_image_url:p.cover_image_url||null}))});}catch(_){notifyStore("Pesanan dibuat. Simpan kode pesanan: "+result.order_code,"warning");}}
    if(mode==="cart")await clearCart().catch(()=>{});
    window.location.replace(midtransUrl);
-  }catch(err){setError(err.message||"Terjadi kesalahan.");if(!String(err.message||"").toLowerCase().includes("sedang diproses")&&!String(err.message||"").toLowerCase().includes("sedang disiapkan"))checkoutSessionRef.current=null;}
+  }catch(err){setError(err.message||"Terjadi kesalahan.");}
   finally{setBusy(false);}
  }
  return <section className={embedded?styles.embeddedCheckout:styles.store}>
