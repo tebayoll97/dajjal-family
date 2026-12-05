@@ -13,8 +13,9 @@ export default function OrderAccess({orderCode}){
   const [{data:{session}},local]=await Promise.all([supabase.auth.getSession(),getLocalOrders()]);
   const current=session?.user&&!session.user.is_anonymous?session.user:null;
   const localOrder=(local||[]).find(x=>x.order_code===orderCode);
-  const params=new URLSearchParams();if(localOrder?.customer_email)params.set("email",localOrder.customer_email);else if(localOrder?.customer_phone)params.set("phone",localOrder.customer_phone);
+  const params=new URLSearchParams();
   const headers={};if(current&&session?.access_token)headers.Authorization="Bearer "+session.access_token;
+  if(localOrder?.customer_email)headers["x-store-order-email"]=localOrder.customer_email;else if(localOrder?.customer_phone)params.set("phone",localOrder.customer_phone);
   const r=await fetch("/api/store/orders/"+encodeURIComponent(orderCode)+(params.size?"?"+params.toString():""),{headers,cache:"no-store"});const d=await r.json();
   if(!r.ok)throw new Error(d.error||"Pesanan tidak ditemukan.");
   if(!active)return;setOrder(d.order);setError("");
