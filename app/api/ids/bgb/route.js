@@ -73,7 +73,7 @@ export async function POST(request) {
       const timestamp = Date.parse(body.match_at);
       const team = body.team_key;
       const opponent = typeof body.opponent_name === "string" ? body.opponent_name.trim() : "";
-      const rows = Array.isArray(body.participants) ? body.participants.filter((row) => ["utama","cadangan","participating"].includes(row?.participation_status)) : [];
+      const rows = Array.isArray(body.participants) ? body.participants.filter((row) => ["utama","cadangan","participating","not_participating"].includes(row?.participation_status)) : [];
       if (!Number.isFinite(timestamp) || !["A","B"].includes(team) || !opponent || opponent.length > 80 || !rows.length || rows.length > 200) return fail("Check match details and participants.");
       const { data: roster, error: rosterError } = await supabaseAdmin.from("df_alliance_members")
         .select("id,nickname,alliance_rank").eq("alliance_id", ownAlliance.id).eq("status", "active");
@@ -81,7 +81,7 @@ export async function POST(request) {
       const memberMap = new Map((roster || []).map((member) => [member.id, member]));
       const selectedIds = new Set();
       for (const row of rows) {
-        if (!memberMap.has(row.member_id) || selectedIds.has(row.member_id) || ![null,"utama","cadangan","participating"].includes(row.participation_status)) return fail("Participant list contains invalid or duplicate members.");
+        if (!memberMap.has(row.member_id) || selectedIds.has(row.member_id) || ![null,"utama","cadangan","participating","not_participating"].includes(row.participation_status)) return fail("Participant list contains invalid or duplicate members.");
         selectedIds.add(row.member_id);
       }
       const { data: match, error } = await supabaseAdmin.from("df_bgb_matches").insert({
@@ -96,8 +96,9 @@ export async function POST(request) {
       const { data: participants, error: participantError } = await supabaseAdmin.from("df_bgb_match_participants")
         .insert(participantRows).select("id,member_id,nickname_snapshot,rank_snapshot,participation_status");
       if (participantError) {
+        console.error("IDS BGB participant insert failed:", participantError);
         await supabaseAdmin.from("df_bgb_matches").delete().eq("id", match.id);
-        return fail("Unable to save match participants.", 500);
+        return fail("Unable to save match participants. Please check the selected member statuses and try again.", 500);
       }
       return json({ success: true, match: { ...match, participants } }, 201);
     }
@@ -129,14 +130,14 @@ export async function POST(request) {
           const { error } = await supabaseAdmin.from("df_bgb_match_participants")
             .update({ participation_status: row.participation_status, updated_at: new Date().toISOString() })
             .eq("match_id", match.id).eq("member_id", row.member_id);
-          if (error) return fail("Unable to update participant status.", 500);
+          if (error) { console.error("IDS BGB participant update failed:", error); return fail("Unable to update participant status.", 500); }
         } else if (row.participation_status) {
           const member = rosterMap.get(row.member_id);
           const { error } = await supabaseAdmin.from("df_bgb_match_participants").insert({
             match_id: match.id, member_id: member.id, nickname_snapshot: member.nickname,
             rank_snapshot: member.alliance_rank, participation_status: row.participation_status,
           });
-          if (error) return fail("Unable to add participant.", 500);
+          if (error) { console.error("IDS BGB participant insert failed:", error); return fail("Unable to add participant.", 500); }
         }
       }
       const { data: updated } = await supabaseAdmin.from("df_bgb_match_participants")
