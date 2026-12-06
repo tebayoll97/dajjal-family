@@ -2,6 +2,7 @@ import {randomBytes} from "node:crypto";
 import {NextResponse} from "next/server";
 import {supabaseAdmin} from "@/lib/supabaseAdmin";
 import {getStoreUser} from "@/lib/storeAuth";
+import {verifyGuestOrderToken} from "@/lib/storeGuestAccess";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
 const headers={"Cache-Control":"private, no-store, max-age=0"};
@@ -14,7 +15,7 @@ export async function POST(request,{params}){
   const {user,error:authError}=await getStoreUser(request);
   if(authError)return reply({error:authError},401);
   const {data:order,error}=await supabaseAdmin.from("df_store_orders")
-   .select("id,order_code,provider_order_id,user_id,customer_name,customer_email,customer_phone,amount,payment_status,provider_payload")
+   .select("id,order_code,provider_order_id,user_id,customer_name,customer_email,customer_phone,guest_access_token_hash,amount,payment_status,provider_payload")
    .eq("order_code",code).maybeSingle();
   if(error||!order)return reply({error:"Pesanan tidak ditemukan."},404);
   if(order.user_id){
@@ -26,7 +27,7 @@ export async function POST(request,{params}){
    const storedEmail=String(order.customer_email||"").trim().toLowerCase();
    const emailMatches=!!email&&email===storedEmail;
    const legacyPhoneMatches=!!storedPhone&&!!phone&&phone===storedPhone;
-   if(!emailMatches&&!legacyPhoneMatches)return reply({error:"Pesanan tidak ditemukan. Periksa data kontak checkout."},404);
+   const authorized=order.guest_access_token_hash?verifyGuestOrderToken(order,request,body):(emailMatches||legacyPhoneMatches);if(!authorized)return reply({error:"Pesanan tidak ditemukan. Periksa akses pesanan tamu."},404);
   }
   const changeMethod=body.changeMethod===true;
   const isPendingChange=changeMethod&&order.payment_status==="pending";
