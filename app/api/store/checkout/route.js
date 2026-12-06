@@ -89,6 +89,18 @@ export async function POST(request){
       headers:{Authorization:midtransAuth,Accept:"application/json"},cache:"no-store",signal:AbortSignal.timeout(8000)
      });
      const gateway=await statusResponse.json().catch(()=>({}));
+     if(statusResponse.status===404&&Date.now()-new Date(candidate.created_at||0).getTime()>=2*60*60*1000){
+      const now=new Date().toISOString();
+      const {data:expired}=await supabaseAdmin.from("df_store_orders").update({payment_status:"expired",updated_at:now})
+       .eq("id",candidate.id).eq("provider_order_id",candidate.provider_order_id).eq("payment_status","pending").select("id").maybeSingle();
+      if(expired){
+       candidate.payment_status="expired";
+       await supabaseAdmin.from("df_store_payment_attempts").update({payment_status:"expired",updated_at:now})
+        .eq("provider_order_id",candidate.provider_order_id).neq("payment_status","paid");
+       await supabaseAdmin.from("df_store_purchase_reservations").update({reservation_status:"released",updated_at:now}).eq("order_id",candidate.id);
+      }
+      continue;
+     }
      if(!statusResponse.ok||String(gateway.order_id||"")!==candidate.provider_order_id)continue;
      if(process.env.MIDTRANS_MERCHANT_ID&&gateway.merchant_id!==process.env.MIDTRANS_MERCHANT_ID)continue;
      if(Math.round(Number(gateway.gross_amount))!==Number(candidate.amount))continue;
