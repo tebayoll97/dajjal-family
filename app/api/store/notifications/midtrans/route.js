@@ -122,11 +122,19 @@ export async function POST(request) {
     // Atomic guard closes the race where a delayed cancel/expire notification
     // reads pending just before another notification marks the order paid.
     if(nextStatus!=="paid")updateQuery=updateQuery.neq("payment_status","paid");
-    const { error: updateError } = await updateQuery;
+    const { data: updatedOrder, error: updateError } = await updateQuery.select("id").maybeSingle();
 
     if (updateError) {
       console.error("Midtrans notification update failed:", { orderCode, error: updateError });
       return json({ error: "Unable to update order." }, 500);
+    }
+    if(updatedOrder||nextStatus==="paid"){
+      const reservationStatus=nextStatus==="paid"?"paid":["expired","cancelled","failed"].includes(nextStatus)?"released":null;
+      if(reservationStatus){
+       const {error:reservationError}=await supabaseAdmin.from("df_store_purchase_reservations")
+        .update({reservation_status:reservationStatus,updated_at:now}).eq("order_id",order.id);
+       if(reservationError)console.error("Store purchase reservation status update failed:",{orderCode,error:reservationError});
+      }
     }
 
     console.info("Midtrans notification processed.", { orderCode, paymentStatus: nextStatus });
