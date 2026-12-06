@@ -76,7 +76,7 @@ export default function ProductDetailClient({product}){
   </div>
   {isMobile&&showBackTop?<button type="button" className={styles.productDetailBackTop} aria-label="Kembali ke atas" title="Kembali ke atas" onClick={()=>window.scrollTo({top:0,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}><SvgIcon name="arrow-up" size="20px"/></button>:null}
   <div className={styles.productDetailStickyActions}>
-   <button type="button" className={styles.addCartButton+" "+(ownership==="paid"?"ownedProductButton":"")} disabled={productAccessLoading||!!ownership} title={productAccessError||undefined} onClick={add}>{ownership==="paid"?"Sudah Dimiliki":ownership==="pending"?"Menunggu Pembayaran":productAccessLoading?"Memeriksa...":productAccessError?"Cek Status":<><SvgIcon name="shopping-cart" size="18px"/> Add to Cart</>}</button>
+   <button type="button" className={styles.addCartButton+" "+(ownership==="paid"?"ownedProductButton":"")} disabled={productAccessLoading} title={productAccessError||undefined} onClick={add}>{ownership==="paid"?"Sudah Dimiliki":ownership==="pending"?"Menunggu Pembayaran":productAccessLoading?"Memeriksa...":productAccessError?"Cek Status":<><SvgIcon name="shopping-cart" size="18px"/> Add to Cart</>}</button>
    <button type="button" className={styles.buyNowButton} onClick={()=>setShowCheckout(true)}><SvgIcon name="credit-card" size="18px"/> Checkout</button>
   </div>
   {isMobile?(
