@@ -21,7 +21,7 @@ export async function POST(request){
    if(order.user_id===user.id)return reply({claimed:true,alreadyLinked:true});
    return reply({error:"Pesanan ini sudah terhubung ke akun lain."},409);
   }
-  const {data:updated,error:updateError}=await supabaseAdmin.from("df_store_orders").update({user_id:user.id,updated_at:new Date().toISOString()}).eq("id",order.id).is("user_id",null).select("id").maybeSingle();
+  const {data:updated,error:updateError}=await supabaseAdmin.from("df_store_orders").update({user_id:user.id,guest_access_token_hash:null,updated_at:new Date().toISOString()}).eq("id",order.id).is("user_id",null).select("id").maybeSingle();
   if(updateError)return reply({error:"Pesanan belum dapat disinkronkan. Coba lagi nanti."},500);
   if(!updated){
    const {data:latest}=await supabaseAdmin.from("df_store_orders").select("user_id").eq("id",order.id).maybeSingle();
