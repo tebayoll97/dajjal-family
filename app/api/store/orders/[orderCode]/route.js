@@ -102,6 +102,12 @@ async function reconcilePendingOrder(order) {
     }
 
     if (updated) {
+      const {error:attemptSyncError}=await supabaseAdmin.from("df_store_payment_attempts").update({
+        payment_status:updated.payment_status,provider_transaction_id:gateway.transaction_id||null,
+        payment_type:gateway.payment_type||null,provider_payload:gateway,updated_at:now,
+        ...(updated.payment_status==="paid"?{paid_at:updated.paid_at||now}:{})
+      }).eq("provider_order_id",order.provider_order_id);
+      if(attemptSyncError)console.error("Store payment attempt reconciliation failed:",{orderCode:order.order_code,error:attemptSyncError});
       if(updated.payment_status==="paid"||["expired","cancelled","failed"].includes(updated.payment_status)){
         const reservationStatus=updated.payment_status==="paid"?"paid":"released";
         const {error:reservationError}=await supabaseAdmin.from("df_store_purchase_reservations")
