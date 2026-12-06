@@ -591,3 +591,47 @@
   .ids-identity-cover{aspect-ratio:1.5/1;min-height:0}
   .ids-crop-frame{width:100%;max-width:none;aspect-ratio:1.5/1}
 }
+
+
+/* IDS bottom dock: force four destinations onto one shared baseline on every viewport. */
+.ids-bottom-navigation.ui-bottom-navigation{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  grid-auto-flow:row!important;
+  align-items:stretch!important;
+  justify-items:stretch!important;
+  gap:0!important;
+  width:100%!important;
+  min-width:0!important;
+  padding-inline:var(--df-bottom-nav-padding-x)!important;
+}
+.ids-bottom-navigation.ui-bottom-navigation>.ui-bottom-navigation-item{
+  display:flex!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:var(--df-bottom-nav-flat-item-height)!important;
+  height:100%!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  align-self:stretch!important;
+  justify-self:stretch!important;
+  gap:var(--df-bottom-nav-label-gap)!important;
+  margin:0!important;
+  padding-inline:var(--df-space-1)!important;
+  white-space:nowrap!important;
+  text-align:center!important;
+}
+.ids-bottom-navigation .ui-bottom-navigation-icon{flex:0 0 auto}
+.ids-bottom-navigation .ui-bottom-navigation-label{
+  display:block;
+  max-width:100%;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  text-align:center;
+}
+@media(max-width:420px){
+  .ids-bottom-navigation.ui-bottom-navigation{--df-bottom-nav-padding-x:.2rem}
+  .ids-bottom-navigation.ui-bottom-navigation>.ui-bottom-navigation-item{padding-inline:.05rem!important}
+}
