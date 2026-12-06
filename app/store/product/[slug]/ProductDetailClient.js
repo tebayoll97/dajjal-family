@@ -7,6 +7,7 @@ import styles from "../../store.module.css";
 import SvgIcon from "@/app/components/ui/SvgIcon";
 import {notifyStore} from "@/app/components/ui/StoreToast";
 import CheckoutClient from "../../CheckoutClient";
+import {useStoreProductAccess} from "../../useStoreProductAccess";
 const labelMap={featured:"FEATURED",promo:"PROMO",limited:"LIMITED",bundle:"BUNDLE"};
 const money=v=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(v||0));
 function productTags(product){const value=product.category_tags??product.tags??product.categories??[];if(Array.isArray(value))return value.map(x=>typeof x==="string"?x:x?.name||x?.label).filter(Boolean);if(typeof value==="string")return value.split(",").map(x=>x.trim()).filter(Boolean);return [];}
@@ -29,12 +30,14 @@ function DescriptionContent({value}){
 }
 export default function ProductDetailClient({product}){
  const [showCheckout,setShowCheckout]=useState(false);
+ const {productAccess,productAccessLoading,productAccessError,refreshProductAccess}=useStoreProductAccess([product]);
+ const ownership=productAccess[product.id]||"";
  const [isMobile,setIsMobile]=useState(false);
  const [showBackTop,setShowBackTop]=useState(false);
  useEffect(()=>{const media=window.matchMedia("(max-width: 760px)");const update=()=>setIsMobile(media.matches);update();media.addEventListener?.("change",update);return()=>media.removeEventListener?.("change",update);},[]);
  useEffect(()=>{const update=()=>setShowBackTop(window.scrollY>320);update();window.addEventListener("scroll",update,{passive:true});return()=>window.removeEventListener("scroll",update);},[]);
  useEffect(()=>{if(!showCheckout||!isMobile)return;const previous=document.body.style.overflow;document.body.style.overflow="hidden";const onKeyDown=e=>{if(e.key==="Escape")setShowCheckout(false);};window.addEventListener("keydown",onKeyDown);return()=>{document.body.style.overflow=previous;window.removeEventListener("keydown",onKeyDown);};},[showCheckout,isMobile]);
- async function add(){try{await addCartProduct(product);notifyStore("Berhasil ditambahkan ke keranjang.");}catch(error){notifyStore(error.message||"Keranjang tidak dapat diperbarui.","error");}}
+ async function add(){if(productAccessLoading)return;if(productAccessError){await refreshProductAccess();notifyStore("Status kepemilikan sedang diperiksa ulang.");return;}if(ownership==="paid"){notifyStore("Kamu sudah memiliki produk ini.");return;}if(ownership==="pending"){notifyStore("Produk ini masih menunggu pembayaran. Periksa Pesanan Saya.");return;}try{await addCartProduct(product);notifyStore("Berhasil ditambahkan ke keranjang.");}catch(error){notifyStore(error.message||"Keranjang tidak dapat diperbarui.","error");}}
  const tags=productTags(product);
  const pages=product.page_count??product.pages??product.total_pages??null;
  const formatLabel=String(product.format_label||"").trim();
@@ -68,12 +71,12 @@ export default function ProductDetailClient({product}){
    </dl>
    <div className={styles.productDetailActions}>
     <button type="button" className={styles.buyNowButton} onClick={()=>setShowCheckout(true)}><SvgIcon name="credit-card" size="19px"/> Checkout</button>
-    <button type="button" className={styles.addCartButton} onClick={add}><SvgIcon name="shopping-cart" size="19px"/> Add to cart</button>
+    <button type="button" className={styles.addCartButton+" "+(ownership==="paid"?"ownedProductButton":"")} disabled={productAccessLoading||!!ownership} title={productAccessError||undefined} onClick={add}>{ownership==="paid"?"Sudah Dimiliki":ownership==="pending"?"Menunggu Pembayaran":productAccessLoading?"Memeriksa...":productAccessError?"Cek Status":<><SvgIcon name="shopping-cart" size="19px"/> Add to cart</>}</button>
    </div>
   </div>
   {isMobile&&showBackTop?<button type="button" className={styles.productDetailBackTop} aria-label="Kembali ke atas" title="Kembali ke atas" onClick={()=>window.scrollTo({top:0,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}><SvgIcon name="arrow-up" size="20px"/></button>:null}
   <div className={styles.productDetailStickyActions}>
-   <button type="button" className={styles.addCartButton} onClick={add}><SvgIcon name="shopping-cart" size="18px"/> Add to Cart</button>
+   <button type="button" className={styles.addCartButton+" "+(ownership==="paid"?"ownedProductButton":"")} disabled={productAccessLoading||!!ownership} title={productAccessError||undefined} onClick={add}>{ownership==="paid"?"Sudah Dimiliki":ownership==="pending"?"Menunggu Pembayaran":productAccessLoading?"Memeriksa...":productAccessError?"Cek Status":<><SvgIcon name="shopping-cart" size="18px"/> Add to Cart</>}</button>
    <button type="button" className={styles.buyNowButton} onClick={()=>setShowCheckout(true)}><SvgIcon name="credit-card" size="18px"/> Checkout</button>
   </div>
   {isMobile?(
