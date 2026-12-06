@@ -48,6 +48,22 @@ async function reconcilePendingOrder(order) {
     const gateway = await response.json().catch(() => ({}));
 
     if (!response.ok) {
+      // Snap can return 404 when the buyer never selected a payment method.
+      // The checkout token expires after two hours; release its reservation then.
+      const ageMs=Date.now()-new Date(order.created_at||0).getTime();
+      if(response.status===404&&Number.isFinite(ageMs)&&ageMs>=2*60*60*1000){
+        const now=new Date().toISOString();
+        const {data:expired}=await supabaseAdmin.from("df_store_orders").update({
+          payment_status:"expired",updated_at:now
+        }).eq("id",order.id).eq("provider_order_id",order.provider_order_id).eq("payment_status","pending")
+          .select("id").maybeSingle();
+        if(expired){
+          await supabaseAdmin.from("df_store_payment_attempts").update({payment_status:"expired",updated_at:now})
+            .eq("provider_order_id",order.provider_order_id).neq("payment_status","paid");
+          await supabaseAdmin.from("df_store_purchase_reservations").update({reservation_status:"released",updated_at:now}).eq("order_id",order.id);
+          return {...order,payment_status:"expired",snap_redirect_url:null,snap_token:null};
+        }
+      }
       console.warn("Midtrans status reconciliation returned non-2xx.", {
         orderCode: order.order_code,
         status: response.status,
