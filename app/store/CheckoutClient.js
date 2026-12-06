@@ -23,9 +23,10 @@ export default function CheckoutClient({products=[],mode="cart",embedded=false,c
    if(user&&cleanEmail!==(user.email||"").trim().toLowerCase())throw new Error("Email akun tidak sesuai dengan sesi login.");
    await saveBuyerProfile({name:cleanName,email:cleanEmail}).catch(()=>{});
    const {data:{session}}=await supabase.auth.getSession();
+   const accountUser=session?.user&&!session.user.is_anonymous?session.user:null;
    if(!checkoutSessionRef.current)checkoutSessionRef.current=crypto.randomUUID();
    if(!accountUser&&!guestTokenRef.current)guestTokenRef.current=crypto.randomUUID()+crypto.randomUUID();
-   const accountUser=session?.user&&!session.user.is_anonymous?session.user:null;const headers={"Content-Type":"application/json"};if(session?.access_token&&accountUser)headers.Authorization="Bearer "+session.access_token;
+   const headers={"Content-Type":"application/json"};if(session?.access_token&&accountUser)headers.Authorization="Bearer "+session.access_token;
    const response=await fetch("/api/store/checkout",{method:"POST",headers,body:JSON.stringify({checkoutSessionId:checkoutSessionRef.current,productIds:products.map(p=>p.id),customerName:cleanName,customerEmail:cleanEmail,guestAccessToken:accountUser?undefined:guestTokenRef.current})});
    const result=await response.json();if(!response.ok){if(result.order_code)setErrorLink({href:result.orders_url||"/orders",label:"Lihat Pesanan Saya",orderHref:result.order_url||null,products:result.conflicting_products||[]});throw new Error(result.message||result.error||"Checkout belum dapat diproses.");}if(!result.snap_token)throw new Error(result.error||"Sesi pembayaran belum tersedia.");
    const midtransUrl=result.redirect_url||((result.is_production?"https://app.midtrans.com":"https://app.sandbox.midtrans.com")+"/snap/v2/vtweb/"+encodeURIComponent(result.snap_token));
