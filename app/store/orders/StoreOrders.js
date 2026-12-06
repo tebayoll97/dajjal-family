@@ -256,7 +256,7 @@ export default function StoreOrders(){
 
    {!authReady?
     <div className={styles.accountCheckCard} role="status" aria-live="polite">
-     <span className={styles.accountCheckIcon}><SvgIcon name="shield-check" size="21px"/></span>
+     <span className={styles.accountCheckIcon}><SvgIcon name="shield" size="21px"/></span>
      <span className={styles.accountCheckCopy}><strong>Memeriksa akun</strong><small>Menghubungkan sesi Google Anda...</small></span>
      <span className={styles.loadingSpinner} aria-hidden="true"/>
     </div>
