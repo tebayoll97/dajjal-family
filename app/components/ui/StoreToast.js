@@ -6,7 +6,10 @@ export function notifyStore(message, type = "success", options = {}) {
   if (!text) return false;
   const safeType = TOAST_TYPES.has(type) ? type : "success";
   const duration = Number.isFinite(options.duration) ? Math.min(12000, Math.max(1500, options.duration)) : 2000;
-  window.dispatchEvent(new CustomEvent("df-store-toast", { detail: { message: text, type: safeType, duration } }));
+  const link = options.link && typeof options.link.href === "string" && options.link.href.startsWith("/")
+    ? { href: options.link.href, label: String(options.link.label || "Lihat pesanan").trim() }
+    : null;
+  window.dispatchEvent(new CustomEvent("df-store-toast", { detail: { message: text, type: safeType, duration, link } }));
   return true;
 }
 
