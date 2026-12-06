@@ -86,7 +86,10 @@ export async function POST(request,{params}){
     if(!verifyResponse.ok||terminal!=="cancel"){await clearChangeInProgress();return reply({error:"Pembatalan transaksi lama belum terverifikasi. Sesi baru tidak dibuat untuk mencegah tagihan ganda."},409);}
    }else if(["settlement","capture","authorize"].includes(terminal)){
     if(terminal==="settlement"||(terminal==="capture"&&String(providerStatus.fraud_status||"").toLowerCase()==="accept")){
-     await supabaseAdmin.from("df_store_orders").update({payment_status:"paid",paid_at:new Date().toISOString(),provider_transaction_id:providerStatus.transaction_id||null,updated_at:new Date().toISOString()}).eq("id",order.id).eq("provider_order_id",order.provider_order_id);
+     const paidAt=new Date().toISOString();
+     await supabaseAdmin.from("df_store_orders").update({payment_status:"paid",paid_at:paidAt,provider_transaction_id:providerStatus.transaction_id||null,updated_at:paidAt}).eq("id",order.id).eq("provider_order_id",order.provider_order_id);
+     await supabaseAdmin.from("df_store_payment_attempts").update({payment_status:"paid",paid_at:paidAt,provider_transaction_id:providerStatus.transaction_id||null,provider_payload:providerStatus,updated_at:paidAt}).eq("provider_order_id",order.provider_order_id);
+     await supabaseAdmin.from("df_store_purchase_reservations").update({reservation_status:"paid",updated_at:paidAt}).eq("order_id",order.id);
      return reply({error:"Pembayaran ternyata sudah berhasil. Muat ulang riwayat pesanan."},409);
     }
     return reply({error:"Transaksi kartu sedang diproses dan tidak aman untuk diganti. Periksa status pembayaran terlebih dahulu."},409);
@@ -104,7 +107,10 @@ export async function POST(request,{params}){
    if(!statusResponse.ok)return reply({error:"Status pembayaran terakhir belum dapat diverifikasi. Muat ulang beberapa saat lagi."},502);
    if(!["expire","deny","cancel","failure"].includes(terminal)){
     if(terminal==="settlement"||(terminal==="capture"&&String(providerStatus.fraud_status||"").toLowerCase()==="accept")){
-     await supabaseAdmin.from("df_store_orders").update({payment_status:"paid",paid_at:new Date().toISOString(),provider_transaction_id:providerStatus.transaction_id||null,updated_at:new Date().toISOString()}).eq("id",order.id).eq("provider_order_id",order.provider_order_id);
+     const paidAt=new Date().toISOString();
+     await supabaseAdmin.from("df_store_orders").update({payment_status:"paid",paid_at:paidAt,provider_transaction_id:providerStatus.transaction_id||null,updated_at:paidAt}).eq("id",order.id).eq("provider_order_id",order.provider_order_id);
+     await supabaseAdmin.from("df_store_payment_attempts").update({payment_status:"paid",paid_at:paidAt,provider_transaction_id:providerStatus.transaction_id||null,provider_payload:providerStatus,updated_at:paidAt}).eq("provider_order_id",order.provider_order_id);
+     await supabaseAdmin.from("df_store_purchase_reservations").update({reservation_status:"paid",updated_at:paidAt}).eq("order_id",order.id);
      return reply({error:"Pembayaran ternyata sudah berhasil. Muat ulang riwayat pesanan."},409);
     }
     return reply({error:"Transaksi sebelumnya belum benar-benar berakhir. Silakan periksa status pembayaran terlebih dahulu."},409);
