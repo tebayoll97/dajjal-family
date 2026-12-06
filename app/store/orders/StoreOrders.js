@@ -255,7 +255,11 @@ export default function StoreOrders(){
    </div>
 
    {!authReady?
-    <div className={styles.bottomNote} style={{padding:16,marginBottom:20}} aria-live="polite">Memeriksa status akun Google...</div>
+    <div className={styles.accountCheckCard} role="status" aria-live="polite">
+     <span className={styles.accountCheckIcon}><SvgIcon name="shield-check" size="21px"/></span>
+     <span className={styles.accountCheckCopy}><strong>Memeriksa akun</strong><small>Menghubungkan sesi Google Anda...</small></span>
+     <span className={styles.loadingSpinner} aria-hidden="true"/>
+    </div>
     :!user?
     <div className={styles.bottomNote} style={{padding:20,marginBottom:20}}>
      <h2 style={{fontSize:21,margin:"0 0 8px"}}>Belanja sebagai tamu</h2>
@@ -285,8 +289,15 @@ export default function StoreOrders(){
    <div className={styles.orderTabs}>
     {tabs.map(item=><button key={item.id} type="button" onClick={()=>setTab(item.id)} aria-pressed={tab===item.id} className={tab===item.id?styles.orderTabActive:styles.orderTab}>{item.label}</button>)}
    </div>
-   {error?<p className={styles.error}>{error}</p>:null}
-   {loading?<p>Memuat pesanan...</p>:visible.length?
+   {error?<div className={styles.ordersLoadError} role="alert"><p className={styles.error}>{error}</p><button type="button" onClick={refresh} className={styles.ordersRetryButton}><SvgIcon name="refresh-cw" size="15px"/> Coba Lagi</button></div>:null}
+   {loading?<div className={styles.ordersSkeletonList} role="status" aria-label="Memuat daftar pesanan">
+    {[0,1].map(item=><div className={styles.orderSkeletonCard} key={item} aria-hidden="true">
+     <div className={styles.orderSkeletonHead}><span/><i/></div>
+     <div className={styles.orderSkeletonAction}/>
+     <div className={styles.orderSkeletonDetails}><span/><div><i/><i/></div></div>
+    </div>)}
+    <span className={styles.ordersLoadingCaption}>Menyiapkan riwayat pesanan...</span>
+   </div>:visible.length?
     <div style={{display:"grid",gap:14}}>
      {visible.map((order,index)=>{
       const expanded=!!expandedOrders[order.order_code];
