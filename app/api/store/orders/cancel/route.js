@@ -1,16 +1,17 @@
 import {NextResponse} from "next/server";
 import {supabaseAdmin} from "@/lib/supabaseAdmin";
 import {getStoreUser} from "@/lib/storeAuth";
+import {verifyGuestOrderToken} from "@/lib/storeGuestAccess";
 export const runtime="nodejs";export const dynamic="force-dynamic";
 const headers={"Cache-Control":"private, no-store, max-age=0"};
 const reply=(data,status=200)=>NextResponse.json(data,{status,headers});
 export async function POST(request){try{
  const body=await request.json();const orderCode=typeof body.orderCode==="string"?body.orderCode.trim():"";
  const {user,error:authError}=await getStoreUser(request);if(authError)return reply({error:authError},401);
- const {data:order,error}=await supabaseAdmin.from("df_store_orders").select("id,order_code,provider_order_id,user_id,payment_status").eq("order_code",orderCode).maybeSingle();
+ const {data:order,error}=await supabaseAdmin.from("df_store_orders").select("id,order_code,provider_order_id,user_id,customer_email,customer_phone,guest_access_token_hash,payment_status").eq("order_code",orderCode).maybeSingle();
  if(error||!order)return reply({error:"Pesanan tidak ditemukan."},404);
  if(order.user_id){if(!user||user.id!==order.user_id)return reply({error:"Pesanan tidak ditemukan."},404);}
- else{ /* Guest order codes are high-entropy references; confirmation is handled by the Store dialog. */ }
+ else{const email=String(body.email||"").trim().toLowerCase();const phone=String(body.phone||"").replace(/[^0-9+]/g,"");const emailOk=!!email&&email===String(order.customer_email||"").trim().toLowerCase();const phoneOk=!!phone&&phone===String(order.customer_phone||"").replace(/[^0-9+]/g,"");const authorized=order.guest_access_token_hash?verifyGuestOrderToken(order,request,body):(emailOk||phoneOk);if(!authorized)return reply({error:"Pesanan tidak ditemukan. Periksa akses pesanan tamu."},404);}
  if(order.payment_status==="paid")return reply({error:"Pesanan sudah dibayar dan tidak dapat dibatalkan."},409);
  if(order.payment_status!=="pending")return reply({error:"Pesanan ini sudah tidak menunggu pembayaran."},409);
  const serverKey=process.env.MIDTRANS_SERVER_KEY;if(!serverKey)return reply({error:"Pembatalan pembayaran belum tersedia. Hubungi admin."},503);
