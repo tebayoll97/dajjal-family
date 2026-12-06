@@ -1,6 +1,7 @@
 import {NextResponse} from "next/server";
 import {supabaseAdmin} from "@/lib/supabaseAdmin";
 import {getStoreUser} from "@/lib/storeAuth";
+import {verifyGuestOrderToken} from "@/lib/storeGuestAccess";
 
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
@@ -15,7 +16,7 @@ export async function POST(request){
   if(!/^DFS-[A-Z0-9-]{12,80}$/.test(orderCode))return reply({error:"Kode pesanan tidak valid."},400);
   const {user,error:authError}=await getStoreUser(request);
   if(authError)return reply({error:authError},401);
-  const {data:order,error}=await supabaseAdmin.from("df_store_orders").select("id,order_code,user_id,customer_email,customer_phone,payment_status").eq("order_code",orderCode).maybeSingle();
+  const {data:order,error}=await supabaseAdmin.from("df_store_orders").select("id,order_code,user_id,customer_email,customer_phone,guest_access_token_hash,payment_status").eq("order_code",orderCode).maybeSingle();
   if(error||!order)return reply({error:"Pesanan tidak ditemukan."},404);
   const isGuest=!order.user_id;
   if(order.user_id){
@@ -23,7 +24,7 @@ export async function POST(request){
   }else{
    const email=String(body.email||"").trim().toLowerCase(),phone=cleanPhone(body.phone);
    const storedEmail=String(order.customer_email||"").trim().toLowerCase(),storedPhone=cleanPhone(order.customer_phone);
-   if(!(email&&storedEmail&&email===storedEmail)&&!(phone&&storedPhone&&phone===storedPhone))return reply({error:"Pesanan tidak ditemukan. Data kontak checkout tidak cocok."},404);
+   const authorized=order.guest_access_token_hash?verifyGuestOrderToken(order,request,body):((email&&storedEmail&&email===storedEmail)||(phone&&storedPhone&&phone===storedPhone));if(!authorized)return reply({error:"Pesanan tidak ditemukan. Akses pesanan tamu tidak cocok."},404);
   }
   if(!["failed","expired"].includes(order.payment_status))return reply({error:"Hanya pesanan gagal atau kedaluwarsa yang dapat dihapus."},409);
   // The order_items foreign key uses ON DELETE CASCADE. A conditional parent delete
