@@ -2,7 +2,7 @@
 import {useEffect,useState} from "react";
 import Link from "next/link";
 import {supabase} from "@/lib/supabase";
-import {getLocalOrders} from "../../store-orders-db";
+import {getLocalOrders,removeCartProducts} from "../../store-orders-db";
 import styles from "../../store.module.css";
 const labels={pending:"Menunggu pembayaran",paid:"Pembayaran terverifikasi",failed:"Pembayaran gagal",expired:"Waktu pembayaran berakhir",cancelled:"Pesanan dibatalkan"};
 const money=v=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(v||0));
@@ -18,7 +18,7 @@ export default function OrderAccess({orderCode}){
   if(localOrder?.customer_email)headers["x-store-order-email"]=localOrder.customer_email;else if(localOrder?.customer_phone)params.set("phone",localOrder.customer_phone);
   const r=await fetch("/api/store/orders/"+encodeURIComponent(orderCode)+(params.size?"?"+params.toString():""),{headers,cache:"no-store"});const d=await r.json();
   if(!r.ok)throw new Error(d.error||"Pesanan tidak ditemukan.");
-  if(!active)return;setOrder(d.order);setError("");
+  if(!active)return;setOrder(d.order);setError("");if(d.order.payment_status==="paid"){removeCartProducts((d.order.items||[]).map(item=>item.product_id).filter(Boolean)).catch(()=>{});}
   if(d.order.payment_status==="paid"&&!loaded){setLoading(true);const dl=await fetch("/api/store/download",{method:"POST",headers:{"Content-Type":"application/json",...headers},body:JSON.stringify({orderCode,email:localOrder?.customer_email,phone:localOrder?.customer_email?undefined:localOrder?.customer_phone}),cache:"no-store"});const result=await dl.json();if(active){if(dl.ok)setDownloads(result.downloads||[]);else setError(result.error||"File belum tersedia.");setLoaded(true);setLoading(false);}}
  }catch(e){if(active)setError(e.message||"Informasi pesanan belum dapat dimuat.");}}
  refresh();timer=window.setInterval(refresh,7000);return()=>{active=false;window.clearInterval(timer);};
