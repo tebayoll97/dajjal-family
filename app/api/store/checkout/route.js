@@ -203,6 +203,17 @@ export async function POST(request){
   }
   const {error:updateError}=await supabaseAdmin.from("df_store_orders").update({snap_token:gatewayData.token,snap_redirect_url:gatewayData.redirect_url||null,updated_at:new Date().toISOString()}).eq("id",order.id);
   if(updateError)return json({error:"Transaksi dibuat, tetapi status checkout belum dapat disimpan. Hubungi admin dengan kode "+orderCode+"."},500);
+  const {error:attemptError}=await supabaseAdmin.from("df_store_payment_attempts").insert({
+   order_id:order.id,provider_order_id:orderCode,attempt_number:1,amount,snap_token:gatewayData.token,
+   snap_redirect_url:gatewayData.redirect_url||null,payment_status:"pending"
+  });
+  if(attemptError){
+   await fetch((production?"https://api.midtrans.com":"https://api.sandbox.midtrans.com")+"/v2/"+encodeURIComponent(orderCode)+"/cancel",{method:"POST",headers:{Authorization:"Basic "+auth,Accept:"application/json"},cache:"no-store",signal:AbortSignal.timeout(8000)}).catch(()=>{});
+   await supabaseAdmin.from("df_store_orders").update({payment_status:"failed",updated_at:new Date().toISOString()}).eq("id",order.id).eq("payment_status","pending");
+   await supabaseAdmin.from("df_store_purchase_reservations").update({reservation_status:"released",updated_at:new Date().toISOString()}).eq("order_id",order.id);
+   console.error("Store payment attempt could not be recorded:",{orderCode,error:attemptError});
+   return json({error:"Sesi pembayaran belum dapat diamankan. Pesanan belum bisa dibayar; silakan coba kembali."},500);
+  }
   return json({order_code:orderCode,snap_token:gatewayData.token,redirect_url:gatewayData.redirect_url||null,is_production:production,items:ordered.map(p=>({product_title:p.title,line_total:Number(p.price)}))});
  }catch(error){console.error("Store checkout error:",error);return json({error:"Terjadi kesalahan saat memproses pembayaran."},500);}
 }
