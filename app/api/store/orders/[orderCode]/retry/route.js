@@ -1,4 +1,4 @@
-import {randomBytes} from "node:crypto";
+import {createHash,randomBytes} from "node:crypto";
 import {NextResponse} from "next/server";
 import {supabaseAdmin} from "@/lib/supabaseAdmin";
 import {getStoreUser} from "@/lib/storeAuth";
@@ -142,6 +142,12 @@ export async function POST(request,{params}){
    await fetch(apiBase+"/v2/"+encodeURIComponent(providerOrderId)+"/cancel",{method:"POST",headers:{Authorization:auth,Accept:"application/json"},cache:"no-store",signal:AbortSignal.timeout(8000)}).catch(()=>{});
    if(changeMarkerSet)await clearChangeInProgress();
    return reply({error:"Status pesanan berubah saat pembayaran ulang dibuat. Muat ulang riwayat pesanan."},409);
+  }
+  const ownerKey=order.user_id?"account:"+order.user_id:"guest:"+createHash("md5").update(String(order.customer_email||"").trim().toLowerCase()).digest("hex");
+  const reservationRows=items.filter(item=>item.product_id).map(item=>({owner_key:ownerKey,product_id:item.product_id,order_id:order.id,reservation_status:"pending",updated_at:new Date().toISOString()}));
+  if(reservationRows.length){
+   const {error:reservationError}=await supabaseAdmin.from("df_store_purchase_reservations").upsert(reservationRows,{onConflict:"owner_key,product_id"});
+   if(reservationError)console.error("Store retry reservation refresh failed:",{orderCode:order.order_code,error:reservationError});
   }
   return reply({order_code:order.order_code,snap_token:gatewayData.token,redirect_url:gatewayData.redirect_url,is_production:production});
  }catch(error){
