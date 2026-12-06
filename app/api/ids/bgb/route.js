@@ -80,6 +80,9 @@ export async function POST(request) {
       if (rosterError) return fail("Unable to verify participants.", 500);
       const memberMap = new Map((roster || []).map((member) => [member.id, member]));
       const selectedIds = new Set();
+      const mainCount = rows.filter((row) => ["utama", "participating"].includes(row.participation_status)).length;
+      const reserveCount = rows.filter((row) => row.participation_status === "cadangan").length;
+      if (mainCount > 20 || reserveCount > 10) return fail("BGB participant limit exceeded: maximum 20 main and 10 reserve members.");
       for (const row of rows) {
         if (!memberMap.has(row.member_id) || selectedIds.has(row.member_id) || ![null,"utama","cadangan","participating","not_participating"].includes(row.participation_status)) return fail("Participant list contains invalid or duplicate members.");
         selectedIds.add(row.member_id);
@@ -117,6 +120,9 @@ export async function POST(request) {
       if (rosterError) return fail("Unable to verify alliance members.", 500);
       const rosterMap = new Map((roster || []).map((member) => [member.id, member]));
       const seen = new Set();
+      const mainCount = rows.filter((row) => ["utama", "participating"].includes(row.participation_status)).length;
+      const reserveCount = rows.filter((row) => row.participation_status === "cadangan").length;
+      if (mainCount > 20 || reserveCount > 10) return fail("BGB participant limit exceeded: maximum 20 main and 10 reserve members.");
       for (const row of rows) {
         if (!rosterMap.has(row.member_id) || seen.has(row.member_id) || ![null,"utama","cadangan","participating"].includes(row.participation_status)) return fail("Participant list contains invalid members or statuses.");
         seen.add(row.member_id);
