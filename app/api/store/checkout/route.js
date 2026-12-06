@@ -39,6 +39,26 @@ export async function POST(request){
   const ordered=productIds.map(id=>products.find(p=>p.id===id)).filter(Boolean);
   const amount=ordered.reduce((sum,p)=>sum+Number(p.price),0);
   if(!Number.isSafeInteger(amount)||amount<1||ordered.some(p=>!Number.isSafeInteger(Number(p.price))||Number(p.price)<1))return json({error:"Harga atau total pembayaran tidak valid."},400);
+  // Reuse the same checkout session before checking product ownership. This handles
+  // network retries without creating a second order or losing the guest's access token.
+  const {data:sessionOrder,error:sessionLookupError}=await supabaseAdmin.from("df_store_orders")
+   .select("id,order_code,amount,snap_token,snap_redirect_url,payment_status,user_id,customer_email,guest_access_token_hash")
+   .eq("checkout_session_id",checkoutSessionId).maybeSingle();
+  if(sessionLookupError)return json({error:"Sesi checkout belum dapat diperiksa. Coba lagi."},503);
+  if(sessionOrder){
+   const sameOwner=user?sessionOrder.user_id===user.id:
+    !sessionOrder.user_id&&cleanEmail(sessionOrder.customer_email)===customerEmail&&sessionOrder.guest_access_token_hash===guestTokenHash(guestAccessToken);
+   if(!sameOwner)return json({error:"Sesi checkout tidak dapat digunakan untuk pembeli ini."},403);
+   const {data:sessionItems,error:sessionItemsError}=await supabaseAdmin.from("df_store_order_items").select("product_id").eq("order_id",sessionOrder.id);
+   const saved=[...(sessionItems||[])].map(item=>item.product_id).filter(Boolean).sort();
+   const requested=[...productIds].sort();
+   if(sessionItemsError||saved.length!==requested.length||saved.some((id,index)=>id!==requested[index])||Number(sessionOrder.amount)!==amount)
+    return json({error:"Isi checkout berubah. Mulai checkout baru dari halaman produk atau keranjang."},409);
+   if(sessionOrder.payment_status==="paid")return json({code:"PRODUCT_ALREADY_PURCHASED",error:"Produk sudah dibeli.",message:"Kamu sudah memiliki produk ini.",payment_status:"paid",order_code:sessionOrder.order_code,order_url:"/order/"+encodeURIComponent(sessionOrder.order_code),orders_url:"/orders"},409);
+   if(sessionOrder.snap_token)return json({order_code:sessionOrder.order_code,snap_token:sessionOrder.snap_token,redirect_url:snapUrl(sessionOrder,process.env.MIDTRANS_IS_PRODUCTION==="true"),is_production:process.env.MIDTRANS_IS_PRODUCTION==="true",reused:true,items:ordered.map(p=>({product_title:p.title,line_total:Number(p.price)}))});
+   return json({error:"Pesanan dengan sesi ini sedang disiapkan. Tunggu beberapa detik lalu coba kembali."},409);
+  }
+
   // Reject a repeat purchase before creating a new Midtrans transaction.
   // Account ownership is keyed by auth user; guest history is matched by normalized checkout email.
   const existingOrdersQuery=supabaseAdmin.from("df_store_orders")
