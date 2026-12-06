@@ -54,7 +54,8 @@ export async function POST(request){
    const requested=[...productIds].sort();
    if(sessionItemsError||saved.length!==requested.length||saved.some((id,index)=>id!==requested[index])||Number(sessionOrder.amount)!==amount)
     return json({error:"Isi checkout berubah. Mulai checkout baru dari halaman produk atau keranjang."},409);
-   if(sessionOrder.payment_status==="paid")return json({code:"PRODUCT_ALREADY_PURCHASED",error:"Produk sudah dibeli.",message:"Kamu sudah memiliki produk ini.",payment_status:"paid",order_code:sessionOrder.order_code,order_url:"/order/"+encodeURIComponent(sessionOrder.order_code),orders_url:"/orders"},409);
+   if(sessionOrder.payment_status==="paid")return json({code:"PRODUCT_ALREADY_PURCHASED",error:"Produk sudah dibeli.",message:"Kamu sudah memiliki produk ini.",payment_status:"paid",order_code:sessionOrder.order_code,order_url:"/order/"+encodeURIComponent(sessionOrder.order_code),orders_url:"/orders",conflicting_products:ordered.map(p=>p.title)},409);
+   if(sessionOrder.payment_status!=="pending")return json({code:"ORDER_NOT_PENDING",error:"Sesi pesanan ini sudah tidak aktif. Buka Pesanan Saya untuk melihat status dan membuat pembayaran baru jika diperlukan.",message:"Sesi pembayaran tidak lagi aktif.",payment_status:sessionOrder.payment_status,order_code:sessionOrder.order_code,order_url:"/order/"+encodeURIComponent(sessionOrder.order_code),orders_url:"/orders",conflicting_products:ordered.map(p=>p.title)},409);
    if(sessionOrder.snap_token)return json({order_code:sessionOrder.order_code,snap_token:sessionOrder.snap_token,redirect_url:snapUrl(sessionOrder,process.env.MIDTRANS_IS_PRODUCTION==="true"),is_production:process.env.MIDTRANS_IS_PRODUCTION==="true",reused:true,items:ordered.map(p=>({product_title:p.title,line_total:Number(p.price)}))});
    return json({error:"Pesanan dengan sesi ini sedang disiapkan. Tunggu beberapa detik lalu coba kembali."},409);
   }
