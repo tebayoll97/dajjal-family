@@ -6,7 +6,7 @@ import styles from "../store.module.css";
 import {notifyStore} from "@/app/components/ui/StoreToast";
 import SvgIcon from "@/app/components/ui/SvgIcon";
 import {ConfirmDialog} from "@/app/components/ui/ConfirmDialog";
-import {syncGuestOrders,getLocalOrders,updateLocalOrder,removeLocalOrder} from "../store-orders-db";
+import {syncGuestOrders,getLocalOrders,updateLocalOrder,removeLocalOrder,removeCartProducts} from "../store-orders-db";
 
 const tabs=[{id:"all",label:"Semua"},{id:"pending",label:"Menunggu"},{id:"paid",label:"Berhasil"},{id:"other",label:"Lainnya"}];
 const labels={pending:"Menunggu pembayaran",paid:"Pembayaran sukses",failed:"Pembayaran gagal",expired:"Kedaluwarsa",cancelled:"Dibatalkan"};
@@ -52,7 +52,7 @@ export default function StoreOrders(){
     const data=await response.json();
     if(sequence!==refreshSequence.current)return;
     if(!response.ok)throw new Error(data.error||"Riwayat akun gagal dimuat.");
-    setOrders(data.orders||[]);
+    setOrders(data.orders||[]);const paidProductIds=(data.orders||[]).filter(order=>order.payment_status==="paid").flatMap(order=>(order.items||[]).map(item=>item.product_id).filter(Boolean));if(paidProductIds.length)await removeCartProducts(paidProductIds).catch(()=>{});
     setError("");
    }else{
     guestSyncUser.current="";
@@ -69,7 +69,7 @@ export default function StoreOrders(){
       const response=await fetch("/api/store/orders/"+encodeURIComponent(localOrder.order_code)+(params.size?"?"+params.toString():""),{headers,cache:"no-store"});
       const data=await response.json();
       if(!response.ok||!data.order)return localOrder;
-      const updated={...localOrder,...data.order,items:data.order.items?.length?data.order.items:localOrder.items};
+      const updated={...localOrder,...data.order,items:data.order.items?.length?data.order.items:localOrder.items};if(updated.payment_status==="paid")await removeCartProducts((updated.items||[]).map(item=>item.product_id).filter(Boolean)).catch(()=>{});
       await updateLocalOrder(localOrder.order_code,updated).catch(()=>{});
       return updated;
      }catch(_){return localOrder;}
