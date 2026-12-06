@@ -39,7 +39,7 @@ export async function POST(request){
   // Reject a repeat purchase before creating a new Midtrans transaction.
   // Account ownership is keyed by auth user; guest history is matched by normalized checkout email.
   const existingOrdersQuery=supabaseAdmin.from("df_store_orders")
-   .select("id,order_code,payment_status,created_at")
+   .select("id,order_code,provider_order_id,amount,payment_status,created_at")
    .in("payment_status",["paid","pending"])
    .order("created_at",{ascending:false})
    .limit(100);
@@ -54,12 +54,42 @@ export async function POST(request){
    if(existingItemsError)return json({error:"Status produk belum dapat diperiksa. Coba lagi beberapa saat."},503);
    const matching=(existingItems||[]).map(item=>({...item,order:existingOrders.find(order=>order.id===item.order_id)}))
     .filter(item=>item.order);
-   if(matching.length){
-    const conflict=matching[0];
-    const paid=matching.find(item=>item.order.payment_status==="paid");
+   // Refresh pending candidates with Midtrans before blocking a new checkout, so stale
+   // pending rows that actually expired do not trap the buyer in a dead-end.
+   const apiBase=process.env.MIDTRANS_IS_PRODUCTION==="true"?"https://api.midtrans.com":"https://api.sandbox.midtrans.com";
+   const midtransAuth="Basic "+Buffer.from(serverKey+":").toString("base64");
+   for(const candidate of [...new Map(matching.filter(item=>item.order.payment_status==="pending").map(item=>[item.order.id,item.order])).values()]){
+    if(!candidate.provider_order_id)continue;
+    try{
+     const statusResponse=await fetch(apiBase+"/v2/"+encodeURIComponent(candidate.provider_order_id)+"/status",{
+      headers:{Authorization:midtransAuth,Accept:"application/json"},cache:"no-store",signal:AbortSignal.timeout(8000)
+     });
+     const gateway=await statusResponse.json().catch(()=>({}));
+     if(!statusResponse.ok||String(gateway.order_id||"")!==candidate.provider_order_id)continue;
+     if(process.env.MIDTRANS_MERCHANT_ID&&gateway.merchant_id!==process.env.MIDTRANS_MERCHANT_ID)continue;
+     if(Math.round(Number(gateway.gross_amount))!==Number(candidate.amount))continue;
+     const status=String(gateway.transaction_status||"").toLowerCase();
+     const fraud=String(gateway.fraud_status||"").toLowerCase();
+     const next=status==="settlement"||(status==="capture"&&fraud==="accept")?"paid":
+      status==="expire"?"expired":status==="cancel"?"cancelled":
+      status==="deny"||status==="failure"?"failed":"pending";
+     if(next!=="pending"){
+      const now=new Date().toISOString();
+      const {data:updated}=await supabaseAdmin.from("df_store_orders").update({
+       payment_status:next,provider_transaction_id:gateway.transaction_id||null,payment_type:gateway.payment_type||null,
+       provider_payload:gateway,updated_at:now,...(next==="paid"?{paid_at:now}:{})
+      }).eq("id",candidate.id).eq("provider_order_id",candidate.provider_order_id).eq("payment_status","pending").select("id").maybeSingle();
+      if(updated)candidate.payment_status=next;
+     }
+    }catch(statusError){console.warn("Store duplicate checkout status check deferred:",candidate.order_code,statusError?.message||statusError);}
+   }
+   const activeMatching=matching.filter(item=>["paid","pending"].includes(item.order.payment_status));
+   if(activeMatching.length){
+    const conflict=activeMatching[0];
+    const paid=activeMatching.find(item=>item.order.payment_status==="paid");
     const selected=paid||conflict;
     const isPaid=selected.order.payment_status==="paid";
-    const uniqueTitles=[...new Set(matching.map(item=>item.product_title).filter(Boolean))];
+    const uniqueTitles=[...new Set(activeMatching.map(item=>item.product_title).filter(Boolean))];
     return json({
      code:isPaid?"PRODUCT_ALREADY_PURCHASED":"PRODUCT_PAYMENT_PENDING",
      error:isPaid
