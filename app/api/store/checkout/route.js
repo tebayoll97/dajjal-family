@@ -82,7 +82,13 @@ export async function POST(request){
        payment_status:next,provider_transaction_id:gateway.transaction_id||null,payment_type:gateway.payment_type||null,
        provider_payload:gateway,updated_at:now,...(next==="paid"?{paid_at:now}:{})
       }).eq("id",candidate.id).eq("provider_order_id",candidate.provider_order_id).eq("payment_status","pending").select("id").maybeSingle();
-      if(updated)candidate.payment_status=next;
+      if(updated){
+       candidate.payment_status=next;
+       if(next==="paid"||["expired","cancelled","failed"].includes(next)){
+        await supabaseAdmin.from("df_store_purchase_reservations")
+         .update({reservation_status:next==="paid"?"paid":"released",updated_at:now}).eq("order_id",candidate.id);
+       }
+      }
      }
     }catch(statusError){console.warn("Store duplicate checkout status check deferred:",candidate.order_code,statusError?.message||statusError);}
    }
