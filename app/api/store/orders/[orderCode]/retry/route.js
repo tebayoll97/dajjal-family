@@ -131,6 +131,19 @@ export async function POST(request,{params}){
   });
   const gatewayData=await gatewayResponse.json().catch(()=>({}));
   if(!gatewayResponse.ok||!gatewayData.token||!gatewayData.redirect_url){if(changeMarkerSet)await clearChangeInProgress();return reply({error:"Midtrans belum dapat membuat sesi pembayaran baru. Coba lagi nanti."},502);}
+  const {data:lastAttempt}=await supabaseAdmin.from("df_store_payment_attempts").select("attempt_number").eq("order_id",order.id).order("attempt_number",{ascending:false}).limit(1).maybeSingle();
+  const attemptNumber=Number(lastAttempt?.attempt_number||0)+1;
+  const {error:attemptInsertError}=await supabaseAdmin.from("df_store_payment_attempts").insert({
+   order_id:order.id,provider_order_id:providerOrderId,attempt_number:attemptNumber,amount,
+   snap_token:gatewayData.token,snap_redirect_url:gatewayData.redirect_url,payment_status:"pending",
+   provider_payload:{retry_of:order.provider_order_id,reason:isPendingChange?"payment_method_change":"payment_retry"}
+  });
+  if(attemptInsertError){
+   await fetch(apiBase+"/v2/"+encodeURIComponent(providerOrderId)+"/cancel",{method:"POST",headers:{Authorization:auth,Accept:"application/json"},cache:"no-store",signal:AbortSignal.timeout(8000)}).catch(()=>{});
+   if(changeMarkerSet)await clearChangeInProgress();
+   console.error("Store retry attempt could not be recorded:",attemptInsertError);
+   return reply({error:"Sesi pembayaran belum dapat diamankan. Coba lagi beberapa saat."},500);
+  }
   const {data:updated,error:updateError}=await supabaseAdmin.from("df_store_orders").update({
    provider_order_id:providerOrderId,snap_token:gatewayData.token,snap_redirect_url:gatewayData.redirect_url,
    payment_status:"pending",provider_transaction_id:null,payment_type:null,paid_at:null,provider_payload:{retry_of:order.provider_order_id,verified_status:terminal,reason:isPendingChange?"payment_method_change":"payment_retry"},
