@@ -57,7 +57,7 @@ export async function POST(request){
    if(sessionOrder.payment_status==="paid")return json({code:"PRODUCT_ALREADY_PURCHASED",error:"Produk sudah dibeli.",message:"Kamu sudah memiliki produk ini.",payment_status:"paid",order_code:sessionOrder.order_code,order_url:"/order/"+encodeURIComponent(sessionOrder.order_code),orders_url:"/orders",conflicting_products:ordered.map(p=>p.title)},409);
    if(sessionOrder.payment_status!=="pending")return json({code:"ORDER_NOT_PENDING",error:"Sesi pesanan ini sudah tidak aktif. Buka Pesanan Saya untuk melihat status dan membuat pembayaran baru jika diperlukan.",message:"Sesi pembayaran tidak lagi aktif.",payment_status:sessionOrder.payment_status,order_code:sessionOrder.order_code,order_url:"/order/"+encodeURIComponent(sessionOrder.order_code),orders_url:"/orders",conflicting_products:ordered.map(p=>p.title)},409);
    if(sessionOrder.snap_token)return json({order_code:sessionOrder.order_code,snap_token:sessionOrder.snap_token,redirect_url:snapUrl(sessionOrder,process.env.MIDTRANS_IS_PRODUCTION==="true"),is_production:process.env.MIDTRANS_IS_PRODUCTION==="true",reused:true,items:ordered.map(p=>({product_title:p.title,line_total:Number(p.price)}))});
-   return json({error:"Pesanan dengan sesi ini sedang disiapkan. Tunggu beberapa detik lalu coba kembali."},409);
+   return json({code:"CHECKOUT_SESSION_PREPARING",error:"Pesanan sedang disiapkan. Buka Pesanan Saya untuk memeriksa statusnya.",message:"Sesi pembayaran sedang diproses.",payment_status:"pending",order_code:sessionOrder.order_code,order_url:"/order/"+encodeURIComponent(sessionOrder.order_code),orders_url:"/orders",conflicting_products:ordered.map(p=>p.title)},409);
   }
 
   // Reject a repeat purchase before creating a new Midtrans transaction.
