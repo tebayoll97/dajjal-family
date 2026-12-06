@@ -57,7 +57,7 @@ select owner_key, product_id, order_id,
   case when payment_status = 'paid' then 'paid' else 'pending' end
 from candidates
 where rn = 1
-on conflict (owner_key, product_id) do nothing;
+on conflict do nothing;
 
 alter table public.df_store_purchase_reservations enable row level security;
 revoke all on public.df_store_purchase_reservations from anon, authenticated;
