@@ -16,9 +16,12 @@ create table if not exists public.df_store_purchase_reservations (
   reservation_status text not null default 'pending'
     check (reservation_status in ('pending','paid','released')),
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now(),
-  constraint df_store_purchase_reservations_owner_product_key unique(owner_key, product_id)
+  updated_at timestamptz not null default now()
 );
+
+create unique index if not exists df_store_purchase_reservations_active_owner_product_key
+  on public.df_store_purchase_reservations(owner_key, product_id)
+  where reservation_status in ('pending','paid');
 
 create index if not exists df_store_purchase_reservations_order_idx
   on public.df_store_purchase_reservations(order_id);
