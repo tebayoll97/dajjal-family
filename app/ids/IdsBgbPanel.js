@@ -5,6 +5,15 @@ import { Button, Card, EmptyState, SvgIcon } from "@/app/components/ui";
 
 const ZONE = "Etc/GMT+2";
 const rankOrder = { R5: 0, R4: 1, R3: 2, R2: 3, R1: 4 };
+const MAIN_LIMIT = 20;
+const RESERVE_LIMIT = 10;
+function participantCounts(participants = []) {
+  return participants.reduce((counts, person) => {
+    if (["utama", "participating"].includes(person.participation_status)) counts.main += 1;
+    if (person.participation_status === "cadangan") counts.reserve += 1;
+    return counts;
+  }, { main: 0, reserve: 0 });
+}
 function serverDateInputValue() {
   const parts = new Intl.DateTimeFormat("en-CA", { timeZone: ZONE, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
   const p = Object.fromEntries(parts.map((x) => [x.type, x.value]));
@@ -24,8 +33,8 @@ function formatServerTime(value, language) {
   return new Intl.DateTimeFormat(language === "en" ? "en-GB" : "id-ID", { timeZone: ZONE, dateStyle: "medium", timeStyle: "short" }).format(new Date(value)) + (language === "en" ? " Server Time" : " Waktu Server");
 }
 const labels = {
-  id: { register:"Daftarkan Pemain", date:"Tanggal pertandingan", team:"Tim", opponentPlaceholder:"Nama aliansi lawan", submit:"DAFTARKAN", participating:"Utama", reserve:"Cadangan", empty:"Belum ada riwayat pertandingan.", edit:"Edit Partisipasi", result:"Hasil Pertandingan", win:"Menang", loss:"Kalah", save:"Simpan perubahan", cancel:"Batal", teamA:"TIM A", teamB:"TIM B", own:"IDS", vs:"VS", completed:"Selesai", scheduled:"Terdaftar", noStatus:"Belum ditentukan", teamsPanel:"Tim BGB", historyPanel:"Riwayat", chooseResult:"Pilih hasil pertandingan", confirmTitle:"Konfirmasi hasil pertandingan", confirmQuestion:"Simpan hasil pertandingan ini?", yes:"Ya", no:"Tidak", teamRosterEmpty:"Belum ada daftar peserta untuk tim ini.", formEditTitle:"Perbarui partisipasi pemain" },
-  en: { register:"Register Players", date:"Match date", team:"Team", opponentPlaceholder:"Opponent alliance name", submit:"REGISTER", participating:"Main", reserve:"Reserve", empty:"No match history yet.", edit:"Edit Participation", result:"Match Result", win:"Win", loss:"Loss", save:"Save changes", cancel:"Cancel", teamA:"TEAM A", teamB:"TEAM B", own:"IDS", vs:"VS", completed:"Completed", scheduled:"Registered", noStatus:"Not set", teamsPanel:"BGB Teams", historyPanel:"History", chooseResult:"Choose match result", confirmTitle:"Confirm match result", confirmQuestion:"Save this match result?", yes:"Yes", no:"No", teamRosterEmpty:"No registered players for this team yet.", formEditTitle:"Update player participation" },
+  id: { register:"Daftarkan Pemain", date:"Tanggal pertandingan", team:"Tim", opponentPlaceholder:"Nama aliansi lawan", submit:"DAFTARKAN", participating:"Utama", reserve:"Cadangan", empty:"Belum ada riwayat pertandingan.", edit:"Edit Partisipasi", result:"Hasil Pertandingan", win:"Menang", loss:"Kalah", save:"Simpan perubahan", cancel:"Batal", teamA:"TIM A", teamB:"TIM B", own:"IDS", vs:"VS", completed:"Selesai", scheduled:"Terdaftar", noStatus:"Belum ditentukan", teamsPanel:"Tim BGB", historyPanel:"Riwayat", chooseResult:"Pilih hasil pertandingan", confirmTitle:"Konfirmasi hasil pertandingan", confirmQuestion:"Simpan hasil pertandingan ini?", yes:"Ya", no:"Tidak", teamRosterEmpty:"Belum ada daftar peserta untuk tim ini.", formEditTitle:"Perbarui partisipasi pemain", mainLimit:"Utama", reserveLimit:"Cadangan", participantLimitError:"Maksimal 20 anggota utama dan 10 anggota cadangan." },
+  en: { register:"Register Players", date:"Match date", team:"Team", opponentPlaceholder:"Opponent alliance name", submit:"REGISTER", participating:"Main", reserve:"Reserve", empty:"No match history yet.", edit:"Edit Participation", result:"Match Result", win:"Win", loss:"Loss", save:"Save changes", cancel:"Cancel", teamA:"TEAM A", teamB:"TEAM B", own:"IDS", vs:"VS", completed:"Completed", scheduled:"Registered", noStatus:"Not set", teamsPanel:"BGB Teams", historyPanel:"History", chooseResult:"Choose match result", confirmTitle:"Confirm match result", confirmQuestion:"Save this match result?", yes:"Yes", no:"No", teamRosterEmpty:"No registered players for this team yet.", formEditTitle:"Update player participation", mainLimit:"Main", reserveLimit:"Reserve", participantLimitError:"Maximum 20 main members and 10 reserve members." },
 };
 
 export default function IdsBgbPanel({ accessToken = "", language = "id" }) {
@@ -92,10 +101,16 @@ export default function IdsBgbPanel({ accessToken = "", language = "id" }) {
   const latestTeamMatch = (key) => teamMatches(key)[0] || null;
   const visibleTeamMatch = (key) => { const matches = teamMatches(key); return matches.find((match) => match.status !== "completed") || matches.find((match) => match.status === "completed") || null; };
   const formMembers = data.members;
+  const liveCounts = useMemo(() => participantCounts(Object.entries(statuses).map(([member_id, participation_status]) => ({ member_id, participation_status }))), [statuses]);
 
   async function submitForm(event) {
     event.preventDefault();
     const participants = formMembers.map((m)=>({member_id:m.id,participation_status:statuses[m.id] || null}));
+    const counts = participantCounts(participants);
+    if (counts.main > MAIN_LIMIT || counts.reserve > RESERVE_LIMIT) {
+      setError(t.participantLimitError);
+      return;
+    }
     if (editing) {
       await send({action:"edit_participation",match_id:editing.id,participants}, "teams");
     } else {
@@ -124,8 +139,8 @@ export default function IdsBgbPanel({ accessToken = "", language = "id" }) {
           {formMembers.map((member)=><div className="ids-bgb-participant" key={member.id}>
             <div><strong>{member.nickname}</strong><small>{member.alliance_rank}</small></div>
             <div className="ids-bgb-radio-group ids-bgb-checkbox-group">
-              <label><input type="checkbox" checked={statuses[member.id]==="utama"} onChange={()=>setStatuses((s)=>({...s,[member.id]:s[member.id]==="utama"?"":"utama"}))}/>{t.participating}</label>
-              <label><input type="checkbox" checked={statuses[member.id]==="cadangan"} onChange={()=>setStatuses((s)=>({...s,[member.id]:s[member.id]==="cadangan"?"":"cadangan"}))}/>{t.reserve}</label>
+              <label><input type="checkbox" checked={statuses[member.id]==="utama"} disabled={saving||(statuses[member.id]!=="utama"&&liveCounts.main>=MAIN_LIMIT)} onChange={()=>setStatuses((s)=>({...s,[member.id]:s[member.id]==="utama"?"":"utama"}))}/>{t.participating}</label>
+              <label><input type="checkbox" checked={statuses[member.id]==="cadangan"} disabled={saving||(statuses[member.id]!=="cadangan"&&liveCounts.reserve>=RESERVE_LIMIT)} onChange={()=>setStatuses((s)=>({...s,[member.id]:s[member.id]==="cadangan"?"":"cadangan"}))}/>{t.reserve}</label>
             </div>
           </div>)}
         </div>
