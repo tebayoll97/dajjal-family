@@ -168,7 +168,7 @@ export async function POST(request){
      .select("id,order_code,amount,snap_token,snap_redirect_url,payment_status,user_id,customer_email")
      .eq("checkout_session_id",checkoutSessionId).maybeSingle();
     if(existingError||!existing)return json({error:"Checkout sedang diproses. Tunggu sebentar lalu coba lagi."},409);
-    const sameOwner=user?existing.user_id===user.id:!existing.user_id&&cleanEmail(existing.customer_email)===customerEmail;
+    const sameOwner=user?existing.user_id===user.id:!existing.user_id&&cleanEmail(existing.customer_email)===customerEmail&&existing.guest_access_token_hash===guestTokenHash(guestAccessToken);
     if(!sameOwner)return json({error:"Sesi checkout tidak dapat digunakan untuk akun ini."},403);
     const {data:existingItems,error:existingItemsError}=await supabaseAdmin.from("df_store_order_items").select("product_id").eq("order_id",existing.id);
     const savedIds=(existingItems||[]).map(x=>x.product_id).filter(Boolean).sort();
