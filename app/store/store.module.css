@@ -585,3 +585,8 @@
 .checkoutFeedbackProducts{display:grid;gap:4px;padding-top:9px;border-top:1px solid var(--df-border)}
 .checkoutFeedbackProducts span{color:var(--df-text-secondary);font-size:10px;line-height:1.4}
 .checkoutFeedbackProducts strong{color:var(--df-text);font-size:11px;line-height:1.55;overflow-wrap:anywhere}
+
+
+/* Product ownership states for catalog and detail Add to Cart controls. */
+.catalogAddButton:disabled,.addCartButton:disabled{opacity:.72;cursor:not-allowed;filter:saturate(.72)}
+.catalogAddButton.ownedProductButton,.addCartButton.ownedProductButton{border-color:rgba(74,222,128,.42);background:rgba(22,163,74,.14);color:#86efac}
