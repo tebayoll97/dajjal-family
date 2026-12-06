@@ -102,6 +102,12 @@ async function reconcilePendingOrder(order) {
     }
 
     if (updated) {
+      if(updated.payment_status==="paid"||["expired","cancelled","failed"].includes(updated.payment_status)){
+        const reservationStatus=updated.payment_status==="paid"?"paid":"released";
+        const {error:reservationError}=await supabaseAdmin.from("df_store_purchase_reservations")
+          .update({reservation_status:reservationStatus,updated_at:now}).eq("order_id",order.id);
+        if(reservationError)console.error("Store reservation reconciliation failed:",{orderCode:order.order_code,error:reservationError});
+      }
       console.info("Midtrans status reconciled.", {
         orderCode: order.order_code,
         paymentStatus: updated.payment_status,
