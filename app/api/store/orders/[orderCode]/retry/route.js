@@ -115,6 +115,11 @@ export async function POST(request,{params}){
   if(itemError||!items?.length){if(changeMarkerSet)await clearChangeInProgress();return reply({error:"Detail pesanan tidak tersedia untuk pembayaran ulang."},409);}
   const amount=items.reduce((sum,item)=>sum+Number(item.line_total||0),0);
   if(!Number.isSafeInteger(amount)||amount<1||amount!==Number(order.amount)){if(changeMarkerSet)await clearChangeInProgress();return reply({error:"Total pesanan tidak valid. Hubungi admin toko."},409);}
+  const previousAttemptStatus=terminal==="expire"?"expired":terminal==="deny"||terminal==="failure"?"failed":terminal==="cancel"?"cancelled":null;
+  if(previousAttemptStatus){
+   await supabaseAdmin.from("df_store_payment_attempts").update({payment_status:previousAttemptStatus,updated_at:new Date().toISOString()})
+    .eq("provider_order_id",order.provider_order_id).neq("payment_status","paid");
+  }
   const providerOrderId="DFS-R-"+Date.now().toString(36).toUpperCase()+"-"+randomBytes(5).toString("hex").toUpperCase();
   const siteUrl=(process.env.STORE_PUBLIC_URL||"https://store.dajjalfamily.com").replace(/\/$/,"");
   const customerEmail=String(order.customer_email||"").trim().toLowerCase();
@@ -153,6 +158,7 @@ export async function POST(request,{params}){
   if(updateError||!updated){
    // Best-effort cancellation prevents an orphaned second charge if the order changed concurrently.
    await fetch(apiBase+"/v2/"+encodeURIComponent(providerOrderId)+"/cancel",{method:"POST",headers:{Authorization:auth,Accept:"application/json"},cache:"no-store",signal:AbortSignal.timeout(8000)}).catch(()=>{});
+   await supabaseAdmin.from("df_store_payment_attempts").update({payment_status:"cancelled",updated_at:new Date().toISOString()}).eq("provider_order_id",providerOrderId);
    if(changeMarkerSet)await clearChangeInProgress();
    return reply({error:"Status pesanan berubah saat pembayaran ulang dibuat. Muat ulang riwayat pesanan."},409);
   }
