@@ -6,6 +6,7 @@ import {getLocalOrders} from "./store-orders-db";
 export function useStoreProductAccess(products=[]){
  const [status,setStatus]=useState({});
  const [loading,setLoading]=useState(true);
+ const [accessError,setAccessError]=useState("");
  const productIds=products.map(product=>product.id).filter(Boolean);
  const key=productIds.slice().sort().join("|");
  const refresh=useCallback(async()=>{
@@ -21,9 +22,11 @@ export function useStoreProductAccess(products=[]){
    const data=await response.json().catch(()=>({}));
    if(!response.ok)throw new Error(data.error||"Status produk belum dapat diperiksa.");
    setStatus(data.products||{});
+   setAccessError("");
   }catch(error){
    console.warn("Store product ownership check unavailable:",error?.message||error);
    setStatus({});
+   setAccessError(error?.message||"Status produk belum dapat diperiksa.");
   }finally{setLoading(false);}
  },[key]);
  useEffect(()=>{
@@ -33,5 +36,5 @@ export function useStoreProductAccess(products=[]){
   window.addEventListener("focus",onFocus);
   return()=>{listener.subscription.unsubscribe();window.removeEventListener("focus",onFocus);};
  },[refresh]);
- return {productAccess:status,productAccessLoading:loading,refreshProductAccess:refresh};
+ return {productAccess:status,productAccessLoading:loading,productAccessError:accessError,refreshProductAccess:refresh};
 }
