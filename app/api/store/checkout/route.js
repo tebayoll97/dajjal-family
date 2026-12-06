@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { getStoreUser } from "@/lib/storeAuth";
+import { guestTokenHash } from "@/lib/storeGuestAccess";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 const PRIVATE_HEADERS = { "Cache-Control": "private, no-store, max-age=0" };
@@ -28,6 +29,8 @@ export async function POST(request){
   if(!productIds.length||customerName.length<2)return json({error:"Periksa nama dan produk yang dipilih."},400);
   if(!validEmail(customerEmail))return json({error:"Masukkan alamat email yang valid."},400);
   if(user&&suppliedEmail&&suppliedEmail!==customerEmail)return json({error:"Email akun tidak sesuai dengan sesi login."},400);
+  const guestAccessToken=user?null:String(body.guestAccessToken||"").trim();
+  if(!user&&(!guestAccessToken||guestAccessToken.length<32||guestAccessToken.length>256))return json({error:"Sesi akses pesanan tamu tidak valid. Muat ulang checkout."},400);
   const serverKey=process.env.MIDTRANS_SERVER_KEY;
   const clientKey=process.env.MIDTRANS_CLIENT_KEY||process.env.NEXT_PUBLIC_MIDTRANS_CLIENT_KEY;
   if(!serverKey||!clientKey)return json({error:"Konfigurasi pembayaran Midtrans belum lengkap. Silakan hubungi admin toko."},503);
@@ -112,7 +115,7 @@ export async function POST(request){
 
   const {data:order,error:orderError}=await supabaseAdmin.from("df_store_orders").insert({
    checkout_session_id:checkoutSessionId,order_code:orderCode,customer_name:customerName,customer_email:customerEmail,customer_phone:null,
-   user_id:user?.id||null,amount,currency:"IDR",payment_provider:"midtrans",provider_order_id:orderCode,payment_status:"pending"
+   user_id:user?.id||null,guest_access_token_hash:user?null:guestTokenHash(guestAccessToken),amount,currency:"IDR",payment_provider:"midtrans",provider_order_id:orderCode,payment_status:"pending"
   }).select("id,order_code,amount,snap_token,snap_redirect_url,user_id,customer_email").single();
 
   if(orderError||!order){
