@@ -64,7 +64,7 @@ export default function StoreOrders(){
      try{
       const params=new URLSearchParams();
       const headers={};
-      if(localOrder.customer_email)headers["x-store-order-email"]=localOrder.customer_email;
+      if(localOrder.guest_access_token)headers["x-store-guest-token"]=localOrder.guest_access_token;else if(localOrder.customer_email)headers["x-store-order-email"]=localOrder.customer_email;
       else if(localOrder.customer_phone)params.set("phone",localOrder.customer_phone);
       const response=await fetch("/api/store/orders/"+encodeURIComponent(localOrder.order_code)+(params.size?"?"+params.toString():""),{headers,cache:"no-store"});
       const data=await response.json();
@@ -132,7 +132,7 @@ export default function StoreOrders(){
  async function cancel(order){
   setBusy(order.order_code);
   try{
-   const headers={"Content-Type":"application/json",...await authHeaders()};
+   const headers={"Content-Type":"application/json",...await authHeaders(),...(order.guest_access_token?{"x-store-guest-token":order.guest_access_token}:{})};
    const response=await fetch("/api/store/orders/cancel",{
     method:"POST",
     headers,
@@ -160,7 +160,7 @@ export default function StoreOrders(){
  async function retryPayment(order,changeMethod=false){
   setBusy(order.order_code);
   try{
-   const headers={"Content-Type":"application/json",...await authHeaders()};
+   const headers={"Content-Type":"application/json",...await authHeaders(),...(order.guest_access_token?{"x-store-guest-token":order.guest_access_token}:{})};
    const response=await fetch("/api/store/orders/"+encodeURIComponent(order.order_code)+"/retry",{
     method:"POST",headers,
     body:JSON.stringify({email:order.customer_email,phone:order.customer_email?undefined:order.customer_phone,changeMethod}),
@@ -179,7 +179,7 @@ export default function StoreOrders(){
  async function deleteOrder(order){
   setBusy("delete:"+order.order_code);
   try{
-   const headers={"Content-Type":"application/json",...await authHeaders()};
+   const headers={"Content-Type":"application/json",...await authHeaders(),...(order.guest_access_token?{"x-store-guest-token":order.guest_access_token}:{})};
    const response=await fetch("/api/store/orders/delete",{method:"POST",headers,body:JSON.stringify({orderCode:order.order_code,email:order.customer_email,phone:order.customer_email?undefined:order.customer_phone}),cache:"no-store"});
    const data=await response.json().catch(()=>({}));
    if(!response.ok)throw new Error(data.error||"Riwayat pesanan gagal dihapus.");
@@ -195,7 +195,7 @@ export default function StoreOrders(){
  async function loadDownloads(order){
   setBusy(order.order_code);
   try{
-   const headers={"Content-Type":"application/json",...await authHeaders()};
+   const headers={"Content-Type":"application/json",...await authHeaders(),...(order.guest_access_token?{"x-store-guest-token":order.guest_access_token}:{})};
    const response=await fetch("/api/store/download",{
     method:"POST",
     headers,
@@ -218,7 +218,7 @@ export default function StoreOrders(){
   if(!pending.length)return;
   Promise.all(pending.map(async order=>{
    try{
-    const headers={"Content-Type":"application/json",...await authHeaders()};
+    const headers={"Content-Type":"application/json",...await authHeaders(),...(order.guest_access_token?{"x-store-guest-token":order.guest_access_token}:{})};
     const response=await fetch("/api/store/download",{
      method:"POST",
      headers,
