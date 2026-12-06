@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { getStoreUser } from "@/lib/storeAuth";
 import { storeDriveImageUrl } from "@/lib/storeDriveMedia";
+import { verifyGuestOrderToken } from "@/lib/storeGuestAccess";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -47,6 +48,22 @@ async function reconcilePendingOrder(order) {
     const gateway = await response.json().catch(() => ({}));
 
     if (!response.ok) {
+      // Snap can return 404 when the buyer never selected a payment method.
+      // The checkout token expires after two hours; release its reservation then.
+      const ageMs=Date.now()-new Date(order.created_at||0).getTime();
+      if(response.status===404&&Number.isFinite(ageMs)&&ageMs>=2*60*60*1000){
+        const now=new Date().toISOString();
+        const {data:expired}=await supabaseAdmin.from("df_store_orders").update({
+          payment_status:"expired",updated_at:now
+        }).eq("id",order.id).eq("provider_order_id",order.provider_order_id).eq("payment_status","pending")
+          .select("id").maybeSingle();
+        if(expired){
+          await supabaseAdmin.from("df_store_payment_attempts").update({payment_status:"expired",updated_at:now})
+            .eq("provider_order_id",order.provider_order_id).neq("payment_status","paid");
+          await supabaseAdmin.from("df_store_purchase_reservations").update({reservation_status:"released",updated_at:now}).eq("order_id",order.id);
+          return {...order,payment_status:"expired",snap_redirect_url:null,snap_token:null};
+        }
+      }
       console.warn("Midtrans status reconciliation returned non-2xx.", {
         orderCode: order.order_code,
         status: response.status,
@@ -101,6 +118,18 @@ async function reconcilePendingOrder(order) {
     }
 
     if (updated) {
+      const {error:attemptSyncError}=await supabaseAdmin.from("df_store_payment_attempts").update({
+        payment_status:updated.payment_status,provider_transaction_id:gateway.transaction_id||null,
+        payment_type:gateway.payment_type||null,provider_payload:gateway,updated_at:now,
+        ...(updated.payment_status==="paid"?{paid_at:updated.paid_at||now}:{})
+      }).eq("provider_order_id",order.provider_order_id);
+      if(attemptSyncError)console.error("Store payment attempt reconciliation failed:",{orderCode:order.order_code,error:attemptSyncError});
+      if(updated.payment_status==="paid"||["expired","cancelled","failed"].includes(updated.payment_status)){
+        const reservationStatus=updated.payment_status==="paid"?"paid":"released";
+        const {error:reservationError}=await supabaseAdmin.from("df_store_purchase_reservations")
+          .update({reservation_status:reservationStatus,updated_at:now}).eq("order_id",order.id);
+        if(reservationError)console.error("Store reservation reconciliation failed:",{orderCode:order.order_code,error:reservationError});
+      }
       console.info("Midtrans status reconciled.", {
         orderCode: order.order_code,
         paymentStatus: updated.payment_status,
@@ -132,7 +161,7 @@ export async function GET(request, { params }) {
 
   const { data: storedOrder, error } = await supabaseAdmin
     .from("df_store_orders")
-    .select("id,order_code,provider_order_id,user_id,customer_phone,customer_email,payment_status,amount,currency,created_at,paid_at,snap_redirect_url,snap_token,provider_payload")
+    .select("id,order_code,provider_order_id,user_id,customer_phone,customer_email,guest_access_token_hash,payment_status,amount,currency,created_at,paid_at,snap_redirect_url,snap_token,provider_payload")
     .eq("order_code", code)
     .maybeSingle();
 
@@ -150,7 +179,10 @@ export async function GET(request, { params }) {
     const email = (request.headers.get("x-store-order-email") || searchParams.get("email") || "").trim().toLowerCase();
     const emailMatches = !!email && email === String(storedOrder.customer_email || "").trim().toLowerCase();
     const legacyPhoneMatches = !!phone && phone.replace(/[^0-9+]/g, "") === String(storedOrder.customer_phone || "").replace(/[^0-9+]/g, "");
-    if (!emailMatches && !legacyPhoneMatches) {
+    const authorized = storedOrder.guest_access_token_hash
+      ? verifyGuestOrderToken(storedOrder, request)
+      : (emailMatches || legacyPhoneMatches);
+    if (!authorized) {
       return NextResponse.json({ error: "Pesanan tidak ditemukan. Periksa data kontak saat checkout." }, { status: 404, headers });
     }
   }

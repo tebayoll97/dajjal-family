@@ -2,7 +2,7 @@
 import {useEffect,useState} from "react";
 import Link from "next/link";
 import {supabase} from "@/lib/supabase";
-import {getLocalOrders} from "../../store-orders-db";
+import {getLocalOrders,removeCartProducts} from "../../store-orders-db";
 import styles from "../../store.module.css";
 const labels={pending:"Menunggu pembayaran",paid:"Pembayaran terverifikasi",failed:"Pembayaran gagal",expired:"Waktu pembayaran berakhir",cancelled:"Pesanan dibatalkan"};
 const money=v=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(v||0));
@@ -15,10 +15,10 @@ export default function OrderAccess({orderCode}){
   const localOrder=(local||[]).find(x=>x.order_code===orderCode);
   const params=new URLSearchParams();
   const headers={};if(current&&session?.access_token)headers.Authorization="Bearer "+session.access_token;
-  if(localOrder?.customer_email)headers["x-store-order-email"]=localOrder.customer_email;else if(localOrder?.customer_phone)params.set("phone",localOrder.customer_phone);
+  if(localOrder?.guest_access_token)headers["x-store-guest-token"]=localOrder.guest_access_token;else if(localOrder?.customer_email)headers["x-store-order-email"]=localOrder.customer_email;else if(localOrder?.customer_phone)params.set("phone",localOrder.customer_phone);
   const r=await fetch("/api/store/orders/"+encodeURIComponent(orderCode)+(params.size?"?"+params.toString():""),{headers,cache:"no-store"});const d=await r.json();
   if(!r.ok)throw new Error(d.error||"Pesanan tidak ditemukan.");
-  if(!active)return;setOrder(d.order);setError("");
+  if(!active)return;setOrder(d.order);setError("");if(d.order.payment_status==="paid"){removeCartProducts((d.order.items||[]).map(item=>item.product_id).filter(Boolean)).catch(()=>{});}
   if(d.order.payment_status==="paid"&&!loaded){setLoading(true);const dl=await fetch("/api/store/download",{method:"POST",headers:{"Content-Type":"application/json",...headers},body:JSON.stringify({orderCode,email:localOrder?.customer_email,phone:localOrder?.customer_email?undefined:localOrder?.customer_phone}),cache:"no-store"});const result=await dl.json();if(active){if(dl.ok)setDownloads(result.downloads||[]);else setError(result.error||"File belum tersedia.");setLoaded(true);setLoading(false);}}
  }catch(e){if(active)setError(e.message||"Informasi pesanan belum dapat dimuat.");}}
  refresh();timer=window.setInterval(refresh,7000);return()=>{active=false;window.clearInterval(timer);};
@@ -32,6 +32,7 @@ export default function OrderAccess({orderCode}){
    const localOrder=(local||[]).find(x=>x.order_code===orderCode);
    const headers={"Content-Type":"application/json"};
    if(current&&session?.access_token)headers.Authorization="Bearer "+session.access_token;
+   if(localOrder?.guest_access_token)headers["x-store-guest-token"]=localOrder.guest_access_token;
    const response=await fetch("/api/store/orders/"+encodeURIComponent(orderCode)+"/retry",{
     method:"POST",headers,
     body:JSON.stringify({email:localOrder?.customer_email,phone:localOrder?.customer_email?undefined:localOrder?.customer_phone,changeMethod:true}),
@@ -56,7 +57,7 @@ export default function OrderAccess({orderCode}){
    const [{data:{session}},local]=await Promise.all([supabase.auth.getSession(),getLocalOrders()]);
    const current=session?.user&&!session.user.is_anonymous?session.user:null;
    const localOrder=(local||[]).find(x=>x.order_code===orderCode);
-   const headers={"Content-Type":"application/json"};if(current&&session?.access_token)headers.Authorization="Bearer "+session.access_token;
+   const headers={"Content-Type":"application/json"};if(current&&session?.access_token)headers.Authorization="Bearer "+session.access_token;if(localOrder?.guest_access_token)headers["x-store-guest-token"]=localOrder.guest_access_token;
    const response=await fetch("/api/store/orders/"+encodeURIComponent(orderCode)+"/retry",{method:"POST",headers,body:JSON.stringify({email:localOrder?.customer_email,phone:localOrder?.customer_email?undefined:localOrder?.customer_phone}),cache:"no-store"});
    const result=await response.json();if(!response.ok)throw new Error(result.error||"Pembayaran ulang belum dapat dibuat.");
    if(!result.redirect_url)throw new Error("Sesi pembayaran baru tidak memiliki tautan tujuan.");

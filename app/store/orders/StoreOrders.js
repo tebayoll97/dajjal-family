@@ -6,7 +6,7 @@ import styles from "../store.module.css";
 import {notifyStore} from "@/app/components/ui/StoreToast";
 import SvgIcon from "@/app/components/ui/SvgIcon";
 import {ConfirmDialog} from "@/app/components/ui/ConfirmDialog";
-import {syncGuestOrders,getLocalOrders,updateLocalOrder,removeLocalOrder} from "../store-orders-db";
+import {syncGuestOrders,getLocalOrders,updateLocalOrder,removeLocalOrder,removeCartProducts} from "../store-orders-db";
 
 const tabs=[{id:"all",label:"Semua"},{id:"pending",label:"Menunggu"},{id:"paid",label:"Berhasil"},{id:"other",label:"Lainnya"}];
 const labels={pending:"Menunggu pembayaran",paid:"Pembayaran sukses",failed:"Pembayaran gagal",expired:"Kedaluwarsa",cancelled:"Dibatalkan"};
@@ -52,7 +52,7 @@ export default function StoreOrders(){
     const data=await response.json();
     if(sequence!==refreshSequence.current)return;
     if(!response.ok)throw new Error(data.error||"Riwayat akun gagal dimuat.");
-    setOrders(data.orders||[]);
+    setOrders(data.orders||[]);const paidProductIds=(data.orders||[]).filter(order=>order.payment_status==="paid").flatMap(order=>(order.items||[]).map(item=>item.product_id).filter(Boolean));if(paidProductIds.length)await removeCartProducts(paidProductIds).catch(()=>{});
     setError("");
    }else{
     guestSyncUser.current="";
@@ -64,12 +64,12 @@ export default function StoreOrders(){
      try{
       const params=new URLSearchParams();
       const headers={};
-      if(localOrder.customer_email)headers["x-store-order-email"]=localOrder.customer_email;
+      if(localOrder.guest_access_token)headers["x-store-guest-token"]=localOrder.guest_access_token;else if(localOrder.customer_email)headers["x-store-order-email"]=localOrder.customer_email;
       else if(localOrder.customer_phone)params.set("phone",localOrder.customer_phone);
       const response=await fetch("/api/store/orders/"+encodeURIComponent(localOrder.order_code)+(params.size?"?"+params.toString():""),{headers,cache:"no-store"});
       const data=await response.json();
       if(!response.ok||!data.order)return localOrder;
-      const updated={...localOrder,...data.order,items:data.order.items?.length?data.order.items:localOrder.items};
+      const updated={...localOrder,...data.order,items:data.order.items?.length?data.order.items:localOrder.items};if(updated.payment_status==="paid")await removeCartProducts((updated.items||[]).map(item=>item.product_id).filter(Boolean)).catch(()=>{});
       await updateLocalOrder(localOrder.order_code,updated).catch(()=>{});
       return updated;
      }catch(_){return localOrder;}
@@ -132,7 +132,7 @@ export default function StoreOrders(){
  async function cancel(order){
   setBusy(order.order_code);
   try{
-   const headers={"Content-Type":"application/json",...await authHeaders()};
+   const headers={"Content-Type":"application/json",...await authHeaders(),...(order.guest_access_token?{"x-store-guest-token":order.guest_access_token}:{})};
    const response=await fetch("/api/store/orders/cancel",{
     method:"POST",
     headers,
@@ -160,7 +160,7 @@ export default function StoreOrders(){
  async function retryPayment(order,changeMethod=false){
   setBusy(order.order_code);
   try{
-   const headers={"Content-Type":"application/json",...await authHeaders()};
+   const headers={"Content-Type":"application/json",...await authHeaders(),...(order.guest_access_token?{"x-store-guest-token":order.guest_access_token}:{})};
    const response=await fetch("/api/store/orders/"+encodeURIComponent(order.order_code)+"/retry",{
     method:"POST",headers,
     body:JSON.stringify({email:order.customer_email,phone:order.customer_email?undefined:order.customer_phone,changeMethod}),
@@ -179,7 +179,7 @@ export default function StoreOrders(){
  async function deleteOrder(order){
   setBusy("delete:"+order.order_code);
   try{
-   const headers={"Content-Type":"application/json",...await authHeaders()};
+   const headers={"Content-Type":"application/json",...await authHeaders(),...(order.guest_access_token?{"x-store-guest-token":order.guest_access_token}:{})};
    const response=await fetch("/api/store/orders/delete",{method:"POST",headers,body:JSON.stringify({orderCode:order.order_code,email:order.customer_email,phone:order.customer_email?undefined:order.customer_phone}),cache:"no-store"});
    const data=await response.json().catch(()=>({}));
    if(!response.ok)throw new Error(data.error||"Riwayat pesanan gagal dihapus.");
@@ -195,7 +195,7 @@ export default function StoreOrders(){
  async function loadDownloads(order){
   setBusy(order.order_code);
   try{
-   const headers={"Content-Type":"application/json",...await authHeaders()};
+   const headers={"Content-Type":"application/json",...await authHeaders(),...(order.guest_access_token?{"x-store-guest-token":order.guest_access_token}:{})};
    const response=await fetch("/api/store/download",{
     method:"POST",
     headers,
@@ -218,7 +218,7 @@ export default function StoreOrders(){
   if(!pending.length)return;
   Promise.all(pending.map(async order=>{
    try{
-    const headers={"Content-Type":"application/json",...await authHeaders()};
+    const headers={"Content-Type":"application/json",...await authHeaders(),...(order.guest_access_token?{"x-store-guest-token":order.guest_access_token}:{})};
     const response=await fetch("/api/store/download",{
      method:"POST",
      headers,
