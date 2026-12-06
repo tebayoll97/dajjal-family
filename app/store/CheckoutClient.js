@@ -50,7 +50,16 @@ export default function CheckoutClient({products=[],mode="cart",embedded=false,c
     {!compact?(user?<p className={styles.emailHint}>Login sebagai <strong>{email}</strong>. Riwayat pesanan tersimpan di akun dan dapat dibuka dari perangkat lain.</p>:<p className={styles.emailHint}>Belanja sebagai tamu. Email digunakan bersama kode pesanan untuk akses pesanan.</p>):null}
     <label>Nama lengkap<input value={name} onChange={e=>{if(!user||!name){setName(e.target.value);if(!user)saveBuyerProfile({name:e.target.value,email}).catch(()=>{});}}} readOnly={!!user&&!!name} required minLength={2} maxLength={100} autoComplete="name" placeholder="Nama lengkap"/></label>
     {user?<small className={styles.checkoutAccountEmail}>Email akun: <strong>{email}</strong></small>:<label>Email<input type="email" inputMode="email" value={email} onChange={e=>{setEmail(e.target.value);saveBuyerProfile({name,email:e.target.value}).catch(()=>{});}} required maxLength={254} autoComplete="email" placeholder="nama@email.com"/></label>}
-    {error?<div className={styles.error} role="alert"><p>{error}</p>{errorLink?<><p><Link href={errorLink.href}>{errorLink.label}</Link>{errorLink.orderHref?<> · <Link href={errorLink.orderHref}>Lihat Detail Pesanan</Link></>:null}</p>{errorLink.products?.length?<small>Produk terkait: {errorLink.products.join(", ")}</small>:null}</>:null}</div>:null}
+    {error?<div className={styles.error+ " "+styles.checkoutFeedback} role="alert" aria-live="polite">
+     <p className={styles.checkoutFeedbackMessage}>{error}</p>
+     {errorLink?<>
+      <nav className={styles.checkoutFeedbackLinks} aria-label="Tautan pesanan">
+       <Link href={errorLink.href}>{errorLink.label}</Link>
+       {errorLink.orderHref?<Link href={errorLink.orderHref}>Lihat Detail Pesanan</Link>:null}
+      </nav>
+      {errorLink.products?.length?<div className={styles.checkoutFeedbackProducts}><span>Produk terkait</span><strong>{errorLink.products.join(", ")}</strong></div>:null}
+     </>:null}
+    </div>:null}
     <button className={styles.payButton} disabled={busy||!profileReady}>{busy?"Menyiapkan pembayaran...":compact?"Lanjut Bayar":"Lanjut ke metode pembayaran"}</button>
     {!compact?<small className={styles.paymentNote}>Pembayaran diproses aman oleh Midtrans. Produk digital tersedia setelah pembayaran terverifikasi.</small>:null}
     </fieldset>
