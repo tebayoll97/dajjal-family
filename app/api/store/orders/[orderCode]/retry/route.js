@@ -165,8 +165,13 @@ export async function POST(request,{params}){
   const ownerKey=order.user_id?"account:"+order.user_id:"guest:"+createHash("md5").update(String(order.customer_email||"").trim().toLowerCase()).digest("hex");
   const reservationRows=items.filter(item=>item.product_id).map(item=>({owner_key:ownerKey,product_id:item.product_id,order_id:order.id,reservation_status:"pending",updated_at:new Date().toISOString()}));
   if(reservationRows.length){
-   const {error:reservationError}=await supabaseAdmin.from("df_store_purchase_reservations").upsert(reservationRows,{onConflict:"owner_key,product_id"});
-   if(reservationError)console.error("Store retry reservation refresh failed:",{orderCode:order.order_code,error:reservationError});
+   const {data:refreshedReservations,error:reservationUpdateError}=await supabaseAdmin.from("df_store_purchase_reservations")
+    .update({reservation_status:"pending",updated_at:new Date().toISOString()}).eq("order_id",order.id).select("product_id");
+   if(reservationUpdateError)console.error("Store retry reservation refresh failed:",{orderCode:order.order_code,error:reservationUpdateError});
+   else if(!refreshedReservations?.length){
+    const {error:reservationInsertError}=await supabaseAdmin.from("df_store_purchase_reservations").insert(reservationRows);
+    if(reservationInsertError)console.error("Store retry reservation insert failed:",{orderCode:order.order_code,error:reservationInsertError});
+   }
   }
   return reply({order_code:order.order_code,snap_token:gatewayData.token,redirect_url:gatewayData.redirect_url,is_production:production});
  }catch(error){
