@@ -561,3 +561,12 @@
 /* Store toast must remain viewport-fixed and horizontally centered on every breakpoint. */
 .df-store-theme .df-store-toast-layer{position:fixed!important;top:max(12px,calc(env(safe-area-inset-top,0px) + 12px));left:0;right:0;width:100%;margin-inline:auto;display:flex;justify-content:center;align-items:flex-start;z-index:9999;padding-inline:var(--df-space-3);pointer-events:none}
 .df-store-theme .df-store-toast{margin-inline:auto}
+
+
+/* Store toast with a separate action link for purchase status guidance. */
+.df-store-theme .df-store-toast__content{display:grid;gap:5px;flex:1;min-width:0}
+.df-store-theme .df-store-toast__content>span{color:var(--df-text);font-size:12px;line-height:1.55}
+.df-store-theme .df-store-toast__link{width:max-content;max-width:100%;color:var(--df-primary);font-size:12px;font-weight:800;line-height:1.45;text-decoration:underline;text-decoration-color:currentColor;text-underline-offset:3px;overflow-wrap:anywhere}
+.df-store-theme .df-store-toast__link:hover{color:var(--df-text)}
+.df-store-theme .df-store-toast__timer{animation-duration:2s}
+.df-store-theme .df-store-toast__timer[style*="3000ms"]{animation-duration:3s}
