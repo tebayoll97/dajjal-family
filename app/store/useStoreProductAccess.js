@@ -7,9 +7,9 @@ export function useStoreProductAccess(products=[]){
  const [status,setStatus]=useState({});
  const [loading,setLoading]=useState(true);
  const [accessError,setAccessError]=useState("");
- const productIds=products.map(product=>product.id).filter(Boolean);
- const key=productIds.slice().sort().join("|");
+ const key=products.map(product=>product.id).filter(Boolean).sort().join("|");
  const refresh=useCallback(async()=>{
+  const productIds=key?key.split("|"):[];
   setLoading(true);
   try{
    const [{data:{session}},localOrders]=await Promise.all([supabase.auth.getSession(),getLocalOrders().catch(()=>[])]);
