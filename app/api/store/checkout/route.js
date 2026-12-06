@@ -36,6 +36,47 @@ export async function POST(request){
   const ordered=productIds.map(id=>products.find(p=>p.id===id)).filter(Boolean);
   const amount=ordered.reduce((sum,p)=>sum+Number(p.price),0);
   if(!Number.isSafeInteger(amount)||amount<1||ordered.some(p=>!Number.isSafeInteger(Number(p.price))||Number(p.price)<1))return json({error:"Harga atau total pembayaran tidak valid."},400);
+  // Reject a repeat purchase before creating a new Midtrans transaction.
+  // Account ownership is keyed by auth user; guest history is matched by normalized checkout email.
+  const existingOrdersQuery=supabaseAdmin.from("df_store_orders")
+   .select("id,order_code,payment_status,created_at")
+   .in("payment_status",["paid","pending"])
+   .order("created_at",{ascending:false})
+   .limit(100);
+  const {data:existingOrders,error:existingOrdersError}=user
+   ?await existingOrdersQuery.eq("user_id",user.id)
+   :await existingOrdersQuery.is("user_id",null).eq("customer_email",customerEmail);
+  if(existingOrdersError)return json({error:"Status kepemilikan produk belum dapat diperiksa. Coba lagi beberapa saat."},503);
+  if(existingOrders?.length){
+   const existingOrderIds=existingOrders.map(item=>item.id);
+   const {data:existingItems,error:existingItemsError}=await supabaseAdmin.from("df_store_order_items")
+    .select("order_id,product_id,product_title").in("order_id",existingOrderIds).in("product_id",productIds);
+   if(existingItemsError)return json({error:"Status produk belum dapat diperiksa. Coba lagi beberapa saat."},503);
+   const matching=(existingItems||[]).map(item=>({...item,order:existingOrders.find(order=>order.id===item.order_id)}))
+    .filter(item=>item.order);
+   if(matching.length){
+    const conflict=matching[0];
+    const paid=matching.find(item=>item.order.payment_status==="paid");
+    const selected=paid||conflict;
+    const isPaid=selected.order.payment_status==="paid";
+    const uniqueTitles=[...new Set(matching.map(item=>item.product_title).filter(Boolean))];
+    return json({
+     code:isPaid?"PRODUCT_ALREADY_PURCHASED":"PRODUCT_PAYMENT_PENDING",
+     error:isPaid
+      ?"Produk sudah dibeli. Buka Pesanan Saya untuk melihat produk dan akses unduhan."
+      :"Produk ini masih memiliki pesanan yang menunggu pembayaran. Lanjutkan dari riwayat pesanan agar tidak membuat tagihan ganda.",
+     message:isPaid
+      ?"Kamu sudah memiliki produk ini."
+      :"Pembayaran untuk produk ini belum diselesaikan.",
+     payment_status:selected.order.payment_status,
+     order_code:selected.order.order_code,
+     order_url:"/order/"+encodeURIComponent(selected.order.order_code),
+     orders_url:"/orders",
+     conflicting_products:uniqueTitles
+    },409);
+   }
+  }
+
   const production=process.env.MIDTRANS_IS_PRODUCTION==="true";
   const orderCode="DFS-"+Date.now().toString(36).toUpperCase()+"-"+randomBytes(16).toString("hex").toUpperCase();
 
