@@ -635,3 +635,14 @@
   .ids-bottom-navigation.ui-bottom-navigation{--df-bottom-nav-padding-x:.2rem}
   .ids-bottom-navigation.ui-bottom-navigation>.ui-bottom-navigation-item{padding-inline:.05rem!important}
 }
+
+
+/* BGB live roster capacity and saved participation totals. */
+.ids-bgb-live-counts,.ids-bgb-saved-counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;min-width:0}
+.ids-bgb-count-chip,.ids-bgb-saved-counts>span{display:flex;align-items:center;justify-content:space-between;gap:.5rem;min-width:0;padding:.65rem .75rem;border:1px solid var(--df-border);border-radius:var(--df-radius-md);background:var(--df-surface-raised);color:var(--df-text-secondary);font-size:.78rem}
+.ids-bgb-count-chip strong,.ids-bgb-saved-counts strong{color:var(--df-text);font-size:.9rem;font-variant-numeric:tabular-nums}
+.ids-bgb-count-chip.is-full{border-color:color-mix(in srgb,var(--df-warning) 55%,var(--df-border));background:color-mix(in srgb,var(--df-warning) 10%,var(--df-surface-raised))}
+.ids-bgb-count-chip.is-full strong{color:var(--df-warning)}
+.ids-bgb-checkbox-group label:has(input:disabled:not(:checked)){opacity:.42;cursor:not-allowed}
+.ids-bgb-checkbox-group input:disabled{cursor:not-allowed}
+@media(max-width:420px){.ids-bgb-live-counts,.ids-bgb-saved-counts{gap:.35rem}.ids-bgb-count-chip,.ids-bgb-saved-counts>span{padding:.55rem .5rem;font-size:.7rem}.ids-bgb-count-chip strong,.ids-bgb-saved-counts strong{font-size:.82rem}}
