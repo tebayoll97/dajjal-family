@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { getStoreUser } from "@/lib/storeAuth";
 import { storeDriveImageUrl } from "@/lib/storeDriveMedia";
+import { verifyGuestOrderToken } from "@/lib/storeGuestAccess";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -132,7 +133,7 @@ export async function GET(request, { params }) {
 
   const { data: storedOrder, error } = await supabaseAdmin
     .from("df_store_orders")
-    .select("id,order_code,provider_order_id,user_id,customer_phone,customer_email,payment_status,amount,currency,created_at,paid_at,snap_redirect_url,snap_token,provider_payload")
+    .select("id,order_code,provider_order_id,user_id,customer_phone,customer_email,guest_access_token_hash,payment_status,amount,currency,created_at,paid_at,snap_redirect_url,snap_token,provider_payload")
     .eq("order_code", code)
     .maybeSingle();
 
@@ -150,7 +151,10 @@ export async function GET(request, { params }) {
     const email = (request.headers.get("x-store-order-email") || searchParams.get("email") || "").trim().toLowerCase();
     const emailMatches = !!email && email === String(storedOrder.customer_email || "").trim().toLowerCase();
     const legacyPhoneMatches = !!phone && phone.replace(/[^0-9+]/g, "") === String(storedOrder.customer_phone || "").replace(/[^0-9+]/g, "");
-    if (!emailMatches && !legacyPhoneMatches) {
+    const authorized = storedOrder.guest_access_token_hash
+      ? verifyGuestOrderToken(storedOrder, request)
+      : (emailMatches || legacyPhoneMatches);
+    if (!authorized) {
       return NextResponse.json({ error: "Pesanan tidak ditemukan. Periksa data kontak saat checkout." }, { status: 404, headers });
     }
   }
