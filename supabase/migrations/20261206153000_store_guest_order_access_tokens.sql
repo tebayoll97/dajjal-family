@@ -50,6 +50,7 @@ with candidates as (
   join public.df_store_order_items i on i.order_id = o.id
   where o.payment_status in ('paid','pending')
     and i.product_id is not null
+    and (o.user_id is not null or nullif(trim(o.customer_email),'') is not null)
 )
 insert into public.df_store_purchase_reservations
   (owner_key, product_id, order_id, reservation_status)
