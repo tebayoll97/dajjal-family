@@ -135,6 +135,10 @@ export default function IdsBgbPanel({ accessToken = "", language = "id" }) {
         <label className="ids-bgb-field"><span>{t.team}</span><select value={team} onChange={(e)=>setTeam(e.target.value)} disabled={Boolean(editing)}><option value="A">{t.teamA}</option><option value="B">{t.teamB}</option></select></label>
         <div className="ids-bgb-vs-row"><strong>{t.own}</strong><span>{t.vs}</span><input value={opponent} onChange={(e)=>setOpponent(e.target.value.slice(0,80))} placeholder={t.opponentPlaceholder} maxLength={80} required disabled={Boolean(editing)}/></div>
         <h3>{en?"Alliance members":"Anggota aliansi"}</h3>
+         <div className="ids-bgb-live-counts" aria-live="polite">
+           <div className={"ids-bgb-count-chip"+(liveCounts.main>=MAIN_LIMIT?" is-full":"")}><span>{t.mainLimit}</span><strong>{liveCounts.main}/{MAIN_LIMIT}</strong></div>
+           <div className={"ids-bgb-count-chip"+(liveCounts.reserve>=RESERVE_LIMIT?" is-full":"")}><span>{t.reserveLimit}</span><strong>{liveCounts.reserve}/{RESERVE_LIMIT}</strong></div>
+         </div>
         <div className="ids-bgb-participant-list">
           {formMembers.map((member)=><div className="ids-bgb-participant" key={member.id}>
             <div><strong>{member.nickname}</strong><small>{member.alliance_rank}</small></div>
@@ -155,6 +159,7 @@ export default function IdsBgbPanel({ accessToken = "", language = "id" }) {
       <Card className="ids-bgb-team-history">
         {visibleTeamMatch(activeTeam) ? (() => { const match = visibleTeamMatch(activeTeam); return <article className="ids-bgb-match">
           <header><div><strong>{t.own} {t.vs} {match.opponent_name}</strong><time>{formatServerTime(match.match_at,language)}</time></div><span className={"ids-bgb-match-status "+(match.status==="completed"?"is-complete":"")}>{match.status==="completed"?t.completed+" · "+(match.result==="win"?t.win:t.loss):t.scheduled}</span></header>
+           <div className="ids-bgb-saved-counts" aria-label={en?"Saved participant totals":"Jumlah peserta tersimpan"}><span>{t.mainLimit} <strong>{participantCounts(match.participants).main}/{MAIN_LIMIT}</strong></span><span>{t.reserveLimit} <strong>{participantCounts(match.participants).reserve}/{RESERVE_LIMIT}</strong></span></div>
           <div className="ids-bgb-match-participants">{match.participants.map((p)=><div className="ids-bgb-match-person" key={p.id}><span>{p.nickname_snapshot}<small>{p.rank_snapshot}</small></span><b className={p.participation_status==="utama"?"is-present":p.participation_status==="cadangan"?"is-reserve":""}>{p.participation_status==="utama"?t.participating:p.participation_status==="cadangan"?t.reserve:t.noStatus}</b></div>)}</div>
           {data.isAdmin ? <div className="ids-bgb-match-actions"><Button size="sm" variant="secondary" onClick={()=>openEdit(match)}>{t.edit}</Button>{match.status!=="completed" ? <Button size="sm" onClick={()=>{setResultMatch(match);setResultChoice("");}}>{t.result}</Button> : null}</div> : null}
         </article>; })() : <EmptyState title={activeTeam==="A"?t.teamA:t.teamB} description={t.teamRosterEmpty} icon={<SvgIcon name="users" size="xl"/>}/>}
