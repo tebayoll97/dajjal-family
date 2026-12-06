@@ -68,7 +68,7 @@ export async function POST(request) {
 
     const { data: order, error: lookupError } = await supabaseAdmin
       .from("df_store_orders")
-      .select("id,amount,payment_status,provider_payload")
+      .select("id,amount,payment_status,paid_at,provider_payload")
       .eq("provider_order_id", orderCode)
       .maybeSingle();
 
@@ -113,13 +113,16 @@ export async function POST(request) {
       payment_type: payload.payment_type || null,
       provider_payload: payload,
       updated_at: now,
-      ...(nextStatus === "paid" ? { paid_at: now } : {}),
+      ...(nextStatus === "paid" ? { paid_at: order.paid_at || now } : {}),
     };
-    const { error: updateError } = await supabaseAdmin
-      .from("df_store_orders")
+    let updateQuery=supabaseAdmin.from("df_store_orders")
       .update(update)
       .eq("id", order.id)
       .eq("provider_order_id", orderCode);
+    // Atomic guard closes the race where a delayed cancel/expire notification
+    // reads pending just before another notification marks the order paid.
+    if(nextStatus!=="paid")updateQuery=updateQuery.neq("payment_status","paid");
+    const { error: updateError } = await updateQuery;
 
     if (updateError) {
       console.error("Midtrans notification update failed:", { orderCode, error: updateError });
