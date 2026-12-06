@@ -173,10 +173,19 @@ export async function POST(request,{params}){
   if(reservationRows.length){
    const {data:refreshedReservations,error:reservationUpdateError}=await supabaseAdmin.from("df_store_purchase_reservations")
     .update({reservation_status:"pending",updated_at:new Date().toISOString()}).eq("order_id",order.id).select("product_id");
-   if(reservationUpdateError)console.error("Store retry reservation refresh failed:",{orderCode:order.order_code,error:reservationUpdateError});
-   else if(!refreshedReservations?.length){
-    const {error:reservationInsertError}=await supabaseAdmin.from("df_store_purchase_reservations").insert(reservationRows);
-    if(reservationInsertError)console.error("Store retry reservation insert failed:",{orderCode:order.order_code,error:reservationInsertError});
+   const refreshedIds=new Set((refreshedReservations||[]).map(row=>row.product_id));
+   const missingReservations=reservationRows.filter(row=>!refreshedIds.has(row.product_id));
+   let reservationError=reservationUpdateError;
+   if(!reservationError&&missingReservations.length){
+    const {error:reservationInsertError}=await supabaseAdmin.from("df_store_purchase_reservations").insert(missingReservations);
+    reservationError=reservationInsertError;
+   }
+   if(reservationError){
+    await fetch(apiBase+"/v2/"+encodeURIComponent(providerOrderId)+"/cancel",{method:"POST",headers:{Authorization:auth,Accept:"application/json"},cache:"no-store",signal:AbortSignal.timeout(8000)}).catch(()=>{});
+    await supabaseAdmin.from("df_store_payment_attempts").update({payment_status:"cancelled",updated_at:new Date().toISOString()}).eq("provider_order_id",providerOrderId);
+    await supabaseAdmin.from("df_store_orders").update({payment_status:"failed",updated_at:new Date().toISOString()}).eq("id",order.id).eq("provider_order_id",providerOrderId).eq("payment_status","pending");
+    console.error("Store retry reservation refresh failed:",{orderCode:order.order_code,error:reservationError});
+    return reply({error:"Produk tidak dapat diamankan untuk pembayaran ulang. Sesi baru dibatalkan agar tidak terjadi tagihan ganda."},409);
    }
   }
   return reply({order_code:order.order_code,snap_token:gatewayData.token,redirect_url:gatewayData.redirect_url,is_production:production});
