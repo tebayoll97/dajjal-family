@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { getStoreUser } from "@/lib/storeAuth";
@@ -142,6 +142,42 @@ export async function POST(request){
 
   const itemRows=ordered.map(p=>({order_id:order.id,product_id:p.id,product_slug:p.slug,product_title:p.title,unit_price:Number(p.price),quantity:1,line_total:Number(p.price)}));
   const {data:savedItems,error:itemError}=await supabaseAdmin.from("df_store_order_items").insert(itemRows).select("id");
+  const ownerKey=user
+   ?"account:"+user.id
+   :"guest:"+createHash("md5").update(customerEmail).digest("hex");
+  const reservationRows=ordered.map(product=>({owner_key:ownerKey,product_id:product.id,order_id:order.id,reservation_status:"pending"}));
+  const {error:reservationError}=await supabaseAdmin.from("df_store_purchase_reservations").insert(reservationRows);
+  if(reservationError){
+   await supabaseAdmin.from("df_store_orders").delete().eq("id",order.id);
+   if(reservationError.code==="23505"){
+    const {data:conflicts,error:conflictError}=await supabaseAdmin.from("df_store_purchase_reservations")
+     .select("order_id,reservation_status").eq("owner_key",ownerKey).in("product_id",productIds).in("reservation_status",["paid","pending"]);
+    if(conflictError)return json({error:"Status kepemilikan produk belum dapat diperiksa. Buka Pesanan Saya."},503);
+    const conflictIds=[...new Set((conflicts||[]).map(row=>row.order_id))];
+    const {data:conflictOrders}=conflictIds.length
+     ?await supabaseAdmin.from("df_store_orders").select("id,order_code,payment_status,created_at").in("id",conflictIds).order("created_at",{ascending:false})
+     :{data:[]};
+    const paidOrder=(conflictOrders||[]).find(row=>row.payment_status==="paid");
+    const pendingOrder=(conflictOrders||[]).find(row=>row.payment_status==="pending");
+    const conflictOrder=paidOrder||pendingOrder;
+    if(conflictOrder){
+     const paid=conflictOrder.payment_status==="paid";
+     return json({
+      code:paid?"PRODUCT_ALREADY_PURCHASED":"PRODUCT_PAYMENT_PENDING",
+      error:paid?"Produk sudah dibeli. Buka Pesanan Saya untuk melihat produk dan unduhan.":"Produk masih memiliki pembayaran yang menunggu. Lanjutkan melalui Pesanan Saya agar tidak membuat tagihan ganda.",
+      message:paid?"Kamu sudah memiliki produk ini.":"Pembayaran produk ini belum diselesaikan.",
+      payment_status:conflictOrder.payment_status,
+      order_code:conflictOrder.order_code,
+      order_url:"/order/"+encodeURIComponent(conflictOrder.order_code),
+      orders_url:"/orders",
+      conflicting_products:ordered.filter(product=>(conflicts||[]).some(row=>row.product_id===product.id)).map(product=>product.title)
+     },409);
+    }
+   }
+   console.error("Store purchase reservation failed:",reservationError);
+   return json({error:"Produk belum dapat diamankan untuk checkout. Coba lagi beberapa saat."},500);
+  }
+
   if(itemError||!savedItems||savedItems.length!==itemRows.length){
    await supabaseAdmin.from("df_store_order_items").delete().eq("order_id",order.id);
    await supabaseAdmin.from("df_store_orders").delete().eq("id",order.id);
@@ -161,6 +197,7 @@ export async function POST(request){
   const gatewayData=await gatewayResponse.json().catch(()=>({}));
   if(!gatewayResponse.ok||!gatewayData.token){
    await supabaseAdmin.from("df_store_orders").update({payment_status:"failed",updated_at:new Date().toISOString()}).eq("id",order.id);
+   await supabaseAdmin.from("df_store_purchase_reservations").update({reservation_status:"released",updated_at:new Date().toISOString()}).eq("order_id",order.id);
    console.error("Midtrans Snap request failed:",{status:gatewayResponse.status,orderCode,error:gatewayData.error||null});
    return json({error:"Penyedia pembayaran belum dapat membuat transaksi. Silakan coba kembali."},502);
   }
