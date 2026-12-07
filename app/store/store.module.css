@@ -722,7 +722,7 @@
 .orderViewProductInline:focus-visible{outline:2px solid var(--df-focus);outline-offset:3px;border-radius:3px}
 .orderViewProduct:focus-visible,.orderHistoryDelete:focus-visible{outline:3px solid var(--df-focus);outline-offset:3px}
 .orderHistoryDeleteRow{display:flex;justify-content:flex-end;padding:10px 14px 2px}
-.orderHistoryDelete{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:34px;padding:7px 10px;border:0;border-radius:8px;background:transparent;color:var(--df-text-secondary);font:inherit;font-size:11px;font-weight:750;cursor:pointer;transition:background .18s,color .18s}
-.orderHistoryDelete:hover:not(:disabled){background:rgba(220,53,77,.1);color:#f05268}
+.orderHistoryDelete{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:34px;padding:7px 10px;border:0;border-radius:8px;background:transparent;color:#f05268;font:inherit;font-size:11px;font-weight:750;cursor:pointer;transition:background .18s,color .18s}
+.orderHistoryDelete:hover:not(:disabled){background:rgba(220,53,77,.1);color:#ff7183}
 .orderHistoryDelete:disabled{opacity:.55;cursor:wait}
 @media(max-width:560px){.orderProductLinks{display:grid;grid-template-columns:1fr}.orderViewProduct{justify-content:flex-start}.orderHistoryDeleteRow{padding:8px 10px 1px}}
