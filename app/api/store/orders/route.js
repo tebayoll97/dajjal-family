@@ -23,19 +23,22 @@ async function reconcile(order){
   const response=await fetch(base+"/v2/"+encodeURIComponent(order.provider_order_id)+"/status",{headers:{Authorization:auth,Accept:"application/json"},cache:"no-store",signal:AbortSignal.timeout(8000)});
   const gateway=await response.json().catch(()=>({}));
   let nextStatus=null;
-  if(response.status===404){
+  const transactionNotFound=response.status===404||String(gateway.status_code||"")==="404";
+  let hasMidtransTransaction=false;
+  if(transactionNotFound){
    const {data:attempt}=await supabaseAdmin.from("df_store_payment_attempts").select("created_at").eq("provider_order_id",order.provider_order_id).order("attempt_number",{ascending:false}).limit(1).maybeSingle();
    const started=attempt?.created_at||order.created_at;
    const age=Date.now()-new Date(started||0).getTime();
    if(Number.isFinite(age)&&age>=2*60*60*1000)nextStatus="expired";
    else return order;
-  }else if(!response.ok)return order;
+  }else if(!response.ok)return {...order,has_midtrans_transaction:false};
   else{
    if(String(gateway.order_id||"")!==String(order.provider_order_id)){console.error("Account order Midtrans order ID mismatch.",{orderCode:order.order_code,expectedOrderId:order.provider_order_id,actualOrderId:gateway.order_id??null,providerResponseStatus:response.status,providerResponseKeys:Object.keys(gateway||{})});return order;}
    if(process.env.MIDTRANS_MERCHANT_ID&&gateway.merchant_id!==process.env.MIDTRANS_MERCHANT_ID)return order;
    if(!Number.isFinite(Number(gateway.gross_amount))||Math.round(Number(gateway.gross_amount))!==Number(order.amount))return order;
    nextStatus=resolveStatus(gateway.transaction_status,gateway.fraud_status);
-   if(nextStatus==="pending")return order;
+   hasMidtransTransaction=true;
+   if(nextStatus==="pending")return {...order,has_midtrans_transaction:true};
   }
   const now=new Date().toISOString();
   const update={payment_status:nextStatus,updated_at:now,...(gateway.transaction_id?{provider_transaction_id:gateway.transaction_id}:{}),...(gateway.payment_type?{payment_type:gateway.payment_type}:{}),...(response.ok?{provider_payload:gateway}:{}),...(nextStatus==="paid"?{paid_at:order.paid_at||now}:{})};
@@ -43,8 +46,8 @@ async function reconcile(order){
   if(error||!updated)return order;
   await supabaseAdmin.from("df_store_payment_attempts").update({payment_status:nextStatus,updated_at:now,...(gateway.transaction_id?{provider_transaction_id:gateway.transaction_id}:{}),...(response.ok?{provider_payload:gateway}:{})}).eq("provider_order_id",order.provider_order_id).neq("payment_status","paid");
   if(["paid","expired","cancelled","failed"].includes(nextStatus))await supabaseAdmin.from("df_store_purchase_reservations").update({reservation_status:nextStatus==="paid"?"paid":"released",updated_at:now}).eq("order_id",order.id);
-  return {...order,...updated};
- }catch(error){console.warn("Account order status reconciliation deferred:",order.order_code,error?.message||error);return order;}
+  return {...order,...updated,has_midtrans_transaction:hasMidtransTransaction};
+ }catch(error){console.warn("Account order status reconciliation deferred:",order.order_code,error?.message||error);return {...order,has_midtrans_transaction:false};}
 }
 export async function GET(request){
  const {user,error:authError}=await getStoreUser(request);
@@ -60,5 +63,5 @@ export async function GET(request){
  const productMap=new Map((products||[]).map(p=>[p.id,p]));
  const grouped=new Map();
  for(const item of items||[]){const p=productMap.get(item.product_id);const list=grouped.get(item.order_id)||[];list.push({...item,product_slug:item.product_slug||p?.slug||null,cover_image_url:p?storeDriveImageUrl(p):null});grouped.set(item.order_id,list);}
- return reply({orders:orders.map(o=>({order_code:o.order_code,customer_name:o.customer_name,customer_email:o.customer_email,amount:o.amount,currency:o.currency,payment_status:o.payment_status,created_at:o.created_at,paid_at:o.paid_at,redirect_url:o.payment_status==="pending"?o.snap_redirect_url:null,snap_token:o.payment_status==="pending"?o.snap_token:null,client_key:o.payment_status==="pending"?(process.env.MIDTRANS_CLIENT_KEY||process.env.NEXT_PUBLIC_MIDTRANS_CLIENT_KEY||null):null,is_production:process.env.MIDTRANS_IS_PRODUCTION==="true",items:grouped.get(o.id)||[]}))});
+ return reply({orders:orders.map(o=>({order_code:o.order_code,customer_name:o.customer_name,customer_email:o.customer_email,amount:o.amount,currency:o.currency,payment_status:o.payment_status,created_at:o.created_at,paid_at:o.paid_at,redirect_url:o.payment_status==="pending"?o.snap_redirect_url:null,snap_token:o.payment_status==="pending"?o.snap_token:null,client_key:o.payment_status==="pending"?(process.env.MIDTRANS_CLIENT_KEY||process.env.NEXT_PUBLIC_MIDTRANS_CLIENT_KEY||null):null,is_production:process.env.MIDTRANS_IS_PRODUCTION==="true",has_midtrans_transaction:o.has_midtrans_transaction===true,items:grouped.get(o.id)||[]}))});
 }
