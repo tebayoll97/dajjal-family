@@ -19,7 +19,7 @@ const groups = [
 
 export function getStoreInfoMeta(slug) {
   const page = pages[slug] || pages.bantuan;
-  return { title: page.title + " — DV FAMILY STORE", description: page.description, robots: { index: true, follow: true } };
+  return { title: page.title + " — DV FAMILY STORE", description: page.description, alternates: { canonical: "https://store.dajjalfamily.com" + (slug === "bantuan" ? "/bantuan" : "/" + slug) }, robots: { index: true, follow: true } };
 }
 
 export default function StoreInfoPage({ slug = "bantuan" }) {
