@@ -17,7 +17,9 @@ export async function GET(request){
   const offset=Math.min(100000,Math.max(0,Number.parseInt(params.get("offset")||"0",10)||0));
   const rawLabel=(params.get("label")||"").trim().toLowerCase();
   const label=LABELS.has(rawLabel)?rawLabel:"";
-  const search=(params.get("q")||"").trim().slice(0,100);\n  const productType=(params.get("type")||"").trim().toLowerCase();\n  const category=(params.get("category")||"").trim().slice(0,80);
+  const search=(params.get("q")||"").trim().slice(0,100);
+  const productType=(params.get("type")||"").trim().toLowerCase();
+  const category=(params.get("category")||"").trim().slice(0,80);
   let query=supabaseAdmin.from("df_store_products").select(FIELDS,{count:"exact"})
    .eq("status","active")
    .order("featured",{ascending:false})
