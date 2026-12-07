@@ -26,11 +26,11 @@ export async function POST(request){
    const storedEmail=String(order.customer_email||"").trim().toLowerCase(),storedPhone=cleanPhone(order.customer_phone);
    const authorized=order.guest_access_token_hash?verifyGuestOrderToken(order,request,body):((email&&storedEmail&&email===storedEmail)||(phone&&storedPhone&&phone===storedPhone));if(!authorized)return reply({error:"Pesanan tidak ditemukan. Akses pesanan tamu tidak cocok."},404);
   }
-  if(!["failed","expired"].includes(order.payment_status))return reply({error:"Hanya pesanan gagal atau kedaluwarsa yang dapat dihapus."},409);
+  if(!["failed","expired","cancelled"].includes(order.payment_status))return reply({error:"Hanya pesanan gagal, kedaluwarsa, atau dibatalkan yang dapat dihapus."},409);
   // The order_items foreign key uses ON DELETE CASCADE. A conditional parent delete
   // atomically protects against a concurrent retry changing the order back to pending.
   const {data:deleted,error:deleteError}=await supabaseAdmin.from("df_store_orders")
-   .delete().eq("id",order.id).in("payment_status",["failed","expired"]).select("id").maybeSingle();
+   .delete().eq("id",order.id).in("payment_status",["failed","expired","cancelled"]).select("id").maybeSingle();
   if(deleteError)return reply({error:"Riwayat pesanan belum dapat dihapus. Coba lagi."},500);
   if(!deleted)return reply({error:"Status pesanan berubah. Muat ulang riwayat sebelum mencoba lagi."},409);
   return reply({success:true,is_guest:isGuest});
