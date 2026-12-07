@@ -317,7 +317,7 @@ export default function StoreOrders(){
         <button className={styles.orderCardPaymentAction} type="button" disabled={busy===order.order_code} onClick={()=>continuePayment(order)}><SvgIcon name="credit-card" size="16px"/>Lanjutkan Pembayaran</button>
         <button className={styles.orderCardChangePaymentAction} type="button" disabled={busy===order.order_code} onClick={()=>retryPayment(order,true)}><SvgIcon name="refresh-cw" size="15px"/>{busy===order.order_code?"Memproses...":"Ubah Metode Pembayaran"}</button>
        </div>:null}
-       {["failed","expired"].includes(status)?<button className={styles.orderCardPaymentAction} type="button" disabled={busy===order.order_code} onClick={()=>retryPayment(order)}><SvgIcon name="refresh-cw" size="17px"/>{busy===order.order_code?"Menyiapkan pembayaran...":"Bayar Kembali"}</button>:null}
+       {["failed","expired","cancelled"].includes(status)?<div className={styles.orderProductLinks}>{(order.items||[]).filter(item=>item.product_slug).map((item,i)=><Link key={item.product_id||i} className={styles.orderViewProduct} href={"/product/"+encodeURIComponent(item.product_slug)}><SvgIcon name="external-link" size="15px"/> Lihat Produk{(order.items||[]).filter(x=>x.product_slug).length>1?": "+item.product_title:""}</Link>)}</div>:null}
        {!expanded?<div className={styles.orderDetailToggleRow}>
         <button type="button" className={styles.orderDetailToggle} aria-expanded="false" aria-controls={"order-detail-"+order.order_code} onClick={()=>setExpandedOrders(old=>({...old,[order.order_code]:true}))}>
          Tampilkan Detail <SvgIcon name="chevron-down" size="16px"/>
@@ -347,7 +347,7 @@ export default function StoreOrders(){
          Tutup Detail <SvgIcon name="chevron-down" size="16px" className={styles.chevronExpanded}/>
         </button>
        </div>:null}
-       {["failed","expired"].includes(status)?<div style={{display:"flex",justifyContent:"flex-end",padding:"10px 14px 2px"}}><button type="button" className={styles.orderCancelAction} style={{width:"auto",margin:0,padding:"9px 13px"}} disabled={busy==="delete:"+order.order_code} onClick={()=>setDeleteTarget(order)}><SvgIcon name="trash-2" size="15px"/> Hapus Riwayat</button></div>:null}
+       {["failed","expired"].includes(status)?<div className={styles.orderHistoryDeleteRow}><button type="button" className={styles.orderHistoryDelete} disabled={busy==="delete:"+order.order_code} onClick={()=>setDeleteTarget(order)}><SvgIcon name="trash-2" size="15px"/> Hapus Riwayat</button></div>:null}
       </article>;
      })}
     </div>
