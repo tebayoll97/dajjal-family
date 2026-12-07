@@ -2,7 +2,21 @@ import SvgIcon from "@/app/components/ui/SvgIcon";
 import styles from "./store.module.css";
 import { STORE_WHATSAPP_SUPPORT_URL, STORE_TELEGRAM_URL } from "./store-contact";
 
-export default function StoreSupportPanel() {
+export default function StoreSupportPanel({ compact = false } = {}) {
+  if (compact) {
+    return (
+      <section className={styles.supportCompact} aria-labelledby="store-support-compact-title">
+        <div className={styles.supportCompactHeading}>
+          <span className={styles.supportCompactEyebrow}>CUSTOMER SUPPORT</span>
+          <strong id="store-support-compact-title">Butuh bantuan pembelian?</strong>
+        </div>
+        <div className={styles.supportCompactLinks}>
+          <a href={STORE_WHATSAPP_SUPPORT_URL} target="_blank" rel="noopener noreferrer" aria-label="Hubungi DV FAMILY STORE melalui WhatsApp"><SvgIcon name="whatsapp" size="18px"/><span>WhatsApp</span></a>
+          <a href={STORE_TELEGRAM_URL} target="_blank" rel="noopener noreferrer" aria-label="Hubungi DV FAMILY STORE melalui Telegram"><SvgIcon name="telegram" size="18px"/><span>Telegram</span></a>
+        </div>
+      </section>
+    );
+  }
   return (
     <section className={styles.bottomNote} aria-labelledby="store-support-title">
       <span className={styles.eyebrow}>SIMPLE · SECURE · DIGITAL</span>
