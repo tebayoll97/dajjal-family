@@ -6,7 +6,7 @@ import styles from "../store.module.css";
 import {notifyStore} from "@/app/components/ui/StoreToast";
 import SvgIcon from "@/app/components/ui/SvgIcon";
 import {ConfirmDialog} from "@/app/components/ui/ConfirmDialog";
-import {syncGuestOrders,getLocalOrders,updateLocalOrder,removeLocalOrder,removeCartProducts} from "../store-orders-db";
+import {syncGuestOrders,getLocalOrders,updateLocalOrder,removeLocalOrder,removeCartProducts} from "../store-orders-db";\nimport StoreSupportPanel from "../StoreSupportPanel";
 
 const tabs=[{id:"all",label:"Semua"},{id:"pending",label:"Menunggu"},{id:"paid",label:"Berhasil"},{id:"other",label:"Lainnya"}];
 const labels={pending:"Menunggu pembayaran",paid:"Pembayaran sukses",failed:"Pembayaran gagal",expired:"Kedaluwarsa",cancelled:"Dibatalkan"};
