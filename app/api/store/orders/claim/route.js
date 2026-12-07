@@ -2,12 +2,15 @@ import {NextResponse} from "next/server";
 import {supabaseAdmin} from "@/lib/supabaseAdmin";
 import {getStoreUser} from "@/lib/storeAuth";
 import {verifyGuestOrderToken} from "@/lib/storeGuestAccess";
+import {checkStoreApiRateLimit,storeRateLimitResponse} from "@/lib/storeApiRateLimit";
 export const dynamic="force-dynamic";
 const headers={"Cache-Control":"private, no-store, max-age=0"};
 const reply=(data,status=200)=>NextResponse.json(data,{status,headers});
 const cleanPhone=value=>String(value||"").replace(/[^0-9+]/g,"");
 export async function POST(request){
  try{
+  const rateLimit=await checkStoreApiRateLimit(request,"guest_claim");
+  if(!rateLimit.allowed)return storeRateLimitResponse(rateLimit);
   const {user,error:authError}=await getStoreUser(request);
   if(authError)return reply({error:authError},401);
   if(!user)return reply({error:"Login diperlukan."},401);
