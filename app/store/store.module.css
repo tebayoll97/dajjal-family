@@ -717,6 +717,9 @@
 .orderProductLinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .orderViewProduct{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:8px 12px;border:1px solid var(--df-border);border-radius:9px;background:var(--df-surface-raised);color:var(--df-text);font-size:11px;font-weight:800;text-decoration:none;transition:border-color .18s,background .18s}
 .orderViewProduct:hover{border-color:var(--df-primary);background:var(--df-surface)}
+.orderViewProductInline{display:inline-flex;align-items:center;gap:6px;width:max-content;max-width:100%;margin-top:3px;color:#65b9ed;font-size:10px;font-weight:800;line-height:1.4;text-decoration:none;transition:color .18s ease}
+.orderViewProductInline:hover{color:#9bd8ff;text-decoration:underline;text-underline-offset:3px}
+.orderViewProductInline:focus-visible{outline:2px solid var(--df-focus);outline-offset:3px;border-radius:3px}
 .orderViewProduct:focus-visible,.orderHistoryDelete:focus-visible{outline:3px solid var(--df-focus);outline-offset:3px}
 .orderHistoryDeleteRow{display:flex;justify-content:flex-end;padding:10px 14px 2px}
 .orderHistoryDelete{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:34px;padding:7px 10px;border:0;border-radius:8px;background:transparent;color:var(--df-text-secondary);font:inherit;font-size:11px;font-weight:750;cursor:pointer;transition:background .18s,color .18s}
