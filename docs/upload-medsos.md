@@ -1,93 +1,108 @@
 # Panduan Marketing Media Sosial DV FAMILY STORE
 
-Dokumen ini menjadi standar kerja pembuatan konten promosi organik untuk media sosial DV FAMILY STORE, terutama promosi ebook melalui Instagram Reels dan TikTok.
+Dokumen ini menjadi standar kerja pembuatan konten promosi organik DV FAMILY STORE, terutama promosi ebook melalui Instagram Reels dan TikTok. Gunakan panduan ini sebagai acuan utama setiap kali menyusun kampanye baru.
 
 ## 1. Tujuan dan pendekatan
 
 Gunakan pendekatan **Curiosity Marketing + Caption Marketing**.
 
-Alur psikologis konten:
+Alur konten:
+1. **Video menghentikan scrolling** dengan hook yang spesifik dan relevan.
+2. **Video menampilkan sebagian informasi** untuk membangun rasa ingin tahu.
+3. **Video memberi petunjuk jelas untuk membaca caption.**
+4. **Caption menjawab janji video secara lengkap**, memberi penjelasan dan nilai nyata.
+5. **Produk diperkenalkan secara natural** sebagai bacaan yang relevan dengan tema.
+6. **CTA mengarahkan penonton** ke link bio dan halaman detail produk DV FAMILY STORE.
 
-1. **Video menghentikan scrolling** melalui hook yang kuat dan relevan.
-2. **Video membangun rasa penasaran** dengan memberikan sebagian informasi, bukan seluruh jawabannya.
-3. **Video mengarahkan penonton membaca caption**, misalnya dengan teks “Baca caption”.
-4. **Caption memberikan nilai** berupa penjelasan, refleksi, daftar lengkap, atau sudut pandang yang bermanfaat.
-5. **Caption memperkenalkan produk secara natural** sebagai bacaan yang relevan dengan topik.
-6. **CTA mengarahkan calon pembeli** ke link bio dan halaman detail produk DV FAMILY STORE.
+Curiosity bukan berarti menyembunyikan seluruh informasi. Jangan membuat clickbait yang tidak dijawab oleh caption.
 
-Konten harus menarik tanpa menipu. Jangan membuat clickbait yang tidak dijawab oleh caption.
+## 2. Workflow produksi dan pembagian tugas
 
-## 2. Workflow produksi
+### Tugas ChatGPT
+- Menentukan ide, tema, target audiens, dan tujuan kampanye.
+- Menulis hook, konsep visual, dan teks video.
+- Menyusun prompt Gemini yang lengkap dan siap disalin.
+- Menentukan visual, komposisi, kamera, tipografi, gerakan, musik, efek suara, dan narasi bila diperlukan.
+- Menulis caption Instagram dan TikTok yang siap unggah.
+- Menyusun CTA serta maksimal 5 hashtag relevan.
+- Memastikan isi caption memenuhi janji atau pertanyaan yang disampaikan video.
 
-Tanggung jawab ChatGPT:
-- Menentukan ide, tema, target audiens, dan tujuan konten.
-- Menulis hook dan alur teks video.
-- Menyusun prompt Gemini yang siap disalin.
-- Menentukan arahan visual, gerakan kamera, tipografi, animasi, musik, dan audio.
-- Menulis caption Instagram dan TikTok.
-- Menyusun CTA serta maksimal 5 hashtag yang relevan.
-
-Tanggung jawab pengguna:
+### Tugas pengguna
 1. Menyalin prompt ke Gemini.
 2. Generate video.
-3. Memeriksa hasil video, terutama ejaan teks dan kesesuaian visual.
-4. Mengunggah video ke Instagram/TikTok bersama caption yang disiapkan.
+3. Memeriksa hasil, terutama ejaan, keterbacaan teks, komposisi, dan kesesuaian visual/audio.
+4. Mengunggah video beserta caption yang disiapkan.
 
-**Tidak ada tahap editing manual yang diwajibkan.** Prompt harus meminta Gemini menghasilkan video final yang sudah diedit dan siap unggah. Jika hasil Gemini memiliki kesalahan teks atau visual, lakukan generate ulang dengan prompt koreksi; jangan menganggap hasil otomatis selalu sempurna.
+**Tidak ada editing manual yang diwajibkan.** Prompt harus meminta Gemini menghasilkan video final yang sudah diedit dan siap unggah. Jika hasil Gemini salah, buat prompt koreksi dan generate ulang. Jangan menganggap hasil AI selalu sempurna.
 
 ## 3. Standar teknis video Gemini
 
-- Durasi maksimal setiap generate: **10 detik**.
+- Durasi maksimal setiap generate: **10 detik**. Jangan menulis prompt yang meminta satu generasi lebih dari 10 detik.
 - Format: vertikal **9:16**.
-- Resolusi: gunakan kualitas tertinggi yang tersedia di Gemini.
+- Gunakan kualitas tertinggi yang tersedia.
 - Gaya utama: cinematic, realistis, emosional, dan profesional.
-- Editing: dilakukan langsung oleh Gemini.
-- Teks layar: dibuat langsung oleh Gemini, dengan ejaan Bahasa Indonesia yang benar.
-- Musik dan efek suara: dibuat/ditambahkan langsung oleh Gemini jika tersedia.
-- Narasi/voice-over: opsional. Gunakan hanya jika membantu konsep; konten berbasis teks tanpa narator juga diperbolehkan.
-- Teks harus besar, kontras, mudah dibaca, dan aman dari tepi layar.
-- Hindari terlalu banyak teks dalam video 10 detik.
-- Jangan menambahkan watermark atau branding palsu.
-- Jangan membuat cover ebook tiruan. Jika cover perlu tampil, gunakan gambar produk asli sebagai referensi jika Gemini mendukungnya. Jika tidak, jangan tampilkan cover buatan AI.
+- Gemini diminta mengerjakan keseluruhan editing, termasuk teks layar, animasi, transisi, musik, dan efek suara sesuai konsep.
+- Teks Bahasa Indonesia harus ditulis persis sesuai prompt, dengan ejaan yang benar.
+- Narasi/voice-over opsional. Untuk listicle dengan banyak teks, utamakan tanpa narasi agar penonton fokus membaca.
+- Musik dan efek suara dibuat/ditambahkan oleh Gemini jika tersedia dan sesuai.
+- Teks besar, kontras, tajam, mudah dibaca di layar ponsel, dan berada dalam safe area.
+- Hindari watermark, teks acak, logo palsu, cover ebook buatan, serta elemen visual yang tidak diminta.
+- Jangan menampilkan cover produk tiruan. Jika cover harus terlihat, gunakan cover asli sebagai referensi gambar bila Gemini mendukungnya. Jika tidak, jangan tampilkan cover.
 
 ### Identitas visual
-
 - Arah visual: cinematic.
-- Palet yang dapat digunakan: hitam, charcoal, navy gelap, dan aksen crimson secara halus.
-- Gunakan manusia realistis jika sesuai tema.
-- Jika cerita menggunakan karakter yang sama pada beberapa klip, pertahankan wajah, usia visual, rambut, dan pakaian melalui referensi gambar yang sama jika fitur Gemini mendukungnya.
-- Tidak semua video harus menampilkan manusia. Pilih visual yang paling kuat untuk pesan.
+- Palet yang dapat digunakan: hitam, charcoal, navy gelap, dengan aksen crimson secara halus.
+- Gunakan manusia realistis jika mendukung cerita. Pilih visual lain jika lebih kuat untuk pesan.
+- Jika beberapa klip memakai karakter yang sama, pertahankan wajah, usia visual, rambut, dan pakaian melalui gambar referensi yang sama bila fitur Gemini mendukungnya.
 - Ending tidak wajib berupa kartu produk atau logo. Utamakan ending cinematic yang mengarahkan penonton membaca caption.
 
-## 4. Struktur konten curiosity marketing
+## 4. Format utama: listicle 10 detik
 
-Pilih struktur yang paling sesuai; jangan memaksakan semua struktur pada setiap video.
+Untuk konten daftar, gunakan pola **tampilkan sebagian poin di video, jelaskan seluruh poin di caption**.
 
-### A. Listicle / daftar
-Contoh:
-- “5 tanda kamu terlalu sibuk menyenangkan orang lain.”
-- Tampilkan 2–4 poin singkat yang paling menarik.
-- Tutup dengan “Nomor terakhir mungkin paling sulit disadari. Baca caption.”
+### Aturan khusus listicle
+1. Tampilkan judul utama dan sekitar 2–3 poin awal yang singkat di video.
+2. Beri teaser bahwa poin berikutnya (misalnya poin 4 dan 5) ada di caption.
+3. Tampilkan CTA yang jelas seperti **“BACA CAPTION ↓”**.
+4. **Semua teks utama harus sudah tampil bersamaan sejak frame pertama dan tetap terlihat sampai video berakhir.**
+5. Jangan menampilkan teks secara berurutan, satu per satu, bergantian, scrolling, mengetik, memudar, atau menghilangkan poin selama video berlangsung.
+6. Seluruh teks tetap statis dan terbaca. Yang boleh bergerak adalah latar, subjek, pencahayaan, atau kamera secara perlahan.
+7. Atur komposisi agar teks tidak menutupi wajah atau subjek utama. Tempatkan subjek di satu sisi dan teks pada ruang kosong di sisi lain.
+8. Jangan memasukkan penjelasan panjang ke video. Penjelasan lengkap menjadi bagian caption.
 
-### B. Pertanyaan reflektif
-Contoh:
-- “Bagaimana jika selama ini kamu hidup berdasarkan harapan orang lain?”
-- Tutup dengan “Coba baca caption.”
+Contoh struktur video:
+- Judul: “5 TANDA KAMU TERLALU SIBUK MENYENANGKAN ORANG LAIN”
+- “01. Sulit mengatakan tidak”
+- “02. Takut mengecewakan orang”
+- “03. Selalu butuh pengakuan”
+- “04 & 05?”
+- “Dua tanda lainnya mungkin tidak kamu sadari...”
+- “BACA CAPTION ↓”
 
-### C. Fakta atau perspektif yang mengusik pikiran
-Contoh:
-- “Kamu bisa memahami banyak orang, tetapi belum tentu memahami dirimu sendiri.”
-- Tutup dengan ajakan membaca caption.
+Contoh di atas hanya pola. Isi poin harus disesuaikan dengan tema kampanye. Jangan menggunakan contoh sebagai fakta psikologis atau klaim ilmiah tanpa sumber.
 
-### D. Cerita relatable
-Tampilkan situasi sehari-hari yang mudah dikenali, lalu sisakan pertanyaan atau kesimpulan untuk caption.
+### Contoh arahan visual listicle
+Video vertikal cinematic 9:16 berdurasi 10 detik. Seorang pria realistis berada di sisi kanan dalam suasana kota malam yang ramai dan sedikit blur. Sisakan ruang gelap/negative space di sisi kiri untuk seluruh teks. Semua teks yang ditentukan tampil bersamaan sejak frame pertama dan tetap diam sampai frame terakhir. Latar dan kamera bergerak perlahan, tanpa mengganggu keterbacaan. Tanpa narasi; gunakan musik ambient cinematic yang lembut. Gemini harus menghasilkan video final yang sudah diedit.
 
-### E. Promosi langsung
-Gunakan sesekali. Perkenalkan produk secara jelas, tetapi tetap berikan alasan yang relevan untuk melihat halaman detailnya.
+## 5. Struktur konten lain
 
-## 5. Prinsip hook
+Pilih struktur yang paling sesuai; jangan memaksakan satu format untuk semua kampanye.
 
-Hook harus muncul sejak 1–2 detik pertama.
+### A. Pertanyaan reflektif
+Ajukan pertanyaan personal yang mengundang penonton berpikir. Sisakan pembahasan atau sudut pandang lanjutan untuk caption.
+
+### B. Fakta atau perspektif
+Sampaikan perspektif yang menarik dan dapat dipertanggungjawabkan. Hindari mengemas opini sebagai fakta ilmiah.
+
+### C. Cerita relatable
+Tampilkan situasi sehari-hari yang mudah dikenali, lalu arahkan penonton pada refleksi atau kesimpulan di caption.
+
+### D. Promosi langsung
+Perkenalkan produk dengan jelas dan berikan alasan yang relevan untuk mengunjungi halaman detail produk. Gunakan sesekali agar konten tidak terasa selalu berjualan.
+
+## 6. Prinsip hook
+
+Hook harus terbaca atau terdengar sejak 1–2 detik pertama.
 
 Prioritaskan:
 - Pertanyaan personal yang spesifik.
@@ -103,107 +118,118 @@ Hindari:
 - Kalimat terlalu panjang dan abstrak.
 - Mengulang hook yang sama terus-menerus.
 
-## 6. Aturan teks dalam video
+## 7. Aturan teks dalam video
 
-- Tampilkan satu gagasan utama.
+- Satu gagasan utama untuk setiap video.
 - Gunakan kalimat singkat dan bahasa percakapan yang natural.
-- Buat hierarki visual: hook paling menonjol, poin pendukung lebih kecil, CTA jelas.
+- Buat hierarki visual: judul paling menonjol, poin pendukung jelas, CTA mudah ditemukan.
 - Sisakan ruang visual agar video tidak penuh tulisan.
-- Untuk video 10 detik, batasi jumlah kata agar penonton sempat membaca.
-- Jika menggunakan format daftar, tampilkan hanya beberapa poin. Lanjutkan daftar atau penjelasannya di caption.
-- Akhiri dengan CTA sederhana seperti “Baca caption”, “Nomor terakhir ada di caption”, atau “Penjelasannya ada di caption”.
-- Jangan meminta Gemini menampilkan paragraf panjang yang sulit dibaca.
+- Pertimbangkan waktu baca penonton pada layar ponsel.
+- Untuk format listicle sesuai Bagian 4, seluruh teks tampil bersamaan sejak awal dan tetap terlihat hingga akhir.
+- Untuk format non-listicle, teks boleh mengikuti alur adegan jika memang diperlukan.
+- Tulis semua teks yang harus dirender Gemini secara eksplisit dan persis dalam prompt.
+- Jangan meminta Gemini menambahkan kalimat, subtitle, atau teks lain di luar yang ditentukan.
 
-## 7. Caption Instagram dan TikTok
+## 8. Standar caption Instagram dan TikTok
 
-Setiap paket kampanye wajib menyertakan caption siap unggah.
+Setiap paket kampanye wajib memiliki caption siap unggah.
 
-Struktur caption:
+### Struktur caption listicle
 1. Pembuka yang menyambung dengan hook video.
-2. Jawaban atau penjelasan yang benar-benar memberi nilai.
-3. Pertanyaan/refleksi atau ajakan berinteraksi bila relevan.
-4. Hubungkan topik dengan ebook secara natural.
-5. CTA menuju link bio dan halaman detail produk.
-6. Maksimal 5 hashtag relevan.
+2. **Tuliskan semua poin dari nomor 1 sampai nomor terakhir**, termasuk poin yang tidak ditampilkan di video.
+3. Berikan penjelasan singkat dan bermakna untuk setiap poin, bukan hanya mengulang judul.
+4. Tambahkan pertanyaan refleksi atau ajakan berinteraksi jika relevan.
+5. Hubungkan tema dengan ebook secara natural.
+6. Berikan CTA menuju link bio/halaman detail produk.
+7. Gunakan maksimal 5 hashtag relevan.
 
-Caption tidak boleh sekadar mengulang teks video. Jika video menjanjikan daftar “5 hal”, caption harus benar-benar menjelaskan bagian yang dijanjikan.
+**Aturan konsistensi wajib:** Jika video menyebut daftar 5 tanda dan menampilkan poin 1–3, caption harus tetap memuat dan menjelaskan poin 1, 2, 3, 4, dan 5. Jangan hanya menjelaskan poin 4 dan 5. Poin yang terlihat di video juga harus dijelaskan di caption agar caption menjadi jawaban utuh, bukan sekadar tambahan.
 
-Buat versi Instagram dan TikTok bila penyesuaian gaya atau CTA diperlukan. Jika caption sama-sama cocok, satu caption dapat digunakan di kedua platform.
+Untuk format lain, caption harus menjawab janji, pertanyaan, atau rasa penasaran yang dibangun video. Jangan sekadar mengulang teks layar.
+
+Buat versi Instagram dan TikTok bila perbedaan gaya atau kebutuhan platform memang diperlukan. Jika satu caption cocok untuk keduanya, boleh gunakan versi yang sama.
 
 ### CTA standar
+“Temukan ebook **[JUDUL PRODUK]** di DV FAMILY STORE. Kunjungi link di bio untuk membaca detail produk.”
 
-Gunakan arahan yang jelas, misalnya:
+Jangan mengarang URL atau slug produk. Gunakan link bio yang telah dipasang pengguna. Jika URL detail produk sudah diberikan atau diverifikasi, boleh gunakan URL tersebut secara langsung.
 
-“Temukan ebook [JUDUL PRODUK] di DV FAMILY STORE. Kunjungi link di bio untuk membaca detail produk.”
+## 9. Kejujuran dan akurasi promosi
 
-Jangan mengarang URL. Gunakan link bio yang telah dipasang pengguna. Jika tersedia URL detail produk yang sudah dipastikan, gunakan URL tersebut secara langsung.
-
-## 8. Kejujuran dan akurasi promosi
-
-- Pastikan topik yang diangkat relevan dengan isi ebook.
+- Pastikan tema promosi relevan dengan isi ebook.
 - Jangan mengarang kutipan dan mengatribusikannya kepada penulis.
 - Jangan mengklaim ebook menyembuhkan penyakit, trauma, depresi, atau menjamin perubahan hidup.
 - Jangan menjanjikan hasil yang tidak didukung isi produk.
 - Hindari membuat penonton merasa bersalah atau takut secara manipulatif.
-- Berikan jawaban yang bernilai di caption, bukan sengaja menahan semua informasi demi klik.
-- Pastikan judul, penulis, format, halaman, harga, dan detail produk sesuai informasi katalog.
+- Berikan jawaban bernilai di caption; jangan menahan semua informasi hanya demi klik.
+- Pastikan judul, penulis, format, jumlah halaman, harga, dan detail produk sesuai katalog.
 - Jangan membuat cover, logo, testimoni, atau ulasan palsu.
+- Jika sebuah daftar merupakan ide reflektif buatan kampanye, jangan menyatakan bahwa daftar tersebut berasal dari buku atau penulis kecuali telah diverifikasi.
 
-## 9. Format paket kampanye yang harus diberikan ChatGPT
+## 10. Format paket kampanye yang wajib diberikan ChatGPT
 
-Setiap kali pengguna meminta konten promosi, berikan satu paket lengkap dengan susunan berikut:
+Setiap permintaan konten promosi harus dijawab dengan satu paket lengkap berikut.
 
 ### A. Identitas konten
 - Nomor/nama kampanye.
 - Produk yang dipromosikan.
 - Tema dan target audiens.
 - Tujuan konten.
-- Format video dan durasi.
+- Platform, format, dan durasi.
 
 ### B. Konsep video
 - Hook.
-- Alur teks layar berdasarkan waktu.
-- Arahan visual dan suasana.
-- CTA di akhir video.
+- Teks layar persis seperti yang akan tampil.
+- Untuk listicle: pisahkan poin yang tampil di video dan poin yang menjadi teaser di caption.
+- Arahan visual, komposisi, gerakan kamera, dan suasana.
+- CTA video.
 
 ### C. Prompt Gemini siap salin
 Prompt harus lengkap dan spesifik, mencakup:
-- Durasi maksimal 10 detik dan rasio 9:16.
-- Deskripsi adegan serta subjek.
+- Durasi maksimal 10 detik per generate dan rasio 9:16.
+- Deskripsi adegan, subjek, latar, dan komposisi.
 - Gerakan kamera dan transisi.
-- Teks Bahasa Indonesia yang harus muncul, ditulis persis.
-- Tipografi, posisi, animasi, dan keterbacaan teks.
-- Musik, efek suara, serta narasi jika diperlukan.
-- Instruksi agar Gemini melakukan editing lengkap dan menghasilkan video final siap unggah.
-- Larangan teks acak, ejaan salah, watermark, logo palsu, dan cover produk palsu.
+- Semua teks Bahasa Indonesia yang harus muncul, ditulis persis.
+- Posisi, ukuran, tipografi, kontras, safe area, dan aturan animasi teks.
+- Musik, efek suara, serta narasi bila diperlukan.
+- Instruksi agar Gemini mengerjakan editing lengkap dan menghasilkan video final siap unggah.
+- Larangan teks tambahan/acak, salah ejaan, watermark, logo palsu, dan cover produk palsu.
 
-Jangan hanya memberikan prompt latar video kosong apabila kebutuhan pengguna adalah video final dengan teks. Semua elemen editing yang diinginkan harus dimasukkan ke prompt.
+**Untuk listicle, prompt wajib menegaskan:** semua teks muncul bersamaan sejak frame pertama, tetap terlihat sampai frame terakhir, tidak muncul bergantian, tidak scrolling, tidak mengetik, tidak diganti, dan tidak menghilang. Hanya latar/subjek/kamera yang boleh bergerak perlahan.
+
+Jangan hanya memberikan prompt latar video kosong jika pengguna meminta video final dengan teks. Masukkan semua instruksi editing ke dalam prompt.
 
 ### D. Caption siap unggah
-- Caption Instagram.
-- Caption TikTok.
-- CTA ke halaman detail produk.
+- Caption Instagram yang lengkap.
+- Caption TikTok yang lengkap atau versi ringkas yang tetap menjawab seluruh janji video.
+- Penjelasan seluruh poin dalam daftar, dari poin pertama sampai terakhir.
+- CTA menuju halaman detail produk.
 - Maksimal 5 hashtag.
 
 ### E. Catatan publikasi
-Sertakan catatan singkat jika ada hal yang harus diperiksa sebelum upload, misalnya ejaan teks, cover asli, atau link bio.
+Berikan checklist singkat sebelum upload, misalnya:
+- Semua teks terbaca dan ejaannya benar.
+- Poin video dan caption konsisten.
+- Caption benar-benar menjelaskan semua poin yang dijanjikan.
+- Musik/audio sesuai dan tidak mengganggu.
+- Link bio menuju toko/produk yang benar.
+- Cover produk asli digunakan jika ditampilkan.
 
-## 10. Standar awal kampanye ebook Osho
+## 11. Panduan awal kampanye ebook Osho
 
 Produk awal: **Hanya Untuk Orang Gila — Osho**.
 
-Arah konten:
-- Refleksi diri, pikiran, kebebasan, cinta, ketakutan, dan kehidupan, sepanjang relevan dengan isi buku.
-- Gunakan tema relatable yang tidak mengasumsikan semua penonton mengalami masalah yang sama.
-- Video dapat memakai format listicle, pertanyaan reflektif, perspektif kehidupan, atau cerita singkat.
-- Video mengarahkan penonton membaca caption.
-- Caption memberikan penjelasan bernilai dan memperkenalkan ebook secara natural.
-- CTA mengarahkan ke halaman detail produk DV FAMILY STORE.
+Arah konten dapat mengeksplorasi refleksi diri, pikiran, kebebasan, cinta, ketakutan, dan kehidupan sepanjang relevan dengan isi buku.
 
-Jangan mengarang kutipan Osho atau mengklaim isi spesifik buku tanpa memeriksa informasi produk yang tersedia.
+- Gunakan tema relatable tanpa mengasumsikan semua penonton mengalami hal yang sama.
+- Format dapat berupa listicle, pertanyaan reflektif, perspektif kehidupan, atau cerita singkat.
+- Video boleh memancing rasa ingin tahu dan mengarahkan penonton membaca caption.
+- Caption harus memberikan penjelasan bernilai, lalu memperkenalkan ebook secara natural.
+- Hubungkan tema kampanye dengan ebook sebagai ajakan membaca/refleksi, bukan klaim bahwa setiap daftar atau tips di kampanye berasal dari buku.
+- Jangan mengarang kutipan Osho atau menyatakan isi spesifik buku tanpa memeriksa informasi produk yang tersedia.
 
-## 11. Prinsip utama
+## 12. Prinsip utama
 
-**Video membuat orang berhenti. Teks membuat orang penasaran. Caption memberi nilai. Produk memberi alasan untuk melangkah lebih jauh.**
+**Video membuat orang berhenti. Teks membuat orang penasaran. Caption menjelaskan semuanya dan memberi nilai. Produk memberi alasan untuk melangkah lebih jauh.**
 
 Tujuan akhirnya bukan sekadar views, melainkan membangun kepercayaan, kunjungan ke halaman produk, dan pembelian secara organik.
