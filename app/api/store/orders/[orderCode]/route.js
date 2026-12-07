@@ -50,7 +50,9 @@ async function reconcilePendingOrder(order) {
     if (!response.ok) {
       // Snap can return 404 when the buyer never selected a payment method.
       // The checkout token expires after two hours; release its reservation then.
-      const ageMs=Date.now()-new Date(order.created_at||0).getTime();
+      const {data:latestAttempt}=await supabaseAdmin.from("df_store_payment_attempts").select("created_at").eq("provider_order_id",order.provider_order_id).order("attempt_number",{ascending:false}).limit(1).maybeSingle();
+      const attemptCreatedAt=latestAttempt?.created_at||order.created_at;
+      const ageMs=Date.now()-new Date(attemptCreatedAt||0).getTime();
       if(response.status===404&&Number.isFinite(ageMs)&&ageMs>=2*60*60*1000){
         const now=new Date().toISOString();
         const {data:expired}=await supabaseAdmin.from("df_store_orders").update({
@@ -196,10 +198,10 @@ export async function GET(request, { params }) {
     .eq("order_id", order.id);
   const productIds = [...new Set((items || []).map(item => item.product_id).filter(Boolean))];
   const { data: products } = productIds.length
-    ? await supabaseAdmin.from("df_store_products").select("id,cover_google_drive_file_id").in("id", productIds)
+    ? await supabaseAdmin.from("df_store_products").select("id,slug,cover_google_drive_file_id").in("id", productIds)
     : { data: [] };
-  const covers = new Map((products || []).map(product => [product.id, storeDriveImageUrl(product)]));
-  const orderItems = (items || []).map(item => ({ ...item, cover_image_url: covers.get(item.product_id) || null }));
+  const productMap = new Map((products || []).map(product => [product.id, product]));
+  const orderItems = (items || []).map(item => ({ ...item, product_slug: productMap.get(item.product_id)?.slug || null, cover_image_url: productMap.has(item.product_id) ? storeDriveImageUrl(productMap.get(item.product_id)) : null }));
 
   return NextResponse.json({
     order: {
