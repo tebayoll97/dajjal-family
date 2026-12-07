@@ -18,6 +18,7 @@ export default function Storefront({products:initialProducts=[],totalCount:initi
  const [catalogLoading,setCatalogLoading]=useState(false);
  const [loadingMore,setLoadingMore]=useState(false);
  const [catalogError,setCatalogError]=useState("");
+ const [moreError,setMoreError]=useState("");
  const [reloadCatalog,setReloadCatalog]=useState(0);
  const firstFilterRun=useRef(true);
  const requestSequence=useRef(0);
@@ -46,7 +47,8 @@ export default function Storefront({products:initialProducts=[],totalCount:initi
  },[activeLabel,searchQuery,reloadCatalog]);
  async function loadMore(){
   if(loadingMore||catalogLoading||products.length>=totalCount)return;
-  setLoadingMore(true);setCatalogError("");
+  setLoadingMore(true);setMoreError("");
+  const requestId=requestSequence.current;
   const params=new URLSearchParams({limit:"8",offset:String(products.length)});
   if(activeLabel!=="all")params.set("label",activeLabel);
   if(searchQuery)params.set("q",searchQuery);
@@ -54,12 +56,13 @@ export default function Storefront({products:initialProducts=[],totalCount:initi
    const response=await fetch("/api/store/catalog?"+params.toString(),{cache:"no-store"});
    const data=await response.json().catch(()=>({}));
    if(!response.ok)throw new Error(data.error||"Produk berikutnya gagal dimuat.");
+   if(requestId!==requestSequence.current)return;
    setProducts(current=>{
     const seen=new Set(current.map(item=>item.id));
     return [...current,...(data.products||[]).filter(item=>!seen.has(item.id))];
    });
    setTotalCount(Number(data.total||0));
-  }catch(error){setCatalogError(error.message||"Produk berikutnya gagal dimuat.");}
+  }catch(error){setMoreError(error.message||"Produk berikutnya gagal dimuat.");}
   finally{setLoadingMore(false);}
  }
  const catalogTabs=[{id:"all",label:"Semua"},{id:"featured",label:"Unggulan"},{id:"bundle",label:"Paket Hemat"},{id:"promo",label:"Promo"},{id:"limited",label:"Terbatas"}];
@@ -86,7 +89,7 @@ export default function Storefront({products:initialProducts=[],totalCount:initi
     <div className={styles.catalogCardActions}><Link href={"/product/"+encodeURIComponent(product.slug)} className={styles.catalogDetailsButton}><SvgIcon name="eye" size="18px"/>Details</Link><button type="button" className={styles.catalogAddButton+" "+(productAccess[product.id]==="paid"?"ownedProductButton":"")} disabled={productAccessLoading} title={productAccessError||undefined} onClick={()=>add(product)}>{productAccess[product.id]==="paid"?"Sudah Dimiliki":productAccess[product.id]==="pending"?"Menunggu Pembayaran":productAccessLoading?"Memeriksa...":productAccessError?"Cek Status":"Add to cart"}</button></div>
    </article>)}</div>:null}
    {!catalogLoading&&!catalogError&&!products.length?<div className={styles.empty}><SvgIcon name="book-open" size="30px"/><h3>{searchQuery?"Produk tidak ditemukan":activeLabel==="all"?"Koleksi pertama sedang disiapkan":"Belum ada produk dalam kategori ini"}</h3><p>{searchQuery?"Coba kata kunci lain atau hapus pencarian.":"Produk digital pilihan akan ditampilkan di sini setelah diterbitkan."}</p></div>:null}
-   {!catalogLoading&&products.length<totalCount?<div className={styles.catalogMoreWrap}><button type="button" className={styles.catalogMoreButton} onClick={loadMore} disabled={loadingMore}>{loadingMore?<><span className={styles.catalogButtonSpinner}/>Memuat...</>:<>Muat Produk Lainnya <SvgIcon name="chevron-down" size="16px"/></>}</button></div>:null}
+   {!catalogLoading&&products.length<totalCount?<div className={styles.catalogMoreWrap}>{moreError?<p className={styles.catalogMoreError} role="alert">{moreError}</p>:null}<button type="button" className={styles.catalogMoreButton} onClick={loadMore} disabled={loadingMore}>{loadingMore?<><span className={styles.catalogButtonSpinner}/>Memuat...</>:moreError?<>Coba Muat Lagi <SvgIcon name="refresh-cw" size="15px"/></>:<>Muat Produk Lainnya <SvgIcon name="chevron-down" size="16px"/></>}</button></div>:null}
   </section>
   <section className={styles.bottomNote}><span className={styles.eyebrow}>SIMPLE · SECURE · DIGITAL</span><h2>One purchase.<br/><em>Instant access.</em></h2><p>Pembayaran diverifikasi oleh penyedia pembayaran. File produk tersedia di menu Pesanan Saya setelah pesanan dinyatakan lunas.</p></section>
  </main>;
