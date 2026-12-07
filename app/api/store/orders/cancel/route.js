@@ -15,11 +15,24 @@ function paidStatus(gateway){
 function finalUnpaidStatus(gateway){
  return ["cancel","expire","deny","failure"].includes(String(gateway?.transaction_status||"").toLowerCase());
 }
+function gatewayChecks(gateway,order){
+ const expectedOrderId=String(order.provider_order_id||order.order_code);
+ const actualOrderId=String(gateway?.order_id||"");
+ const actualAmount=Number(gateway?.gross_amount);
+ const expectedMerchant=String(process.env.MIDTRANS_MERCHANT_ID||"");
+ return {
+  orderIdMatch:actualOrderId===expectedOrderId,
+  expectedOrderId,actualOrderId,
+  amountMatch:Number.isFinite(actualAmount)&&Math.round(actualAmount)===Number(order.amount||0),
+  expectedAmount:Number(order.amount||0),actualAmountRaw:gateway?.gross_amount??null,
+  merchantMatch:!expectedMerchant||gateway?.merchant_id===expectedMerchant,
+  merchantCheckConfigured:!!expectedMerchant,
+  actualMerchantId:gateway?.merchant_id??null,
+ };
+}
 function validGateway(gateway,order){
- return String(gateway?.order_id||"")===String(order.provider_order_id||order.order_code)
-  &&Number.isFinite(Number(gateway?.gross_amount))
-  &&Math.round(Number(gateway.gross_amount))===Number(order.amount||0)
-  &&(!process.env.MIDTRANS_MERCHANT_ID||gateway.merchant_id===process.env.MIDTRANS_MERCHANT_ID);
+ const checks=gatewayChecks(gateway,order);
+ return checks.orderIdMatch&&checks.amountMatch&&checks.merchantMatch;
 }
 
 async function markCancelled(order,gateway,sessionOnly=false){
@@ -105,7 +118,9 @@ export async function POST(request){
   if(!current.response.ok){
    return reply({error:"Status pembayaran belum dapat diverifikasi. Pesanan tetap dipertahankan agar tidak terjadi tagihan ganda."},502);
   }
-  if(!validGateway(current.data,order)){
+  const validation=gatewayChecks(current.data,order);
+  if(!validation.orderIdMatch||!validation.amountMatch||!validation.merchantMatch){
+   console.error("Midtrans cancellation validation mismatch.",{orderCode,checks:validation,providerResponseStatus:current.response.status,providerResponseKeys:Object.keys(current.data||{})});
    return reply({error:"Data transaksi Midtrans tidak cocok dengan pesanan. Pembatalan dihentikan demi keamanan."},409);
   }
   if(paidStatus(current.data)){
