@@ -45,7 +45,7 @@ Curiosity bukan berarti menyembunyikan seluruh informasi. Jangan membuat clickba
 - Teks Bahasa Indonesia harus ditulis persis sesuai prompt, dengan ejaan yang benar.
 - Narasi/voice-over opsional. Untuk listicle dengan banyak teks, utamakan tanpa narasi agar penonton fokus membaca.
 - Musik dan efek suara dibuat/ditambahkan oleh Gemini jika tersedia dan sesuai.
-- Teks besar, kontras, tajam, mudah dibaca di layar ponsel, dan berada dalam safe area.
+- Teks harus **compact, rapi, dan proporsional**: ukuran cukup kecil agar seluruh informasi tertata dalam satu blok, tetapi tetap nyaman dibaca di layar ponsel. Jangan memakai huruf terlalu besar hingga memenuhi layar. Jaga kontras, ketajaman, jarak antarbaris, dan safe area.
 - Hindari watermark, teks acak, logo palsu, cover ebook buatan, serta elemen visual yang tidak diminta.
 - Jangan menampilkan cover produk tiruan. Jika cover harus terlihat, gunakan cover asli sebagai referensi gambar bila Gemini mendukungnya. Jika tidak, jangan tampilkan cover.
 
@@ -67,8 +67,10 @@ Untuk konten daftar, gunakan pola **tampilkan sebagian poin di video, jelaskan s
 4. **Semua teks utama harus sudah tampil bersamaan sejak frame pertama dan tetap terlihat sampai video berakhir.**
 5. Jangan menampilkan teks secara berurutan, satu per satu, bergantian, scrolling, mengetik, memudar, atau menghilangkan poin selama video berlangsung.
 6. Seluruh teks tetap statis dan terbaca. Yang boleh bergerak adalah latar, subjek, pencahayaan, atau kamera secara perlahan.
-7. Atur komposisi agar teks tidak menutupi wajah atau subjek utama. Tempatkan subjek di satu sisi dan teks pada ruang kosong di sisi lain.
-8. Jangan memasukkan penjelasan panjang ke video. Penjelasan lengkap menjadi bagian caption.
+7. Atur komposisi agar teks tidak menutupi wajah, kepala, atau bagian penting subjek. Tempatkan subjek di satu sisi dan blok teks pada ruang kosong di sisi lain.
+8. **Gunakan tipografi compact dan ukuran lebih kecil dari contoh video yang terlalu besar/padat.** Judul, poin, teaser, dan CTA harus tersusun rapat tetapi tetap terbaca; hindari setiap poin memakan terlalu banyak baris.
+9. Sisakan jarak aman dari semua tepi. Perhitungkan antarmuka Reels/TikTok: ikon interaksi di sisi kanan, nama akun/caption di bagian bawah, serta kontrol di area atas. Jangan letakkan teks penting di area yang berpotensi tertutup UI platform.
+10. Jangan memasukkan penjelasan panjang ke video. Penjelasan lengkap menjadi bagian caption.
 
 Contoh struktur video:
 - Judul: “5 TANDA KAMU TERLALU SIBUK MENYENANGKAN ORANG LAIN”
@@ -82,7 +84,7 @@ Contoh struktur video:
 Contoh di atas hanya pola. Isi poin harus disesuaikan dengan tema kampanye. Jangan menggunakan contoh sebagai fakta psikologis atau klaim ilmiah tanpa sumber.
 
 ### Contoh arahan visual listicle
-Video vertikal cinematic 9:16 berdurasi 10 detik. Seorang pria realistis berada di sisi kanan dalam suasana kota malam yang ramai dan sedikit blur. Sisakan ruang gelap/negative space di sisi kiri untuk seluruh teks. Semua teks yang ditentukan tampil bersamaan sejak frame pertama dan tetap diam sampai frame terakhir. Latar dan kamera bergerak perlahan, tanpa mengganggu keterbacaan. Tanpa narasi; gunakan musik ambient cinematic yang lembut. Gemini harus menghasilkan video final yang sudah diedit.
+Video vertikal cinematic 9:16 berdurasi 10 detik. Seorang pria realistis berada di sisi kanan dalam suasana kota malam yang ramai dan sedikit blur. Sisakan ruang gelap/negative space di sisi kiri untuk seluruh teks. Wajah dan tubuh penting karakter harus tetap terlihat jelas dan tidak tertutup teks. Susun seluruh teks sebagai satu blok yang compact dengan ukuran tipografi sedang-kecil, jarak antarbaris rapat namun nyaman dibaca, dan lebar teks yang terkendali. Jangan membesarkan judul atau poin sampai memenuhi layar. Semua teks tampil bersamaan sejak frame pertama dan tetap diam sampai frame terakhir. Tempatkan blok teks di safe area, jauh dari ikon interaksi di kanan dan area nama akun/caption di bawah. Sisakan margin yang cukup dari tepi atas, kiri, dan bawah. Latar dan kamera bergerak perlahan, tanpa mengganggu keterbacaan. Tanpa narasi; gunakan musik ambient cinematic yang lembut. Gemini harus menghasilkan video final yang sudah diedit.
 
 ## 5. Struktur konten lain
 
@@ -122,8 +124,9 @@ Hindari:
 
 - Satu gagasan utama untuk setiap video.
 - Gunakan kalimat singkat dan bahasa percakapan yang natural.
-- Buat hierarki visual: judul paling menonjol, poin pendukung jelas, CTA mudah ditemukan.
-- Sisakan ruang visual agar video tidak penuh tulisan.
+- Buat hierarki visual: judul paling menonjol tetapi tetap compact, poin pendukung lebih kecil, CTA jelas.
+- Gunakan ukuran teks yang proporsional dan susunan compact; hindari judul terlalu besar, poin yang terlalu renggang, atau pemenggalan baris yang tidak perlu.
+- Sisakan ruang visual agar video tidak penuh tulisan dan wajah/subjek tetap terlihat.
 - Pertimbangkan waktu baca penonton pada layar ponsel.
 - Untuk format listicle sesuai Bagian 4, seluruh teks tampil bersamaan sejak awal dan tetap terlihat hingga akhir.
 - Untuk format non-listicle, teks boleh mengikuti alur adegan jika memang diperlukan.
@@ -190,12 +193,13 @@ Prompt harus lengkap dan spesifik, mencakup:
 - Deskripsi adegan, subjek, latar, dan komposisi.
 - Gerakan kamera dan transisi.
 - Semua teks Bahasa Indonesia yang harus muncul, ditulis persis.
-- Posisi, ukuran, tipografi, kontras, safe area, dan aturan animasi teks.
+- Posisi, ukuran tipografi compact, jarak antarbaris, kontras, safe area, margin tepi, dan aturan animasi teks.
+- Penempatan teks harus menghindari wajah/subjek serta area UI Reels/TikTok: sisi kanan untuk ikon interaksi dan bagian bawah untuk nama akun/caption.
 - Musik, efek suara, serta narasi bila diperlukan.
 - Instruksi agar Gemini mengerjakan editing lengkap dan menghasilkan video final siap unggah.
 - Larangan teks tambahan/acak, salah ejaan, watermark, logo palsu, dan cover produk palsu.
 
-**Untuk listicle, prompt wajib menegaskan:** semua teks muncul bersamaan sejak frame pertama, tetap terlihat sampai frame terakhir, tidak muncul bergantian, tidak scrolling, tidak mengetik, tidak diganti, dan tidak menghilang. Hanya latar/subjek/kamera yang boleh bergerak perlahan.
+**Untuk listicle, prompt wajib menegaskan:** semua teks muncul bersamaan sejak frame pertama, tetap terlihat sampai frame terakhir, tidak muncul bergantian, tidak scrolling, tidak mengetik, tidak diganti, dan tidak menghilang. Teks harus compact dengan ukuran proporsional, tidak terlalu besar, tetap terbaca, dan tidak menutupi wajah/subjek. Jaga margin aman serta hindari area ikon interaksi di kanan dan area caption/nama akun di bawah. Hanya latar/subjek/kamera yang boleh bergerak perlahan.
 
 Jangan hanya memberikan prompt latar video kosong jika pengguna meminta video final dengan teks. Masukkan semua instruksi editing ke dalam prompt.
 
