@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import SvgIcon from "./SvgIcon";
 import { getCart } from "@/app/store/store-orders-db";
+import { STORE_WHATSAPP_URL, STORE_TELEGRAM_URL } from "@/app/store/store-contact";
 
 const menuItems = [
  { href: "/", label: "Beranda", icon: "home" },
@@ -37,10 +38,10 @@ export default function StoreChrome({ children }) {
    <button type="button" className="df-store-drawer-close" aria-label="Tutup menu" onClick={()=>setDrawerOpen(false)}><SvgIcon name="close" size="20px"/></button>
    <Link href="/" className="df-store-sidebar-brand"><span className="df-store-sidebar-mark">{logoFailed?storeLogo:<img src="/store/logo-dv-store.png" alt="Logo DV FAMILY STORE" onError={()=>setLogoFailed(true)}/>}</span><span className="df-store-sidebar-brand-words"><strong>FAMILY</strong><strong>STORE</strong></span></Link>
    <section className="df-store-sidebar-group"><h2>Menu Utama</h2><nav>{menuItems.map(item=><Link key={item.href} href={item.href} aria-current={pathname===item.href?"page":undefined}><SvgIcon name={item.icon} size="19px"/><span>{item.label}{item.href==="/cart"?" ("+cartCount+")":""}</span></Link>)}</nav></section>
-   <section className="df-store-sidebar-group df-store-sidebar-contact"><h2>Kontak Kami</h2><nav><a href="https://wa.me/6285141320943" target="_blank" rel="noopener noreferrer"><SvgIcon name="whatsapp" size="19px"/><span>WhatsApp</span></a><a href="https://t.me/dajjalf4mily" target="_blank" rel="noopener noreferrer"><SvgIcon name="telegram" size="19px"/><span>Telegram</span></a></nav></section>
+   <section className="df-store-sidebar-group df-store-sidebar-contact"><h2>Kontak Kami</h2><nav><a href={STORE_WHATSAPP_URL} target="_blank" rel="noopener noreferrer"><SvgIcon name="whatsapp" size="19px"/><span>WhatsApp</span></a><a href={STORE_TELEGRAM_URL} target="_blank" rel="noopener noreferrer"><SvgIcon name="telegram" size="19px"/><span>Telegram</span></a></nav></section>
   </aside>
   <div className="df-store-content">{children}
-   <footer className="df-store-global-footer"><div className="df-store-global-footer__inner"><span>© {new Date().getFullYear()} DV FAMILY STORE</span><div className="df-store-global-footer__contact"><strong>Kontak Kami :</strong><a href="https://wa.me/6285141320943" target="_blank" rel="noopener noreferrer"><SvgIcon name="whatsapp" size="18px"/> WhatsApp</a><a href="https://t.me/dajjalf4mily" target="_blank" rel="noopener noreferrer"><SvgIcon name="telegram" size="18px"/> Telegram</a></div></div></footer>
+   <footer className="df-store-global-footer"><div className="df-store-global-footer__inner"><span>© {new Date().getFullYear()} DV FAMILY STORE</span><div className="df-store-global-footer__contact"><strong>Kontak Kami :</strong><a href={STORE_WHATSAPP_URL} target="_blank" rel="noopener noreferrer"><SvgIcon name="whatsapp" size="18px"/> WhatsApp</a><a href={STORE_TELEGRAM_URL} target="_blank" rel="noopener noreferrer"><SvgIcon name="telegram" size="18px"/> Telegram</a></div></div></footer>
   </div>
   {toast?<div className="df-store-toast-layer" aria-live="polite" aria-atomic="true"><div key={toast.id} className={"df-store-toast df-store-toast--"+toast.type} role={toast.type==="error"?"alert":"status"}><SvgIcon name={toast.type==="error"?"alert-circle":toast.type==="info"?"info":toast.type==="warning"?"alert":"check-circle"} size="20px"/><div className="df-store-toast__content"><span>{toast.message}</span>{toast.link?<Link className="df-store-toast__link" href={toast.link.href} onClick={()=>setToast(null)}>{toast.link.label}</Link>:null}</div><button type="button" aria-label="Tutup notifikasi" onClick={()=>setToast(null)}><SvgIcon name="close" size="16px"/></button><span className="df-store-toast__timer" style={{animationDuration:(toast.duration||2000)+"ms"}} aria-hidden="true"/></div></div>:null}
   {showTop?<button type="button" className="df-store-back-top" aria-label="Kembali ke atas" title="Kembali ke atas" onClick={()=>window.scrollTo({top:0,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}><SvgIcon name="arrow-up" size="22px"/></button>:null}
