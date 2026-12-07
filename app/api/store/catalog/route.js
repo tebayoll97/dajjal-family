@@ -17,14 +17,14 @@ export async function GET(request){
   const offset=Math.min(100000,Math.max(0,Number.parseInt(params.get("offset")||"0",10)||0));
   const rawLabel=(params.get("label")||"").trim().toLowerCase();
   const label=LABELS.has(rawLabel)?rawLabel:"";
-  const search=(params.get("q")||"").trim().slice(0,100);
+  const search=(params.get("q")||"").trim().slice(0,100);\n  const productType=(params.get("type")||"").trim().toLowerCase();\n  const category=(params.get("category")||"").trim().slice(0,80);
   let query=supabaseAdmin.from("df_store_products").select(FIELDS,{count:"exact"})
    .eq("status","active")
    .order("featured",{ascending:false})
    .order("sort_order",{ascending:true})
    .order("created_at",{ascending:false})
    .order("id",{ascending:true});
-  if(label)query=query.eq("catalog_label",label);
+  if(label)query=query.eq("catalog_label",label);\n  if(productType)query=query.eq("product_type",productType);\n  if(category)query=query.contains("category_tags",[category]);
   if(search){
    const escaped=search.replace(/[\\%_]/g,"\\$&");
    query=query.ilike("title","%"+escaped+"%");
