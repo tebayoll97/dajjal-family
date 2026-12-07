@@ -31,7 +31,7 @@ async function reconcile(order){
    else return order;
   }else if(!response.ok)return order;
   else{
-   if(String(gateway.order_id||"")!==String(order.provider_order_id))return order;
+   if(String(gateway.order_id||"")!==String(order.provider_order_id)){console.error("Account order Midtrans order ID mismatch.",{orderCode:order.order_code,expectedOrderId:order.provider_order_id,actualOrderId:gateway.order_id??null,providerResponseStatus:response.status,providerResponseKeys:Object.keys(gateway||{})});return order;}
    if(process.env.MIDTRANS_MERCHANT_ID&&gateway.merchant_id!==process.env.MIDTRANS_MERCHANT_ID)return order;
    if(!Number.isFinite(Number(gateway.gross_amount))||Math.round(Number(gateway.gross_amount))!==Number(order.amount))return order;
    nextStatus=resolveStatus(gateway.transaction_status,gateway.fraud_status);
