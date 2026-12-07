@@ -120,7 +120,7 @@ export async function POST(request){
   }
   const validation=gatewayChecks(current.data,order);
   if(!validation.orderIdMatch||!validation.amountMatch||!validation.merchantMatch){
-   console.error("Midtrans cancellation validation mismatch.",{orderCode,checks:validation,providerResponseStatus:current.response.status,providerResponseKeys:Object.keys(current.data||{})});
+   console.error("Midtrans cancellation validation mismatch.",{orderCode,checks:validation,providerResponseStatus:current.response.status,providerStatusCode:current.data?.status_code??null,providerStatusMessage:current.data?.status_message??null,providerErrorId:current.data?.id??null,providerResponseKeys:Object.keys(current.data||{})});
    return reply({error:"Data transaksi Midtrans tidak cocok dengan pesanan. Pembatalan dihentikan demi keamanan."},409);
   }
   if(paidStatus(current.data)){
