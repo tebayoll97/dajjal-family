@@ -711,3 +711,15 @@
 .supportCompactLinks a:focus-visible{outline:3px solid var(--df-focus);outline-offset:3px}
 .supportCompactLinks a svg{flex:0 0 auto}
 @media(max-width:560px){.supportCompact{align-items:flex-start;flex-direction:column;gap:11px;margin-top:20px;padding:13px}.supportCompactLinks{width:100%}.supportCompactLinks a{flex:1;min-height:37px;padding:7px 9px}}
+
+
+/* Order history actions for products with a terminal payment status. */
+.orderProductLinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.orderViewProduct{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:8px 12px;border:1px solid var(--df-border);border-radius:9px;background:var(--df-surface-raised);color:var(--df-text);font-size:11px;font-weight:800;text-decoration:none;transition:border-color .18s,background .18s}
+.orderViewProduct:hover{border-color:var(--df-primary);background:var(--df-surface)}
+.orderViewProduct:focus-visible,.orderHistoryDelete:focus-visible{outline:3px solid var(--df-focus);outline-offset:3px}
+.orderHistoryDeleteRow{display:flex;justify-content:flex-end;padding:10px 14px 2px}
+.orderHistoryDelete{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:34px;padding:7px 10px;border:0;border-radius:8px;background:transparent;color:var(--df-text-secondary);font:inherit;font-size:11px;font-weight:750;cursor:pointer;transition:background .18s,color .18s}
+.orderHistoryDelete:hover:not(:disabled){background:rgba(220,53,77,.1);color:#f05268}
+.orderHistoryDelete:disabled{opacity:.55;cursor:wait}
+@media(max-width:560px){.orderProductLinks{display:grid;grid-template-columns:1fr}.orderViewProduct{justify-content:flex-start}.orderHistoryDeleteRow{padding:8px 10px 1px}}
