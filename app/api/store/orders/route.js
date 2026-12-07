@@ -54,11 +54,11 @@ export async function GET(request){
  if(error)return reply({error:"Riwayat akun belum dapat dimuat."},500);
  const orders=await Promise.all((rawOrders||[]).map(reconcile));
  const ids=orders.map(o=>o.id);
- const {data:items}=ids.length?await supabaseAdmin.from("df_store_order_items").select("order_id,product_id,product_title,quantity,line_total").in("order_id",ids):{data:[]};
+ const {data:items}=ids.length?await supabaseAdmin.from("df_store_order_items").select("order_id,product_id,product_slug,product_title,quantity,line_total").in("order_id",ids):{data:[]};
  const productIds=[...new Set((items||[]).map(x=>x.product_id).filter(Boolean))];
  const {data:products}=productIds.length?await supabaseAdmin.from("df_store_products").select("id,slug,cover_google_drive_file_id").in("id",productIds):{data:[]};
  const productMap=new Map((products||[]).map(p=>[p.id,p]));
  const grouped=new Map();
- for(const item of items||[]){const p=productMap.get(item.product_id);const list=grouped.get(item.order_id)||[];list.push({...item,product_slug:p?.slug||null,cover_image_url:p?storeDriveImageUrl(p):null});grouped.set(item.order_id,list);}
+ for(const item of items||[]){const p=productMap.get(item.product_id);const list=grouped.get(item.order_id)||[];list.push({...item,product_slug:item.product_slug||p?.slug||null,cover_image_url:p?storeDriveImageUrl(p):null});grouped.set(item.order_id,list);}
  return reply({orders:orders.map(o=>({order_code:o.order_code,customer_name:o.customer_name,customer_email:o.customer_email,amount:o.amount,currency:o.currency,payment_status:o.payment_status,created_at:o.created_at,paid_at:o.paid_at,redirect_url:o.payment_status==="pending"?o.snap_redirect_url:null,snap_token:o.payment_status==="pending"?o.snap_token:null,client_key:o.payment_status==="pending"?(process.env.MIDTRANS_CLIENT_KEY||process.env.NEXT_PUBLIC_MIDTRANS_CLIENT_KEY||null):null,is_production:process.env.MIDTRANS_IS_PRODUCTION==="true",items:grouped.get(o.id)||[]}))});
 }
