@@ -667,3 +667,32 @@
 
 
 .catalogMoreError{width:100%;margin:0 0 2px;color:#f18b99;font-size:11px;line-height:1.5;text-align:center}
+
+
+/* Shared purchase assurance and official support contacts for store surfaces. */
+.supportContact{display:grid;gap:14px;margin-top:22px;padding-top:19px;border-top:1px solid var(--df-border)}
+.supportContactCopy{display:grid;gap:5px}
+.supportContactCopy strong{color:var(--df-text);font-size:14px;font-weight:850}
+.supportContactCopy span{color:var(--df-text-secondary);font-size:11px;line-height:1.65}
+.supportContactLinks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.supportContactLinks a{display:flex;align-items:center;gap:11px;min-width:0;min-height:65px;padding:12px 14px;border:1px solid var(--df-border);border-radius:11px;background:var(--df-surface);color:var(--df-text);text-decoration:none;transition:border-color .18s,background .18s,transform .18s}
+.supportContactLinks a:hover{transform:translateY(-2px);background:var(--df-surface-raised)}
+.supportContactLinks a:focus-visible{outline:3px solid var(--df-focus);outline-offset:3px}
+.supportContactLinks a>svg{flex:0 0 auto}
+.supportContactLinks a>span{display:grid;gap:3px;min-width:0}
+.supportContactLinks a strong{font-size:12px;font-weight:850}
+.supportContactLinks a small{color:var(--df-text-secondary);font-size:10px}
+.supportContactWhatsApp{border-color:rgba(37,211,102,.26)!important;background:rgba(37,211,102,.055)!important}
+.supportContactWhatsApp>svg{color:#25D366}
+.supportContactWhatsApp:hover{border-color:rgba(37,211,102,.55)!important}
+.supportContactTelegram{border-color:rgba(34,158,217,.26)!important;background:rgba(34,158,217,.055)!important}
+.supportContactTelegram>svg{color:#229ED9}
+.supportContactTelegram:hover{border-color:rgba(34,158,217,.55)!important}
+@media(max-width:560px){
+ .supportContact{margin-top:18px;padding-top:16px}
+ .supportContactLinks{gap:8px}
+ .supportContactLinks a{gap:8px;min-height:60px;padding:10px 9px;border-radius:9px}
+ .supportContactLinks a>svg{width:19px;height:19px}
+ .supportContactLinks a strong{font-size:11px}
+ .supportContactLinks a small{font-size:9px}
+}
