@@ -2,10 +2,13 @@ import {NextResponse} from "next/server";
 import {supabaseAdmin} from "@/lib/supabaseAdmin";
 import {getStoreUser} from "@/lib/storeAuth";
 import {verifyGuestOrderToken} from "@/lib/storeGuestAccess";
+import {checkStoreApiRateLimit,storeRateLimitResponse} from "@/lib/storeApiRateLimit";
 export const dynamic="force-dynamic";
 const headers={"Cache-Control":"private, no-store, max-age=0"};
 const reply=(data,status=200)=>NextResponse.json(data,{status,headers});
 export async function POST(request){try{
+ const rateLimit=await checkStoreApiRateLimit(request,"download");
+ if(!rateLimit.allowed)return storeRateLimitResponse(rateLimit);
  const body=await request.json();const orderCode=typeof body.orderCode==="string"?body.orderCode.trim():"";
  if(!/^DFS-[A-Z0-9-]{12,80}$/.test(orderCode))return reply({error:"Kode pesanan tidak valid."},400);
  const {user,error:authError}=await getStoreUser(request);if(authError)return reply({error:authError},401);
