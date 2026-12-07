@@ -696,3 +696,18 @@
  .supportContactLinks a strong{font-size:11px}
  .supportContactLinks a small{font-size:9px}
 }
+
+
+/* Compact customer support panel for product, cart, and order pages. */
+.supportCompact{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:24px 0 4px;padding:14px 16px;border:1px solid var(--df-border);border-radius:12px;background:var(--df-surface);color:var(--df-text)}
+.supportCompactHeading{display:grid;gap:4px;min-width:0}
+.supportCompactEyebrow{color:var(--df-text-secondary);font-size:9px;font-weight:850;letter-spacing:.12em}
+.supportCompactHeading strong{font-size:13px;line-height:1.4;font-weight:850}
+.supportCompactLinks{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.supportCompactLinks a{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:8px 11px;border:1px solid var(--df-border);border-radius:9px;background:var(--df-surface-raised);color:var(--df-text);font-size:11px;font-weight:800;text-decoration:none;transition:border-color .18s,background .18s}
+.supportCompactLinks a:first-child{border-color:rgba(37,211,102,.28);color:#25D366}
+.supportCompactLinks a:last-child{border-color:rgba(34,158,217,.28);color:#229ED9}
+.supportCompactLinks a:hover{background:var(--df-surface)}
+.supportCompactLinks a:focus-visible{outline:3px solid var(--df-focus);outline-offset:3px}
+.supportCompactLinks a svg{flex:0 0 auto}
+@media(max-width:560px){.supportCompact{align-items:flex-start;flex-direction:column;gap:11px;margin-top:20px;padding:13px}.supportCompactLinks{width:100%}.supportCompactLinks a{flex:1;min-height:37px;padding:7px 9px}}
