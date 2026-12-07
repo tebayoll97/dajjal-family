@@ -91,8 +91,10 @@ export async function POST(request){
   };
   let current=await readStatus();
 
-  // A Snap token can exist before a Core API transaction exists.
-  if(current.response.status===404){
+  // Midtrans may return HTTP 200 while the JSON body carries status_code "404".
+  // This means the Snap session exists, but no Core API transaction exists yet.
+  const isCoreTransactionNotFound=(result)=>result.response.status===404||String(result.data?.status_code||"")==="404";
+  if(isCoreTransactionNotFound(current)){
    const snapResponse=await fetch(snapBase+"/snap/v1/transactions/"+encodeURIComponent(order.snap_token)+"/cancel",{
     method:"POST",headers:{...headersMidtrans,"Content-Type":"application/json"},
     signal:AbortSignal.timeout(10000),cache:"no-store"
@@ -107,7 +109,7 @@ export async function POST(request){
    }else{
     // Verify that no Core API transaction was created in parallel.
     current=await readStatus();
-    if(current.response.status===404){
+    if(isCoreTransactionNotFound(current)){
      const cancelled=await markCancelled(order,null,true);
      if(!cancelled)return reply({error:"Sesi Snap sudah ditutup, tetapi status pesanan berubah. Muat ulang riwayat."},409);
      return reply({success:true,payment_status:"cancelled"});
