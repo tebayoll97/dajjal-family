@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { getStoreUser } from "@/lib/storeAuth";
 import { guestTokenHash } from "@/lib/storeGuestAccess";
+import { checkStoreApiRateLimit, storeRateLimitResponse } from "@/lib/storeApiRateLimit";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 const PRIVATE_HEADERS = { "Cache-Control": "private, no-store, max-age=0" };
@@ -14,6 +15,8 @@ function snapUrl(order,production){
 }
 export async function POST(request){
  try{
+  const rateLimit = await checkStoreApiRateLimit(request, "checkout");
+  if (!rateLimit.allowed) return storeRateLimitResponse(rateLimit);
   const body=await request.json();
   const {user,error:authError}=await getStoreUser(request);
   if(authError)return json({error:authError},401);
