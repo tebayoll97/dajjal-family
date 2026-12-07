@@ -2,12 +2,15 @@ import {NextResponse} from "next/server";
 import {supabaseAdmin} from "@/lib/supabaseAdmin";
 import {getStoreUser} from "@/lib/storeAuth";
 import {guestTokenHash} from "@/lib/storeGuestAccess";
+import {checkStoreApiRateLimit,storeRateLimitResponse} from "@/lib/storeApiRateLimit";
 
 export const dynamic="force-dynamic";
 export const runtime="nodejs";
 const reply=(data,status=200)=>NextResponse.json(data,{status,headers:{"Cache-Control":"private, no-store, max-age=0"}});
 export async function POST(request){
  try{
+  const rateLimit=await checkStoreApiRateLimit(request,"product_access");
+  if(!rateLimit.allowed)return storeRateLimitResponse(rateLimit);
   const body=await request.json().catch(()=>({}));
   const {user,error:authError}=await getStoreUser(request);
   if(authError)return reply({error:authError},401);
