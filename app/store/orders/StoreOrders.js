@@ -330,7 +330,7 @@ export default function StoreOrders(){
            <div className={styles.orderProductInfo}>
             <div className={styles.orderProductField}><span className={styles.orderFieldLabel}>Nama produk</span><b>{item.product_title||"Produk digital"}</b></div>
             <div className={styles.orderProductField}><span className={styles.orderFieldLabel}>Harga</span><strong>{money(item.line_total)}</strong></div>
-            {["failed","expired","cancelled"].includes(status)&&item.product_slug?<Link className={styles.orderViewProductInline} href={"/store/product/"+encodeURIComponent(item.product_slug)}><SvgIcon name="external-link" size="13px"/> Lihat Produk</Link>:null}
+            {["failed","expired","cancelled"].includes(status)&&item.product_slug?<Link className={styles.orderViewProductInline} href={"/product/"+encodeURIComponent(item.product_slug)}><SvgIcon name="external-link" size="13px"/> Lihat Produk</Link>:null}
            </div>
           </div>
           {isPaid?<div className={styles.orderProductDownloads}>
@@ -347,7 +347,7 @@ export default function StoreOrders(){
          Tutup Detail <SvgIcon name="chevron-down" size="16px" className={styles.chevronExpanded}/>
         </button>
        </div>:null}
-       {["failed","expired"].includes(status)?<div className={styles.orderHistoryDeleteRow}><button type="button" className={styles.orderHistoryDelete} disabled={busy==="delete:"+order.order_code} onClick={()=>setDeleteTarget(order)}><SvgIcon name="trash-2" size="15px"/> Hapus Riwayat</button></div>:null}
+       {["failed","expired","cancelled"].includes(status)?<div className={styles.orderHistoryDeleteRow}><button type="button" className={styles.orderHistoryDelete} disabled={busy==="delete:"+order.order_code} onClick={()=>setDeleteTarget(order)}><SvgIcon name="trash" size="15px"/> Hapus Riwayat</button></div>:null}
       </article>;
      })}
     </div>
