@@ -71,7 +71,7 @@ export function Dialog({
             {description ? <p className="ui-dialog-description" id={descriptionId}>{description}</p> : null}
           </div>
           <button className="ui-icon-button ui-dialog-close" type="button" aria-label={closeLabel} disabled={closeDisabled} onClick={() => dialogRef.current?.close()}>
-            <SvgIcon name="x" size="18px" aria-hidden="true"/>
+            <SvgIcon name="close" size="18px"/>
           </button>
         </div>
         <div className="ui-dialog-body">{children}</div>
