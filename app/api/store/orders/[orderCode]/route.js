@@ -194,14 +194,14 @@ export async function GET(request, { params }) {
 
   const { data: items } = await supabaseAdmin
     .from("df_store_order_items")
-    .select("product_id,product_title,quantity,line_total")
+    .select("product_id,product_slug,product_title,quantity,line_total")
     .eq("order_id", order.id);
   const productIds = [...new Set((items || []).map(item => item.product_id).filter(Boolean))];
   const { data: products } = productIds.length
     ? await supabaseAdmin.from("df_store_products").select("id,slug,cover_google_drive_file_id").in("id", productIds)
     : { data: [] };
   const productMap = new Map((products || []).map(product => [product.id, product]));
-  const orderItems = (items || []).map(item => ({ ...item, product_slug: productMap.get(item.product_id)?.slug || null, cover_image_url: productMap.has(item.product_id) ? storeDriveImageUrl(productMap.get(item.product_id)) : null }));
+  const orderItems = (items || []).map(item => ({ ...item, product_slug: item.product_slug || productMap.get(item.product_id)?.slug || null, cover_image_url: productMap.has(item.product_id) ? storeDriveImageUrl(productMap.get(item.product_id)) : null }));
 
   return NextResponse.json({
     order: {
