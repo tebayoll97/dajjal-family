@@ -6,7 +6,8 @@ import styles from "../store.module.css";
 import {notifyStore} from "@/app/components/ui/StoreToast";
 import SvgIcon from "@/app/components/ui/SvgIcon";
 import {ConfirmDialog} from "@/app/components/ui/ConfirmDialog";
-import {syncGuestOrders,getLocalOrders,updateLocalOrder,removeLocalOrder,removeCartProducts} from "../store-orders-db";\nimport StoreSupportPanel from "../StoreSupportPanel";
+import {syncGuestOrders,getLocalOrders,updateLocalOrder,removeLocalOrder,removeCartProducts} from "../store-orders-db";
+import StoreSupportPanel from "../StoreSupportPanel";
 
 const tabs=[{id:"all",label:"Semua"},{id:"pending",label:"Menunggu"},{id:"paid",label:"Berhasil"},{id:"other",label:"Lainnya"}];
 const labels={pending:"Menunggu pembayaran",paid:"Pembayaran sukses",failed:"Pembayaran gagal",expired:"Kedaluwarsa",cancelled:"Dibatalkan"};
@@ -357,6 +358,7 @@ export default function StoreOrders(){
      <Link className={styles.heroButton} href="/">Jelajahi produk</Link>
     </div>
    }
+   <StoreSupportPanel compact/>
   </section>
 
   <ConfirmDialog open={!!cancelTarget} onClose={()=>{if(!busy)setCancelTarget(null);}} onConfirm={()=>cancelTarget&&cancel(cancelTarget)} title="Batalkan pesanan?" description={cancelTarget?("Apakah kamu yakin ingin membatalkan pesanan "+cancelTarget.order_code+"?"):""} confirmLabel="Ya, Batalkan" cancelLabel="Tidak" confirmVariant="danger" loading={!!cancelTarget&&busy===cancelTarget.order_code}/>
