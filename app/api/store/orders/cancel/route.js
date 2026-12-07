@@ -8,7 +8,7 @@ const reply=(data,status=200)=>NextResponse.json(data,{status,headers});
 export async function POST(request){try{
  const body=await request.json();const orderCode=typeof body.orderCode==="string"?body.orderCode.trim():"";
  const {user,error:authError}=await getStoreUser(request);if(authError)return reply({error:authError},401);
- const {data:order,error}=await supabaseAdmin.from("df_store_orders").select("id,order_code,provider_order_id,user_id,customer_email,customer_phone,guest_access_token_hash,amount,payment_status").eq("order_code",orderCode).maybeSingle();
+ const {data:order,error}=await supabaseAdmin.from("df_store_orders").select("id,order_code,provider_order_id,user_id,customer_email,customer_phone,guest_access_token_hash,amount,payment_status,snap_token").eq("order_code",orderCode).maybeSingle();
  if(error||!order)return reply({error:"Pesanan tidak ditemukan."},404);
  if(order.user_id){if(!user||user.id!==order.user_id)return reply({error:"Pesanan tidak ditemukan."},404);}
  else{const email=String(body.email||"").trim().toLowerCase();const phone=String(body.phone||"").replace(/[^0-9+]/g,"");const emailOk=!!email&&email===String(order.customer_email||"").trim().toLowerCase();const phoneOk=!!phone&&phone===String(order.customer_phone||"").replace(/[^0-9+]/g,"");const authorized=order.guest_access_token_hash?verifyGuestOrderToken(order,request,body):(emailOk||phoneOk);if(!authorized)return reply({error:"Pesanan tidak ditemukan. Periksa akses pesanan tamu."},404);}
@@ -18,7 +18,21 @@ export async function POST(request){try{
  const production=process.env.MIDTRANS_IS_PRODUCTION==="true";const base=production?"https://api.midtrans.com":"https://api.sandbox.midtrans.com";const auth=Buffer.from(serverKey+":").toString("base64");
  const gateway=await fetch(base+"/v2/"+encodeURIComponent(order.provider_order_id||order.order_code)+"/cancel",{method:"POST",headers:{Authorization:"Basic "+auth,Accept:"application/json"},signal:AbortSignal.timeout(12000),cache:"no-store"});
  const result=await gateway.json().catch(()=>({}));
- if(!gateway.ok&&!["cancel","expire","deny","failure"].includes(String(result.transaction_status||"").toLowerCase()))return reply({error:"Penyedia pembayaran belum mengonfirmasi pembatalan. Silakan muat ulang status pesanan."},502);
+ if(!gateway.ok&&![ "cancel","expire","deny","failure"].includes(String(result.transaction_status||"").toLowerCase())){
+  // No Core API transaction exists when the buyer never selected a payment method.
+  if(gateway.status===404&&order.snap_token){
+   const snapBase=production?"https://app.midtrans.com":"https://app.sandbox.midtrans.com";
+   const snapCancel=await fetch(snapBase+"/snap/v1/transactions/"+encodeURIComponent(order.snap_token)+"/cancel",{method:"POST",headers:{Authorization:"Basic "+auth,Accept:"application/json","Content-Type":"application/json"},signal:AbortSignal.timeout(10000),cache:"no-store"}).catch(()=>null);
+   if(!snapCancel?.ok)return reply({error:"Sesi pembayaran belum dapat ditutup oleh Midtrans. Pesanan tetap aktif agar tidak terjadi status yang keliru."},502);
+   const now=new Date().toISOString();
+   const {data:cancelled,error:cancelError}=await supabaseAdmin.from("df_store_orders").update({payment_status:"cancelled",updated_at:now,provider_payload:{snap_session_cancelled:true}}).eq("id",order.id).eq("payment_status","pending").select("id").maybeSingle();
+   if(cancelError||!cancelled)return reply({error:"Sesi Snap ditutup, tetapi status pesanan belum dapat diperbarui. Muat ulang riwayat."},409);
+   await supabaseAdmin.from("df_store_payment_attempts").update({payment_status:"cancelled",updated_at:now}).eq("provider_order_id",order.provider_order_id).neq("payment_status","paid");
+   await supabaseAdmin.from("df_store_purchase_reservations").update({reservation_status:"released",updated_at:now}).eq("order_id",order.id);
+   return reply({success:true,payment_status:"cancelled"});
+  }
+  return reply({error:"Penyedia pembayaran belum mengonfirmasi pembatalan. Silakan muat ulang status pesanan."},502);
+ }
  const statusResponse=await fetch(base+"/v2/"+encodeURIComponent(order.provider_order_id||order.order_code)+"/status",{headers:{Authorization:"Basic "+auth,Accept:"application/json"},signal:AbortSignal.timeout(10000),cache:"no-store"});
  const verified=await statusResponse.json().catch(()=>({}));
  if(!statusResponse.ok||String(verified.order_id||"")!==String(order.provider_order_id||order.order_code)||Math.round(Number(verified.gross_amount))!==Number(order.amount||0)){
