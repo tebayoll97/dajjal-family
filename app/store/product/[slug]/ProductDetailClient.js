@@ -7,7 +7,7 @@ import styles from "../../store.module.css";
 import SvgIcon from "@/app/components/ui/SvgIcon";
 import {notifyStore} from "@/app/components/ui/StoreToast";
 import CheckoutClient from "../../CheckoutClient";
-import {useStoreProductAccess} from "../../useStoreProductAccess";
+import {useStoreProductAccess} from "../../useStoreProductAccess";\nimport StoreSupportPanel from "../../StoreSupportPanel";
 const labelMap={featured:"FEATURED",promo:"PROMO",limited:"LIMITED",bundle:"BUNDLE"};
 const money=v=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(v||0));
 function productTags(product){const value=product.category_tags??product.tags??product.categories??[];if(Array.isArray(value))return value.map(x=>typeof x==="string"?x:x?.name||x?.label).filter(Boolean);if(typeof value==="string")return value.split(",").map(x=>x.trim()).filter(Boolean);return [];}
