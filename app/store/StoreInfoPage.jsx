@@ -1,5 +1,6 @@
 import Link from "next/link";
 import styles from "./store-info.module.css";
+import { STORE_WHATSAPP_SUPPORT_URL, STORE_TELEGRAM_URL } from "./store-contact";
 
 const pages = {
   bantuan: { title: "Pusat Bantuan", eyebrow: "CUSTOMER CARE", description: "Temukan panduan dan informasi yang kamu perlukan saat berbelanja di DV FAMILY STORE.", intro: "Kami ingin pengalaman belanjamu terasa jelas dan nyaman. Pilih topik bantuan di bawah ini.", group: "Pusat Bantuan" },
@@ -19,7 +20,7 @@ const groups = [
 
 export function getStoreInfoMeta(slug) {
   const page = pages[slug] || pages.bantuan;
-  return { title: page.title + " — DV FAMILY STORE", description: page.description, alternates: { canonical: "https://store.dajjalfamily.com" + (slug === "bantuan" ? "/bantuan" : "/" + slug) }, robots: { index: true, follow: true } };
+  return { title: page.title + " — DV FAMILY STORE", description: page.description, alternates: { canonical: "https://store.dajjalfamily.com" + (slug === "bantuan" ? "/bantuan" : "/" + slug) }, robots: { index: slug === "bantuan", follow: true } };
 }
 
 export default function StoreInfoPage({ slug = "bantuan" }) {
@@ -61,7 +62,7 @@ export default function StoreInfoPage({ slug = "bantuan" }) {
         )}
         <section className={styles.contact}>
           <div><span>NEED MORE HELP?</span><h2>Masih membutuhkan bantuan?</h2><p>Hubungi tim DV FAMILY STORE melalui kanal dukungan resmi.</p></div>
-          <div className={styles.contactActions}><a href="https://wa.me/6285141320943?text=Halo%20DV%20FAMILY%20STORE%2C%20saya%20membutuhkan%20bantuan." target="_blank" rel="noopener noreferrer">WhatsApp ↗</a><a href="https://t.me/dajjalf4mily" target="_blank" rel="noopener noreferrer">Telegram ↗</a></div>
+          <div className={styles.contactActions}><a href={STORE_WHATSAPP_SUPPORT_URL} target="_blank" rel="noopener noreferrer">WhatsApp ↗</a><a href={STORE_TELEGRAM_URL} target="_blank" rel="noopener noreferrer">Telegram ↗</a></div>
         </section>
       </div>
     </main>
