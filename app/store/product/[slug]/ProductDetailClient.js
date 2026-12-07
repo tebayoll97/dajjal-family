@@ -7,7 +7,8 @@ import styles from "../../store.module.css";
 import SvgIcon from "@/app/components/ui/SvgIcon";
 import {notifyStore} from "@/app/components/ui/StoreToast";
 import CheckoutClient from "../../CheckoutClient";
-import {useStoreProductAccess} from "../../useStoreProductAccess";\nimport StoreSupportPanel from "../../StoreSupportPanel";
+import {useStoreProductAccess} from "../../useStoreProductAccess";
+import StoreSupportPanel from "../../StoreSupportPanel";
 const labelMap={featured:"FEATURED",promo:"PROMO",limited:"LIMITED",bundle:"BUNDLE"};
 const money=v=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(v||0));
 function productTags(product){const value=product.category_tags??product.tags??product.categories??[];if(Array.isArray(value))return value.map(x=>typeof x==="string"?x:x?.name||x?.label).filter(Boolean);if(typeof value==="string")return value.split(",").map(x=>x.trim()).filter(Boolean);return [];}
@@ -74,6 +75,7 @@ export default function ProductDetailClient({product}){
     <button type="button" className={styles.addCartButton+" "+(ownership==="paid"?"ownedProductButton":"")} disabled={productAccessLoading} title={productAccessError||undefined} onClick={add}>{ownership==="paid"?"Sudah Dimiliki":ownership==="pending"?"Menunggu Pembayaran":productAccessLoading?"Memeriksa...":productAccessError?"Cek Status":<><SvgIcon name="shopping-cart" size="19px"/> Add to cart</>}</button>
    </div>
   </div>
+  <StoreSupportPanel compact/>
   {isMobile&&showBackTop?<button type="button" className={styles.productDetailBackTop} aria-label="Kembali ke atas" title="Kembali ke atas" onClick={()=>window.scrollTo({top:0,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}><SvgIcon name="arrow-up" size="20px"/></button>:null}
   <div className={styles.productDetailStickyActions}>
    <button type="button" className={styles.addCartButton+" "+(ownership==="paid"?"ownedProductButton":"")} disabled={productAccessLoading} title={productAccessError||undefined} onClick={add}>{ownership==="paid"?"Sudah Dimiliki":ownership==="pending"?"Menunggu Pembayaran":productAccessLoading?"Memeriksa...":productAccessError?"Cek Status":<><SvgIcon name="shopping-cart" size="18px"/> Add to Cart</>}</button>
