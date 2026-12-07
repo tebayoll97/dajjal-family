@@ -30,7 +30,7 @@ export async function GET(request){
   if(productType)query=query.eq("product_type",productType);\n  if(category)query=query.contains("category_tags",[category]);
   if(search){
    const escaped=search.replace(/[\\%_]/g,"\\$&");
-   query=query.ilike("title","%"+escaped+"%");
+   query=query.or(["title","tagline","content_summary","description"].map(field=>field+".ilike.%"+escaped+"%").join(","));
   }
   const {data,error,count}=await query.range(offset,offset+limit-1);
   if(error){
