@@ -47,13 +47,14 @@ async function reconcilePendingOrder(order) {
     });
     const gateway = await response.json().catch(() => ({}));
 
-    if (!response.ok) {
+    const transactionNotFound = response.status === 404 || String(gateway.status_code || "") === "404";
+    if (!response.ok || transactionNotFound) {
       // Snap can return 404 when the buyer never selected a payment method.
       // The checkout token expires after two hours; release its reservation then.
       const {data:latestAttempt}=await supabaseAdmin.from("df_store_payment_attempts").select("created_at").eq("provider_order_id",order.provider_order_id).order("attempt_number",{ascending:false}).limit(1).maybeSingle();
       const attemptCreatedAt=latestAttempt?.created_at||order.created_at;
       const ageMs=Date.now()-new Date(attemptCreatedAt||0).getTime();
-      if(response.status===404&&Number.isFinite(ageMs)&&ageMs>=2*60*60*1000){
+      if(transactionNotFound&&Number.isFinite(ageMs)&&ageMs>=2*60*60*1000){
         const now=new Date().toISOString();
         const {data:expired}=await supabaseAdmin.from("df_store_orders").update({
           payment_status:"expired",updated_at:now
@@ -90,7 +91,7 @@ async function reconcilePendingOrder(order) {
     }
 
     const nextStatus = resolvePaymentStatus(gateway.transaction_status, gateway.fraud_status);
-    if (nextStatus === "pending") return order;
+    if (nextStatus === "pending") return { ...order, has_midtrans_transaction: true };
 
     const now = new Date().toISOString();
     const update = {
@@ -136,7 +137,7 @@ async function reconcilePendingOrder(order) {
         orderCode: order.order_code,
         paymentStatus: updated.payment_status,
       });
-      return { ...order, ...updated };
+      return { ...order, ...updated, has_midtrans_transaction: true };
     }
 
     // Another webhook/request may have updated the order concurrently. Read its latest state.
@@ -145,7 +146,7 @@ async function reconcilePendingOrder(order) {
       .select("payment_status,paid_at,provider_order_id,snap_redirect_url,snap_token,provider_payload")
       .eq("id", order.id)
       .maybeSingle();
-    return latest ? { ...order, ...latest } : order;
+    return latest ? { ...order, ...latest, has_midtrans_transaction: true } : { ...order, has_midtrans_transaction: true };
   } catch (error) {
     console.warn("Midtrans status reconciliation failed; returning stored order status.", {
       orderCode: order.order_code,
@@ -217,6 +218,7 @@ export async function GET(request, { params }) {
         ? (process.env.MIDTRANS_CLIENT_KEY || process.env.NEXT_PUBLIC_MIDTRANS_CLIENT_KEY || null)
         : null,
       is_production: process.env.MIDTRANS_IS_PRODUCTION === "true",
+      has_midtrans_transaction: order.has_midtrans_transaction === true,
       items: orderItems,
     },
   }, { headers });
