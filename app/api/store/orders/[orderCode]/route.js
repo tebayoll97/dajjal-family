@@ -74,7 +74,7 @@ async function reconcilePendingOrder(order) {
     }
 
     if (String(gateway.order_id || "") !== String(order.provider_order_id)) {
-      console.error("Midtrans status reconciliation order ID mismatch.", { orderCode: order.order_code });
+      console.error("Midtrans status reconciliation order ID mismatch.", { orderCode: order.order_code, expectedOrderId: order.provider_order_id, actualOrderId: gateway.order_id ?? null, providerResponseStatus: response.status, providerResponseKeys: Object.keys(gateway || {}) });
       return order;
     }
 
