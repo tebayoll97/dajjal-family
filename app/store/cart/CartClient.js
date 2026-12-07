@@ -4,7 +4,7 @@ import Link from "next/link";
 import {getCart,removeCartProduct} from "../store-orders-db";
 import styles from "../store.module.css";
 import { notifyStore } from "@/app/components/ui/StoreToast";
-import SvgIcon from "@/app/components/ui/SvgIcon";
+import SvgIcon from "@/app/components/ui/SvgIcon";\nimport StoreSupportPanel from "../StoreSupportPanel";
 const money=v=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(v||0));
 export default function CartClient(){
  const [items,setItems]=useState([]);const [loading,setLoading]=useState(true);
