@@ -26,7 +26,8 @@ export async function GET(request){
    .order("sort_order",{ascending:true})
    .order("created_at",{ascending:false})
    .order("id",{ascending:true});
-  if(label)query=query.eq("catalog_label",label);\n  if(productType)query=query.eq("product_type",productType);\n  if(category)query=query.contains("category_tags",[category]);
+  if(label)query=query.eq("catalog_label",label);
+  if(productType)query=query.eq("product_type",productType);\n  if(category)query=query.contains("category_tags",[category]);
   if(search){
    const escaped=search.replace(/[\\%_]/g,"\\$&");
    query=query.ilike("title","%"+escaped+"%");
