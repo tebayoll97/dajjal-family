@@ -385,3 +385,11 @@
  .df-store-global-footer__contact strong{flex:0 0 auto}
  .df-store-global-footer__contact a{display:inline-flex;align-items:center;gap:6px}
 }
+
+/* DV FAMILY STORE social links */
+.df-store-global-footer__social{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.df-store-global-footer__social strong{flex-basis:100%;color:var(--df-text);font-weight:var(--df-weight-bold)}
+.df-store-global-footer__social a{display:inline-flex;align-items:center;gap:7px;min-height:32px;color:var(--df-text-secondary);text-decoration:none;transition:opacity .18s ease}
+.df-store-global-footer__social a:hover{opacity:.8}
+.df-store-global-footer__social svg{display:block;width:20px;height:20px;flex:none}
+@media(max-width:560px){.df-store-global-footer__social{gap:12px}}
