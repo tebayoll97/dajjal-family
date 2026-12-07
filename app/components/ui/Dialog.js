@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef } from "react";
+import SvgIcon from "./SvgIcon";
 
 /**
  * Native modal dialog with browser-managed focus containment and restoration.
@@ -70,7 +71,7 @@ export function Dialog({
             {description ? <p className="ui-dialog-description" id={descriptionId}>{description}</p> : null}
           </div>
           <button className="ui-icon-button ui-dialog-close" type="button" aria-label={closeLabel} disabled={closeDisabled} onClick={() => dialogRef.current?.close()}>
-            <span aria-hidden="true">×</span>
+            <SvgIcon name="x" size="18px" aria-hidden="true"/>
           </button>
         </div>
         <div className="ui-dialog-body">{children}</div>
