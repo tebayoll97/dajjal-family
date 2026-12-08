@@ -168,3 +168,89 @@
 .productMediaActions .productActions{justify-self:stretch;width:100%;max-width:100%}
 .productMediaActions .productActions :global(.ui-dropdown-trigger){display:block;width:100%;min-height:30px;padding:6px 4px;text-align:center;font-size:9px}
 @media(max-width:380px){.productMediaActions{flex-basis:40px;width:40px}.productMediaActions .productCover,.productMediaActions .coverFallback{width:40px;height:54px;flex-basis:40px}}
+
+/* Layout correction: isolate the cover/action rail from the product details column. */
+.productInfo > .productMediaActions{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  align-content:start;
+  justify-items:stretch;
+  align-items:start;
+  gap:7px;
+  flex:0 0 64px;
+  width:64px;
+  min-width:64px;
+  max-width:64px;
+}
+.productInfo > .productMediaActions .productCover,
+.productInfo > .productMediaActions .coverFallback{
+  display:block;
+  width:64px;
+  height:85px;
+  flex:0 0 64px;
+  max-width:64px;
+  object-fit:cover;
+}
+.productInfo > .productMediaActions .coverFallback{
+  display:grid;
+  place-items:center;
+}
+.productInfo > .productMediaActions .productActions{
+  display:block;
+  width:100%;
+  min-width:0;
+  justify-self:stretch;
+}
+.productInfo > .productMediaActions .productActions :global(.ui-dropdown-trigger){
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:3px;
+  box-sizing:border-box;
+  width:100%;
+  min-height:34px;
+  padding:6px 3px;
+  white-space:nowrap;
+}
+.productInfo > .productDetails{
+  display:grid;
+  flex:1 1 0%;
+  width:auto;
+  min-width:0;
+  max-width:100%;
+  align-content:start;
+  justify-items:start;
+}
+@media(max-width:680px){
+  .productInfo{
+    display:flex;
+    align-items:flex-start;
+    gap:12px;
+    min-width:0;
+  }
+  .productInfo > .productMediaActions{
+    flex:0 0 64px;
+    width:64px;
+    min-width:64px;
+  }
+  .productInfo > .productDetails{
+    flex:1 1 0%;
+    min-width:0;
+    width:auto;
+  }
+}
+@media(max-width:380px){
+  .productInfo > .productMediaActions{
+    flex-basis:58px;
+    width:58px;
+    min-width:58px;
+    max-width:58px;
+  }
+  .productInfo > .productMediaActions .productCover,
+  .productInfo > .productMediaActions .coverFallback{
+    width:58px;
+    height:77px;
+    flex-basis:58px;
+    max-width:58px;
+  }
+}
