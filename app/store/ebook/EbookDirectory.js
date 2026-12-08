@@ -99,7 +99,7 @@ export default function EbookDirectory({products:initialProducts=[],totalCount:i
  return <main className={styles.store}>
   <header className={styles.topline}><Link className={styles.brand} href="/"><img className={styles.brandLogo} src="/store/logo-dv-store.png" alt="DV FAMILY STORE"/><span>FAMILY <b>STORE</b></span></Link><Link href="/cart" aria-label={"Keranjang saya, "+cartCount+" produk"} className={styles.storeCartLink}><SvgIcon name="shopping-cart" size="20px"/><span>Keranjang saya ({cartCount})</span></Link></header>
   <section className={styles.directoryHero}><span className={styles.eyebrow}>DIGITAL LIBRARY</span><h1>Koleksi <em>Ebook.</em></h1><p>Temukan bacaan digital pilihan untuk membuka perspektif dan memperkaya wawasan.</p></section>
-  <section className={styles.catalog}>
+  <section className={styles.catalog+" "+styles.catalogAtmosphere}>
    <div className={styles.catalogSearchWrap}><label className={styles.catalogSearch}><SvgIcon name="search" size="18px"/><input type="search" value={searchInput} onChange={event=>setSearchInput(event.target.value)} placeholder="Cari judul atau topik ebook..." aria-label="Cari ebook"/>{searchInput?<button type="button" onClick={()=>setSearchInput("")} aria-label="Hapus pencarian"><SvgIcon name="x" size="16px"/></button>:null}</label></div>
    <div className={styles.sectionHead}><div><span className={styles.eyebrow}>EXPLORE THE COLLECTION</span><h2>Jelajahi koleksi</h2></div><span className={styles.count}>{products.length} DARI {totalCount} EBOOK</span></div>
    <div className={styles.catalogTabs} role="tablist" aria-label="Filter kategori ebook">
