@@ -1,6 +1,7 @@
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { withStoreDriveImage } from "@/lib/storeDriveMedia";
 import EbookDirectory from "./EbookDirectory";
+import { getStoreDemoTestimonials } from "@/lib/storeDemoTestimonials";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 export async function generateMetadata() {
@@ -12,7 +13,7 @@ export async function generateMetadata() {
   };
 }
 export default async function EbookPage() {
-  const [catalogResult, categoryResult] = await Promise.all([
+  const [catalogResult, categoryResult, testimonials] = await Promise.all([
     supabaseAdmin.from("df_store_products")
       .select("id,slug,title,tagline,description,content_summary,category_tags,product_type,price,compare_at_price,cover_image_url,cover_google_drive_file_id,featured,catalog_label,ebook_details:df_store_ebook_details(author)", { count: "exact" })
       .eq("status", "active").eq("product_type", "ebook")
@@ -20,6 +21,7 @@ export default async function EbookPage() {
       .range(0, 7),
     supabaseAdmin.from("df_store_products").select("category_tags")
       .eq("status", "active").eq("product_type", "ebook").limit(1000),
+    getStoreDemoTestimonials(),
   ]);
   if (catalogResult.error) console.error("Ebook catalog load failed:", catalogResult.error);
   if (categoryResult.error) console.error("Ebook category counts load failed:", categoryResult.error);
@@ -43,5 +45,6 @@ export default async function EbookPage() {
     products={(catalogResult.data || []).map((item) => withStoreDriveImage({ ...item, author: item.ebook_details?.author || "" }))}
     totalCount={Number(catalogResult.count || 0)}
     categoryCounts={categoryCounts}
+    testimonials={testimonials}
   />;
 }
