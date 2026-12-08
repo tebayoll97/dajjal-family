@@ -20,9 +20,9 @@ export default function StoreTestimonials({ testimonials = [] }) {
     <section className={styles.testimonials} aria-labelledby="store-testimonials-title">
       <div className={styles.testimonialsHead}>
         <div>
-          <span className={styles.eyebrow}>KATA MEREKA</span>
-          <h2 id="store-testimonials-title">Cerita dari pembaca</h2>
-          <p>Beberapa kesan tentang pengalaman dan koleksi bacaan DV FAMILY STORE.</p>
+          <span className={styles.eyebrow}>CONTOH TESTIMONI · DEMO</span>
+          <h2 id="store-testimonials-title">Preview pengalaman pembeli</h2>
+          <p>Seluruh nama dan ulasan pada bagian ini merupakan data simulasi untuk preview tampilan, bukan testimoni pelanggan sungguhan.</p>
         </div>
       </div>
       <div className={styles.testimonialsList}>
@@ -34,9 +34,9 @@ export default function StoreTestimonials({ testimonials = [] }) {
               </span>
               <div className={styles.testimonialIdentity}>
                 <strong>{item.name}</strong>
-                <span>{categoryLabels[item.category] || "Pengalaman"}</span>
+                <span>{categoryLabels[item.category] || "Pengalaman"} · Demo</span>
               </div>
-              <div className={styles.testimonialRating} aria-label={`Rating ${item.rating} dari 5`}>
+              <div className={styles.testimonialRating} aria-label={`Rating contoh ${item.rating} dari 5`}>
                 {Array.from({ length: 5 }, (_, index) => (
                   <span key={index} data-filled={index < Number(item.rating)} aria-hidden="true">★</span>
                 ))}
