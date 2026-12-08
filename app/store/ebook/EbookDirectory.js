@@ -7,11 +7,12 @@ import { notifyStore } from "@/app/components/ui/StoreToast";
 import styles from "../store.module.css";
 import {useStoreProductAccess} from "../useStoreProductAccess";
 import StoreSupportPanel from "../StoreSupportPanel";
+import StoreTestimonials from "../StoreTestimonials";
 
 const PAGE_SIZE=8;
 const money=value=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(value||0));
 function categoriesOf(product){const value=product.category_tags??product.categories??[];if(Array.isArray(value))return value.map(item=>typeof item==="string"?item:item?.name||item?.label).filter(Boolean);if(typeof value==="string")return value.split(",").map(item=>item.trim()).filter(Boolean);return [];}
-export default function EbookDirectory({products:initialProducts=[],totalCount:initialTotal=0,categoryCounts=[]}){
+export default function EbookDirectory({products:initialProducts=[],totalCount:initialTotal=0,categoryCounts=[],testimonials=[]}){
  const [tab,setTab]=useState("all");
  const [searchInput,setSearchInput]=useState("");
  const [searchQuery,setSearchQuery]=useState("");
@@ -116,6 +117,7 @@ export default function EbookDirectory({products:initialProducts=[],totalCount:i
    {!catalogLoading&&!catalogError&&!products.length?<div className={styles.empty}><SvgIcon name="book-open" size="30px"/><h3>{searchQuery?"Ebook tidak ditemukan":tab!=="all"?"Tidak ada ebook dalam kategori ini":"Koleksi ebook sedang disiapkan"}</h3><p>{searchQuery?"Coba kata kunci atau kategori lain.":"Produk ebook pilihan akan segera hadir."}</p></div>:null}
    {!catalogLoading&&!catalogError&&products.length<totalCount?<div className={styles.catalogMoreWrap}>{moreError?<p className={styles.catalogMoreError} role="alert">{moreError}</p>:null}<button type="button" className={styles.catalogMoreButton} onClick={loadMore} disabled={loadingMore}>{loadingMore?<><span className={styles.catalogButtonSpinner}/>Memuat...</>:moreError?<>Coba Muat Lagi <SvgIcon name="refresh-cw" size="15px"/></>:<>Muat Ebook Lainnya <SvgIcon name="chevron-down" size="16px"/></>}</button></div>:null}
   </section>
+  <StoreTestimonials testimonials={testimonials}/>
   <StoreSupportPanel/>
  </main>;
 }
