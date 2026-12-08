@@ -1,6 +1,7 @@
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { withStoreDriveImage } from "@/lib/storeDriveMedia";
 import Storefront from "./Storefront";
+import { getStoreDemoTestimonials } from "@/lib/storeDemoTestimonials";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 export async function generateMetadata() {
@@ -12,11 +13,11 @@ export async function generateMetadata() {
   };
 }
 export default async function StorePage() {
-  const { data, error, count } = await supabaseAdmin.from("df_store_products")
+  const [catalogResult, testimonials] = await Promise.all([supabaseAdmin.from("df_store_products")
     .select("id,slug,title,tagline,description,content_summary,category_tags,product_type,price,compare_at_price,cover_image_url,cover_google_drive_file_id,featured,catalog_label", { count: "exact" })
     .eq("status", "active").order("featured", { ascending: false })
     .order("sort_order", { ascending: true }).order("created_at", { ascending: false }).order("id", { ascending: true })
-    .range(0, 7);
-  if (error) console.error("DV FAMILY STORE catalog load failed:", error);
-  return <Storefront products={(data || []).map(withStoreDriveImage)} totalCount={Number(count || 0)} />;
+    .range(0, 7), getStoreDemoTestimonials()]);
+  if (catalogResult.error) console.error("DV FAMILY STORE catalog load failed:", catalogResult.error);
+  return <Storefront products={(catalogResult.data || []).map(withStoreDriveImage)} totalCount={Number(catalogResult.count || 0)} testimonials={testimonials} />;
 }
