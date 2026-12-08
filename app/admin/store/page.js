@@ -14,6 +14,34 @@ import SvgIcon from "@/app/components/ui/SvgIcon";
 import { clearStoreToast, notifyStore } from "@/app/components/ui/StoreToast";
 function rupiah(value) { return new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(value || 0)); }
 function slugify(value) { return String(value || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+const catalogLabels = [
+  { value: "none", label: "Tanpa label" },
+  { value: "featured", label: "Featured" },
+  { value: "promo", label: "Promo" },
+  { value: "limited", label: "Limited" },
+  { value: "bundle", label: "Bundle" },
+];
+function productCategories(product) {
+  const raw = product?.category_tags ?? product?.categories ?? [];
+  if (Array.isArray(raw)) {
+    return raw
+      .map(item => typeof item === "string" ? item : item?.name || item?.label || "")
+      .map(item => String(item).trim())
+      .filter(Boolean);
+  }
+  if (typeof raw !== "string" || !raw.trim()) return [];
+  const value = raw.trim();
+  try {
+    const parsed = JSON.parse(value);
+    if (Array.isArray(parsed)) {
+      return parsed
+        .map(item => typeof item === "string" ? item : item?.name || item?.label || "")
+        .map(item => String(item).trim())
+        .filter(Boolean);
+    }
+  } catch {}
+  return value.split(",").map(item => item.trim()).filter(Boolean);
+}
 export default function AdminStorePage() {
   const isAdmin = useAdminAccess();
   const [token, setToken] = useState("");
