@@ -9,6 +9,7 @@ import {notifyStore} from "@/app/components/ui/StoreToast";
 import CheckoutClient from "../../CheckoutClient";
 import {useStoreProductAccess} from "../../useStoreProductAccess";
 import StoreSupportPanel from "../../StoreSupportPanel";
+import StoreTestimonials from "../../StoreTestimonials";
 const labelMap={featured:"FEATURED",promo:"PROMO",limited:"LIMITED",bundle:"BUNDLE"};
 const money=v=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(v||0));
 function productTags(product){const value=product.category_tags??product.tags??product.categories??[];if(Array.isArray(value))return value.map(x=>typeof x==="string"?x:x?.name||x?.label).filter(Boolean);if(typeof value==="string")return value.split(",").map(x=>x.trim()).filter(Boolean);return [];}
@@ -29,7 +30,7 @@ function DescriptionContent({value}){
  flush();
  return <div className={styles.productDescriptionText}>{blocks.map((block,index)=>block.type==="list"?<ul key={index}>{block.items.map((item,i)=><li key={i}>{item}</li>)}</ul>:block.type==="heading"?<h3 key={index}>{block.text}</h3>:<p key={index}>{block.text}</p>)}</div>;
 }
-export default function ProductDetailClient({product}){
+export default function ProductDetailClient({product,testimonials=[]}){
  const [showCheckout,setShowCheckout]=useState(false);
  const {productAccess,productAccessLoading,productAccessError,refreshProductAccess}=useStoreProductAccess([product]);
  const ownership=productAccess[product.id]||"";
@@ -75,6 +76,7 @@ export default function ProductDetailClient({product}){
     <button type="button" className={styles.addCartButton+" "+(ownership==="paid"?"ownedProductButton":"")} disabled={productAccessLoading} title={productAccessError||undefined} onClick={add}>{ownership==="paid"?"Sudah Dimiliki":ownership==="pending"?"Menunggu Pembayaran":productAccessLoading?"Memeriksa...":productAccessError?"Cek Status":<><SvgIcon name="shopping-cart" size="19px"/> Add to cart</>}</button>
    </div>
   </div>
+  <StoreTestimonials testimonials={testimonials}/>
   <StoreSupportPanel compact/>
   {isMobile&&showBackTop?<button type="button" className={styles.productDetailBackTop} aria-label="Kembali ke atas" title="Kembali ke atas" onClick={()=>window.scrollTo({top:0,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}><SvgIcon name="arrow-up" size="20px"/></button>:null}
   <div className={styles.productDetailStickyActions}>
