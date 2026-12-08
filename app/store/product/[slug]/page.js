@@ -5,6 +5,7 @@ import {storeDriveImageUrl} from "@/lib/storeDriveMedia";
 import styles from "../../store.module.css";
 import ProductDetailClient from "./ProductDetailClient";
 import SvgIcon from "@/app/components/ui/SvgIcon";
+import {getStoreDemoTestimonials} from "@/lib/storeDemoTestimonials";
 export const dynamic="force-dynamic";
 export async function generateMetadata({params}){
  const {slug}=await params;const {data}=await supabaseAdmin.from("df_store_products").select("title,tagline,content_summary,description,cover_image_url,cover_google_drive_file_id").eq("slug",slug).eq("status","active").maybeSingle();
@@ -23,7 +24,10 @@ export async function generateMetadata({params}){
 export default async function ProductPage({params}){
  const {slug}=await params;const {data,error}=await supabaseAdmin.from("df_store_products").select("*").eq("slug",slug).eq("status","active").maybeSingle();
  if(error||!data)notFound();
- const {data:ebookDetails}=data.product_type==="ebook"?await supabaseAdmin.from("df_store_ebook_details").select("author,publisher").eq("product_id",data.id).maybeSingle():{data:null};
+ const [{data:ebookDetails},testimonials]=await Promise.all([
+  data.product_type==="ebook"?supabaseAdmin.from("df_store_ebook_details").select("author,publisher").eq("product_id",data.id).maybeSingle():Promise.resolve({data:null}),
+  getStoreDemoTestimonials(),
+ ]);
  const structuredData = data.product_type === "ebook" ? {
   "@context":"https://schema.org","@type":"Book",name:data.title,description:data.tagline||data.content_summary||data.description,
   author:ebookDetails?.author?{"@type":"Person",name:ebookDetails.author}:undefined,
@@ -35,5 +39,5 @@ export default async function ProductPage({params}){
   image:data.cover_google_drive_file_id?storeDriveImageUrl(data):"https://store.dajjalfamily.com/store/logo-dv-store.png",
   offers:{"@type":"Offer",price:Number(data.price),priceCurrency:"IDR",availability:"https://schema.org/InStock"}
  };
- return <main className={styles.store}><div className={styles.topline}><Link className={styles.brand} href="/"><img className={styles.brandLogo} src="/store/logo-dv-store.png" alt="DV FAMILY STORE"/><span>FAMILY <b>STORE</b></span></Link><div className="df-store-header-actions"><Link href="/cart" aria-label="Keranjang saya"><SvgIcon name="shopping-cart" size="20px"/><span>Keranjang saya</span></Link></div></div><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(structuredData).replace(/</g,"\\u003c")}}/><ProductDetailClient product={{...data,ebookDetails,cover_image_url:(data.cover_google_drive_file_id?storeDriveImageUrl(data):null)||data.cover_image_url}}/></main>;
+ return <main className={styles.store}><div className={styles.topline}><Link className={styles.brand} href="/"><img className={styles.brandLogo} src="/store/logo-dv-store.png" alt="DV FAMILY STORE"/><span>FAMILY <b>STORE</b></span></Link><div className="df-store-header-actions"><Link href="/cart" aria-label="Keranjang saya"><SvgIcon name="shopping-cart" size="20px"/><span>Keranjang saya</span></Link></div></div><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(structuredData).replace(/</g,"\\u003c")}}/><ProductDetailClient product={{...data,ebookDetails,cover_image_url:(data.cover_google_drive_file_id?storeDriveImageUrl(data):null)||data.cover_image_url}} testimonials={testimonials}/></main>;
 }
