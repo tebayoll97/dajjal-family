@@ -762,3 +762,71 @@
 /* Customer reviews heading and brand emphasis. */
 .testimonialBrand{display:block;margin-top:5px;font-size:clamp(14px,2vw,17px);font-weight:900;letter-spacing:.13em;line-height:1.35;background:linear-gradient(100deg,#a78bfa 0%,#60a5fa 55%,#a78bfa 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .testimonialDisclosure{display:inline-block;margin-top:10px;color:var(--df-text-secondary);font-size:9px;line-height:1.4;letter-spacing:.025em;opacity:.72}
+
+
+/* Aurora atmosphere for the public store and ebook catalog sections only. */
+.catalogAtmosphere{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  width:min(1320px,100%);
+  margin:clamp(38px,5vw,68px) auto 0;
+  padding:clamp(34px,4.5vw,58px) clamp(16px,3vw,34px) clamp(38px,4vw,52px);
+  border:1px solid color-mix(in srgb,var(--df-primary) 18%,var(--df-border));
+  border-radius:clamp(20px,3vw,30px);
+  background:
+    radial-gradient(ellipse at 8% 0%,rgba(119,82,255,.19),transparent 42%),
+    radial-gradient(ellipse at 96% 22%,rgba(55,130,255,.16),transparent 40%),
+    radial-gradient(ellipse at 52% 100%,rgba(112,74,210,.09),transparent 48%),
+    linear-gradient(145deg,color-mix(in srgb,var(--df-surface-raised) 96%,#17132b),var(--df-surface) 62%,color-mix(in srgb,var(--df-surface) 92%,#101d35));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 18px 55px rgba(0,0,0,.12);
+}
+.catalogAtmosphere::before,
+.catalogAtmosphere::after{
+  position:absolute;
+  z-index:-1;
+  content:"";
+  pointer-events:none;
+  border-radius:50%;
+}
+.catalogAtmosphere::before{
+  width:min(48vw,560px);
+  aspect-ratio:1;
+  top:-54%;
+  left:24%;
+  background:radial-gradient(circle,rgba(126,91,255,.16),rgba(85,116,255,.055) 38%,transparent 70%);
+  filter:blur(18px);
+}
+.catalogAtmosphere::after{
+  width:min(42vw,470px);
+  aspect-ratio:1;
+  right:-18%;
+  bottom:-58%;
+  border:1px solid rgba(112,139,255,.13);
+  box-shadow:0 0 0 22px rgba(112,139,255,.025),0 0 0 48px rgba(112,139,255,.018),0 0 75px rgba(91,105,255,.09);
+}
+.catalogAtmosphere>*{position:relative;z-index:1}
+.catalogAtmosphere .catalogSearch{
+  background:color-mix(in srgb,var(--df-surface) 76%,transparent);
+  backdrop-filter:blur(12px);
+}
+.catalogAtmosphere .catalogTabs{border-bottom-color:color-mix(in srgb,var(--df-primary) 15%,var(--df-border))}
+.catalogAtmosphere .catalogTab{background:color-mix(in srgb,var(--df-surface-raised) 76%,transparent)}
+.catalogAtmosphere .catalogTabActive{background:var(--df-primary)}
+.catalogAtmosphere .catalogCard{box-shadow:0 10px 28px rgba(0,0,0,.13)}
+@media(max-width:700px){
+  .catalogAtmosphere{
+    margin-top:32px;
+    padding:28px 13px 32px;
+    border-radius:19px;
+    background:
+      radial-gradient(ellipse at 0% 0%,rgba(119,82,255,.16),transparent 48%),
+      radial-gradient(ellipse at 100% 18%,rgba(55,130,255,.13),transparent 42%),
+      linear-gradient(155deg,var(--df-surface-raised),var(--df-surface) 72%);
+  }
+  .catalogAtmosphere::before{width:90vw;top:-22%;left:4%;filter:blur(24px)}
+  .catalogAtmosphere::after{width:75vw;right:-32%;bottom:-42%}
+}
+@media(prefers-reduced-motion:reduce){
+  .catalogAtmosphere::before,.catalogAtmosphere::after{filter:none}
+}
