@@ -46,7 +46,7 @@ export default function ProductDetailClient({product,testimonials=[]}){
  const languageLabels={id:"Bahasa Indonesia",en:"English",id_en:"Bilingual (Indonesia & English)",other:"Bahasa lainnya"};
  const language=String(product.language||"").trim();
  return <section className={styles.catalog+" "+styles.productDetail}>
-  <Link href="/" className={styles.secure}><SvgIcon name="arrow-left" size="16px"/> Kembali ke katalog</Link>
+  <Link href="/ebook" className={styles.secure}><SvgIcon name="arrow-left" size="16px"/> Kembali ke katalog</Link>
   <div className={styles.productDetailCoverWrap}>
    <div className={styles.productDetailCover}>
     {product.cover_image_url?<img src={product.cover_image_url} alt={"Cover "+product.title}/>:<div className={styles.coverFallback}><span>DV DIGITAL EDITION</span><b>{product.title}</b></div>}
