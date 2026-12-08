@@ -20,9 +20,13 @@ export default function StoreTestimonials({ testimonials = [] }) {
     <section className={styles.testimonials} aria-labelledby="store-testimonials-title">
       <div className={styles.testimonialsHead}>
         <div>
-          <span className={styles.eyebrow}>ULASAN CONTOH</span>
-          <h2 id="store-testimonials-title">Apa Kata Pembaca Kami</h2>
-          <p>Berikut contoh tampilan ulasan pembaca DV FAMILY STORE.</p>
+          <span className={styles.eyebrow}>CUSTOMER REVIEWS</span>
+          <h2 id="store-testimonials-title">Ulasan Pelanggan</h2>
+          <p>
+            Lihat pengalaman pelanggan dalam menggunakan produk dan layanan
+          </p>
+          <span className={styles.testimonialBrand}>DV FAMILY STORE.</span>
+          <span className={styles.testimonialDisclosure}>Konten ulasan ilustratif</span>
         </div>
       </div>
       <div className={styles.testimonialsList}>
