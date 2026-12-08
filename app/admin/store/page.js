@@ -10,6 +10,7 @@ import { DropdownMenu } from "@/app/components/ui/DropdownMenu";
 import { ConfirmDialog } from "@/app/components/ui/ConfirmDialog";
 import { Dialog } from "@/app/components/ui/Dialog";
 import { Button } from "@/app/components/ui/Button";
+import SvgIcon from "@/app/components/ui/SvgIcon";
 import { clearStoreToast, notifyStore } from "@/app/components/ui/StoreToast";
 function rupiah(value) { return new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(value || 0)); }
 function slugify(value) { return String(value || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
@@ -56,6 +57,8 @@ export default function AdminStorePage() {
   const [deliveryLoading, setDeliveryLoading] = useState(false);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [labelFilter, setLabelFilter] = useState("all");
+  const [confirmEditSave, setConfirmEditSave] = useState(false);
   const [coverPreview, setCoverPreview] = useState("");
 
   useEffect(() => {
@@ -188,7 +191,7 @@ export default function AdminStorePage() {
       if (editingProduct.cover_file) form.set("cover_file", editingProduct.cover_file);
       const response = await fetch("/api/admin/store/products/" + editingProduct.id, { method: "PATCH", headers: { Authorization: "Bearer " + token }, body: form });
       const result = await response.json(); if (!response.ok) throw new Error(result.error || "Produk gagal diperbarui.");
-      notifyStore("Produk berhasil diperbarui."); await loadProducts(); setEditingProduct(null);
+      notifyStore("Produk berhasil diperbarui."); setConfirmEditSave(false); await loadProducts(); setEditingProduct(null);
     } catch (e) { notifyStore(e.message || "Produk gagal diperbarui.", "error"); }
     finally { setSaving(false); }
   }
@@ -223,6 +226,14 @@ export default function AdminStorePage() {
     } catch (e) { notifyStore(e.message || "Produk gagal dihapus.", "error"); }
     finally { setDeleteLoading(false); }
   }
+
+  const visibleProducts = products.filter(product => {
+    const matchesStatus = statusFilter === "all" || product.status === statusFilter;
+    const matchesTitle = String(product.title || "").toLocaleLowerCase("id").includes(search.trim().toLocaleLowerCase("id"));
+    const currentLabel = product.catalog_label || (product.featured ? "featured" : "none");
+    const matchesLabel = labelFilter === "all" || currentLabel === labelFilter;
+    return matchesStatus && matchesTitle && matchesLabel;
+  });
 
   if (!isAdmin) return <main className={styles.page}><section className={styles.notice}>Akses administrator diperlukan untuk mengelola DV FAMILY STORE.</section></main>;
 
@@ -278,9 +289,43 @@ export default function AdminStorePage() {
       </section> : null}
       {activeTab === "catalog" ? <section className={styles.panel}>
         <div className={styles.panelHead}><div><span>CATALOG</span><h2>Produk tersimpan</h2></div><button type="button" className={styles.refresh} onClick={loadProducts}>Muat ulang</button></div>
-        {loading ? <p className={styles.hint}>Memuat katalog...</p> : products.length ? <div className={styles.list}>{products.filter(p => (statusFilter === "all" || p.status === statusFilter) && (String(p.title+" "+p.slug).toLowerCase().includes(search.toLowerCase()))).map((p) => (
+        <div className={styles.catalogTools}>
+          <label className={styles.catalogSearch} htmlFor="admin-catalog-search">
+            <SvgIcon name="search" size="17px"/>
+            <input id="admin-catalog-search" type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Cari berdasarkan judul produk..." autoComplete="off"/>
+            {search ? <button type="button" aria-label="Hapus pencarian" onClick={() => setSearch("")}><SvgIcon name="close" size="16px"/></button> : null}
+          </label>
+          <select aria-label="Filter berdasarkan label" value={labelFilter} onChange={event => setLabelFilter(event.target.value)}>
+            <option value="all">Semua Label</option>
+            {catalogLabels.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+          </select>
+        </div>
+        {loading ? <p className={styles.hint}>Memuat katalog...</p> : products.length ? visibleProducts.length ? <div className={styles.list}>{visibleProducts.map((p) => {
+          const currentLabel = p.catalog_label || (p.featured ? "featured" : "none");
+          const labelInfo = catalogLabels.find(item => item.value === currentLabel);
+          const categories = productCategories(p);
+          const priceValue = Number(p.price || 0);
+          const compareValue = Number(p.compare_at_price || 0);
+          const hasDiscount = Number.isFinite(compareValue) && Number.isFinite(priceValue) && compareValue > priceValue && priceValue > 0;
+          const discountPercent = hasDiscount ? Math.round(((compareValue - priceValue) / compareValue) * 100) : 0;
+          return (
           <article className={styles.product} key={p.id}>
-            <div className={styles.productInfo}>{p.cover_image_url ? <img className={styles.productCover} src={p.cover_image_url} alt="" /> : <span className={styles.coverFallback}>DV</span>}<div><b>{p.title}</b><span>/{p.slug} · {rupiah(p.price)}</span></div></div>
+            <div className={styles.productInfo}>
+              {p.cover_image_url ? <img className={styles.productCover} src={p.cover_image_url} alt="" /> : <span className={styles.coverFallback}>DV</span>}
+              <div className={styles.productDetails}>
+                <b>{p.title}</b>
+                {p.slug ? <a className={styles.productSlug} href={`https://store.dajjalfamily.com/product/${encodeURIComponent(p.slug)}`} target="_blank" rel="noreferrer">/{p.slug}</a> : null}
+                {categories.length ? <span className={styles.productCategories}>{categories.join(" · ")}</span> : null}
+                {labelInfo && labelInfo.value !== "none" ? <span className={styles.catalogLabel} data-label={labelInfo.value}>{labelInfo.label}</span> : null}
+                <div className={styles.productPriceRow}>
+                  <div className={styles.productPriceStack}>
+                    <strong>{rupiah(priceValue)}</strong>
+                    {hasDiscount ? <del>{rupiah(compareValue)}</del> : null}
+                  </div>
+                  {hasDiscount ? <strong className={styles.productDiscount}>{discountPercent}%</strong> : null}
+                </div>
+              </div>
+            </div>
             <span className={styles.status} data-status={p.status}>{p.status.toUpperCase()}</span>
             <DropdownMenu label="Aksi" className={styles.productActions}>
               <button type="button" onClick={e => { e.currentTarget.closest("details")?.removeAttribute("open"); startEditProduct(p); }}>Edit info</button>
@@ -316,12 +361,13 @@ export default function AdminStorePage() {
                   <div className={styles.coverEdit}><ImageDropzone label="Ganti cover E-book" description="JPG, PNG atau WebP · maksimal 8 MB · Google Drive" actionLabel="Pilih cover" onFiles={files=>setEditingProduct(v=>({...v,cover_file:files[0]}))}/>{editingProduct.cover_file?<span>{editingProduct.cover_file.name}</span>:null}</div>
                 </fieldset>
                 <fieldset className={styles.formGroup}><legend>Label katalog</legend><div className={styles.labelChoices}>{[{value:"none",label:"Tanpa label"},{value:"featured",label:"Featured"},{value:"promo",label:"Promo"},{value:"limited",label:"Limited"},{value:"bundle",label:"Bundle"}].map(option=><label className={styles.labelChoice} key={option.value}><input type="radio" name={"catalog_label_"+editingProduct.id} value={option.value} checked={(editingProduct.catalog_label||"none")===option.value} onChange={()=>setEditingProduct(v=>({...v,catalog_label:option.value}))}/><span>{option.label}</span></label>)}</div></fieldset>
-                <div className={styles.editActions}><button type="button" disabled={saving} onClick={saveProductMetadata}>{saving?"Menyimpan...":"Simpan perubahan"}</button><button type="button" className={styles.refresh} disabled={saving} onClick={()=>setEditingProduct(null)}>Batal</button></div>
+                <div className={styles.editActions}><button type="button" disabled={saving} onClick={() => setConfirmEditSave(true)}>{saving?"Menyimpan...":"Simpan perubahan"}</button><button type="button" className={styles.refresh} disabled={saving} onClick={()=>setEditingProduct(null)}>Batal</button></div>
               </> : <p className={styles.hint}>Form jenis produk ini belum tersedia.</p>}
             </div>
             </Dialog> : null}
           </article>
-        ))}</div> : <p className={styles.hint}>Belum ada produk. Tambahkan produk pertama melalui formulir di atas.</p>}
+          );
+        })}</div> : <p className={styles.hint}>Tidak ada produk yang cocok dengan pencarian atau filter label.</p> : <p className={styles.hint}>Belum ada produk. Tambahkan produk pertama melalui formulir di atas.</p>}
       {deliveryProduct ? <Dialog open={!!deliveryProduct} onClose={() => { if (!saving && !deliveryLoading) setDeliveryProduct(null); }} title="Kelola file produk" description={deliveryProduct.title} closeOnEscape={!saving && !deliveryLoading} closeDisabled={saving || deliveryLoading} closeOnBackdrop={false}>
       <section className={styles.deliveryPanel}>
         <div className={styles.panelHead}><div><span>PRODUCT DELIVERY</span><h2>File: {deliveryProduct.title}</h2></div><button type="button" className={styles.refresh} disabled={saving || deliveryLoading} onClick={() => setDeliveryProduct(null)}>Tutup</button></div>
@@ -344,6 +390,7 @@ export default function AdminStorePage() {
       </Dialog> : null}
       </section> : null}
       <Dialog open={!!confirmAction} onClose={() => { if (!saving) setConfirmAction(null); }} title={confirmAction?.kind === "create" ? "Terbitkan produk?" : confirmAction?.status === "active" ? "Terbitkan produk?" : "Jadikan draft?"} description={confirmAction ? `Apakah Anda yakin ingin ${confirmAction.status === "active" ? "menerbitkan" : "mengubah"} produk “${confirmAction.title || "ini"}”${confirmAction.status === "draft" ? " menjadi draft" : " ke katalog publik"}?` : ""} closeOnEscape={!saving} closeDisabled={saving} closeOnBackdrop={false} actions={<><Button variant="secondary" disabled={saving} onClick={() => setConfirmAction(null)}>Tidak</Button><Button disabled={saving} loading={saving} onClick={() => confirmAction?.kind === "create" ? createProduct("active") : updateProduct(confirmAction.id, { status: confirmAction.status })}>Ya, lanjutkan</Button></>}><p className={styles.confirmNote}>Periksa kembali pilihan ini sebelum melanjutkan.</p></Dialog>
+      <ConfirmDialog open={confirmEditSave} onClose={() => { if (!saving) setConfirmEditSave(false); }} onConfirm={saveProductMetadata} title="Simpan perubahan produk?" description="Perubahan informasi produk akan disimpan dan ditampilkan sesuai status publikasinya." confirmLabel="Ya, simpan perubahan" cancelLabel="Tidak, kembali" loading={saving}><p className={styles.confirmNote}>Pastikan judul, kategori, harga, dan informasi produk sudah benar.</p></ConfirmDialog>
       <ConfirmDialog open={!!deleteTarget} onClose={() => { if (!deleteLoading) setDeleteTarget(null); }} onConfirm={deleteProduct} title="Hapus produk?" description={deleteTarget ? `Produk “${deleteTarget.title}” akan dihapus dari katalog. Riwayat pesanan tetap dipertahankan.` : ""} confirmLabel="Ya, hapus produk" cancelLabel="Tidak, batalkan" confirmVariant="danger" loading={deleteLoading}><p className={styles.confirmNote}>Tindakan ini tidak dapat dibatalkan. File delivery dan cover produk di Google Drive juga akan dihapus.</p></ConfirmDialog>
       {toast ? <div className={styles.toastLayer} aria-live="polite" aria-atomic="true"><div key={toast.id} className={styles.toastCard} data-type={toast.type} role={toast.type === "error" ? "alert" : "status"}><span className={styles.toastIcon} aria-hidden="true">{toast.type === "success" ? "✓" : toast.type === "error" ? "!" : toast.type === "warning" ? "⚠" : "i"}</span><span className={styles.toastMessage}>{toast.message}</span><button type="button" className={styles.toastClose} aria-label="Tutup notifikasi" onClick={() => setToast(null)}>×</button><span className={styles.toastTimer} style={{ animationDuration: (toast.duration || 4000) + "ms" }} /></div></div> : null}
     </main>
