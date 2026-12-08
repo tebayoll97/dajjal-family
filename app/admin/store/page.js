@@ -339,7 +339,15 @@ export default function AdminStorePage() {
           return (
           <article className={styles.product} key={p.id}>
             <div className={styles.productInfo}>
-              {p.cover_image_url ? <img className={styles.productCover} src={p.cover_image_url} alt="" /> : <span className={styles.coverFallback}>DV</span>}
+              <div className={styles.productMediaActions}>
+                {p.cover_image_url ? <img className={styles.productCover} src={p.cover_image_url} alt="" /> : <span className={styles.coverFallback}>DV</span>}
+                <DropdownMenu label="Aksi" className={styles.productActions}>
+                  <button type="button" onClick={e => { e.currentTarget.closest("details")?.removeAttribute("open"); startEditProduct(p); }}>Edit info</button>
+                  <button type="button" onClick={e => { e.currentTarget.closest("details")?.removeAttribute("open"); loadDeliveryFiles(p); }}>Kelola file</button>
+                  <button type="button" onClick={e => { e.currentTarget.closest("details")?.removeAttribute("open"); setConfirmAction({ kind: "status", id: p.id, status: p.status === "active" ? "draft" : "active", title: p.title }); }}>{p.status === "active" ? "Jadikan draft" : "Terbitkan"}</button>
+                  <button type="button" className={styles.dangerAction} onClick={e => { e.currentTarget.closest("details")?.removeAttribute("open"); setDeleteTarget(p); }}>Hapus produk</button>
+                </DropdownMenu>
+              </div>
               <div className={styles.productDetails}>
                 <b>{p.title}</b>
                 {p.slug ? <a className={styles.productSlug} href={`https://store.dajjalfamily.com/product/${encodeURIComponent(p.slug)}`} target="_blank" rel="noreferrer">/{p.slug}</a> : null}
@@ -355,12 +363,6 @@ export default function AdminStorePage() {
               </div>
             </div>
             <span className={styles.status} data-status={p.status}>{p.status.toUpperCase()}</span>
-            <DropdownMenu label="Aksi" className={styles.productActions}>
-              <button type="button" onClick={e => { e.currentTarget.closest("details")?.removeAttribute("open"); startEditProduct(p); }}>Edit info</button>
-              <button type="button" onClick={e => { e.currentTarget.closest("details")?.removeAttribute("open"); loadDeliveryFiles(p); }}>Kelola file</button>
-              <button type="button" onClick={e => { e.currentTarget.closest("details")?.removeAttribute("open"); setConfirmAction({ kind: "status", id: p.id, status: p.status === "active" ? "draft" : "active", title: p.title }); }}>{p.status === "active" ? "Jadikan draft" : "Terbitkan"}</button>
-              <button type="button" className={styles.dangerAction} onClick={e => { e.currentTarget.closest("details")?.removeAttribute("open"); setDeleteTarget(p); }}>Hapus produk</button>
-            </DropdownMenu>
             {editingProduct?.id === p.id ? <Dialog open={!!editingProduct} onClose={() => { if (!saving) setEditingProduct(null); }} title="Edit informasi produk" description="Perbarui informasi katalog produk." closeOnEscape={!saving} closeDisabled={saving} closeOnBackdrop={false}>
               <div className={styles.editPanel}>
               <label>Jenis produk<input value={editingProduct.product_type === "ebook" ? "E-book" : editingProduct.product_type} disabled/></label>
