@@ -7,9 +7,10 @@ import SvgIcon from "@/app/components/ui/SvgIcon";
 import { notifyStore } from "@/app/components/ui/StoreToast";
 import {useStoreProductAccess} from "./useStoreProductAccess";
 import StoreSupportPanel from "./StoreSupportPanel";
+import StoreTestimonials from "./StoreTestimonials";
 function rupiah(value){return new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(value||0))}
 function categoriesOf(product){const value=product.category_tags??product.categories??[];if(Array.isArray(value))return value.map(item=>typeof item==="string"?item:item?.name||item?.label).filter(Boolean);if(typeof value==="string")return value.split(",").map(item=>item.trim()).filter(Boolean);return [];}
-export default function Storefront({products:initialProducts=[],totalCount:initialTotal=0}){
+export default function Storefront({products:initialProducts=[],totalCount:initialTotal=0,testimonials=[]}){
  const [cartCount,setCartCount]=useState(0);
  const [products,setProducts]=useState(initialProducts);
  const [totalCount,setTotalCount]=useState(initialTotal);
@@ -92,6 +93,7 @@ export default function Storefront({products:initialProducts=[],totalCount:initi
    {!catalogLoading&&!catalogError&&!products.length?<div className={styles.empty}><SvgIcon name="book-open" size="30px"/><h3>{searchQuery?"Produk tidak ditemukan":activeLabel==="all"?"Koleksi pertama sedang disiapkan":"Belum ada produk dalam kategori ini"}</h3><p>{searchQuery?"Coba kata kunci lain atau hapus pencarian.":"Produk digital pilihan akan ditampilkan di sini setelah diterbitkan."}</p></div>:null}
    {!catalogLoading&&products.length<totalCount?<div className={styles.catalogMoreWrap}>{moreError?<p className={styles.catalogMoreError} role="alert">{moreError}</p>:null}<button type="button" className={styles.catalogMoreButton} onClick={loadMore} disabled={loadingMore}>{loadingMore?<><span className={styles.catalogButtonSpinner}/>Memuat...</>:moreError?<>Coba Muat Lagi <SvgIcon name="refresh-cw" size="15px"/></>:<>Muat Produk Lainnya <SvgIcon name="chevron-down" size="16px"/></>}</button></div>:null}
   </section>
+  <StoreTestimonials testimonials={testimonials}/>
   <StoreSupportPanel/>
  </main>;
 }
