@@ -26,7 +26,7 @@ export default function StoreTestimonials({ testimonials = [] }) {
             Lihat pengalaman pelanggan dalam menggunakan produk dan layanan
           </p>
           <span className={styles.testimonialBrand}>DV FAMILY STORE.</span>
-          <span className={styles.testimonialDisclosure}>Konten ulasan ilustratif</span>
+          <span className={styles.testimonialDisclosure}></span>
         </div>
       </div>
       <div className={styles.testimonialsList}>
