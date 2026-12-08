@@ -11,9 +11,10 @@ Dokumen ini menjadi panduan tetap saat menyiapkan produk e-book untuk Admin Stor
 5. Tampilkan hasil dalam bahasa Indonesia. Setiap nilai kolom harus disajikan terpisah dan memiliki tombol **Copy** agar pengguna dapat menyalin satu kolom pada satu waktu. Jangan hanya memberikan satu blok gabungan.
 6. Jangan tampilkan atau meminta pengguna mengisi metadata SEO, slug, Open Graph, maupun alt cover. Semua itu dibuat otomatis saat produk diterbitkan.
 7. Buat cover e-book berdasarkan isi buku dan spesifikasi pada bagian 3.
-8. Pengguna mengunggah file PDF ke Google Drive, lalu mengisi nama file/folder dan URL Google Drive pada formulir.
-9. Pengguna menentukan harga jual dan, jika diperlukan, harga coret. Jangan menetapkan harga sendiri tanpa arahan pengguna.
-10. Sebelum diterbitkan, ingatkan pengguna untuk memastikan hak distribusi/penjualan digital atas buku dan terjemahannya.
+8. Pengguna mengunggah file PDF ke Google Drive dan mengisi URL Google Drive sendiri pada formulir.
+9. ChatGPT mengisi kolom **Nama file / folder** menggunakan nama berkas e-book yang benar-benar diunggah ke percakapan. Jangan meminta pengguna mengirim nama file/folder lagi jika nama berkas unggahan sudah tersedia.
+10. Harga jual, harga coret, dan label katalog merupakan keputusan pengguna. ChatGPT tidak perlu menanyakan, meminta konfirmasi, atau menampilkan kolom-kolom tersebut dalam hasil pengisian form.
+11. Sebelum diterbitkan, ingatkan pengguna untuk memastikan hak distribusi/penjualan digital atas buku dan terjemahannya.
 
 ## 2. Audit formulir Tambah Produk E-book
 
@@ -39,20 +40,12 @@ Berikut kolom yang benar-benar tersedia pada formulir saat diaudit. Urutan mengi
    - Bahasa lainnya
 
 ### File dan harga
-9. **Harga jual (IDR)** — wajib. Minta nilai dari pengguna jika belum ditentukan.
-10. **Harga coret** — opsional. Isi hanya jika pengguna memberikan harga pembanding.
-11. **Format file** — wajib. Umumnya isi `PDF` untuk berkas PDF.
-12. **Label katalog** — pilih satu radio:
-    - Tanpa label
-    - Featured
-    - Promo
-    - Limited
-    - Bundle
-    Jangan memilih label secara otomatis; rekomendasikan bila relevan, lalu biarkan pengguna menentukan.
-13. **Sumber file utama** — gunakan **Google Drive (file / folder)**.
-14. **Nama file / folder** — wajib. Gunakan nama file atau nama folder yang benar-benar digunakan di Google Drive.
-15. **URL file / folder Google Drive** — wajib. Minta tautan asli dari pengguna; jangan membuat atau menebak URL.
-16. **Cover produk** — wajib. Buat dan siapkan gambar cover sesuai spesifikasi bagian 3. Form menerima JPG, PNG, atau WebP, maksimal 8 MB.
+9. **Format file** — wajib. Umumnya isi `PDF` untuk berkas PDF.
+10. **Sumber file utama** — gunakan **Google Drive (file / folder)**.
+11. **Nama file / folder** — wajib. Isi menggunakan nama berkas e-book yang diunggah pengguna ke percakapan. Pertahankan nama file dan ekstensi aslinya; jangan mengarang atau mengganti nama.
+12. **Cover produk** — wajib. Buat dan siapkan gambar cover sesuai spesifikasi bagian 3. Form menerima JPG, PNG, atau WebP, maksimal 8 MB.
+
+**Kolom yang tidak perlu ditampilkan dalam jawaban ChatGPT:** Harga jual (IDR), Harga coret, Label katalog, dan URL file / folder Google Drive. Kolom-kolom tersebut diisi atau diputuskan sendiri oleh pengguna pada Admin Store.
 
 ### Hal yang otomatis
 - Slug dibuat otomatis.
@@ -100,9 +93,9 @@ Untuk setiap kolom yang memiliki nilai, tampilkan:
 - Nilai final dalam blok tersendiri.
 - Tombol **Copy** yang menyalin hanya nilai kolom tersebut.
 
-Jangan gabungkan semua nilai menjadi satu tombol Copy. Untuk kolom yang membutuhkan keputusan pengguna (harga, harga coret, label, dan tautan/nama file Google Drive), tandai dengan jelas bahwa pengguna perlu mengisi atau mengonfirmasi. Jangan mengarang nilai.
+Jangan gabungkan semua nilai menjadi satu tombol Copy. Jangan tampilkan atau tanyakan Harga jual (IDR), Harga coret, Label katalog, maupun URL file / folder Google Drive. Pengguna mengurus keempatnya sendiri di Admin Store. Isi kolom Nama file / folder berdasarkan nama file unggahan yang terlihat; jangan meminta pengguna mengonfirmasi ulang jika nama file sudah tersedia.
 
-Setelah seluruh isi form siap, buat cover sesuai bagian 3. Akhiri dengan daftar singkat hal yang masih harus disediakan pengguna, misalnya harga dan URL Google Drive.
+Setelah seluruh isi form yang menjadi tanggung jawab ChatGPT siap, buat cover sesuai bagian 3. Jangan akhiri jawaban dengan meminta harga, label katalog, atau URL Google Drive.
 
 ## 5. Catatan hak distribusi
 
