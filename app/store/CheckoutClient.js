@@ -9,13 +9,13 @@ import SvgIcon from "@/app/components/ui/SvgIcon";
 const money=v=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(v||0));
 export default function CheckoutClient({products=[],mode="cart",embedded=false,compact=false}){
  const [name,setName]=useState("");const [email,setEmail]=useState("");const [user,setUser]=useState(null);
- const [busy,setBusy]=useState(false);const [error,setError]=useState("");const [errorLink,setErrorLink]=useState(null);const [profileReady,setProfileReady]=useState(false);const checkoutSessionRef=useRef(null);const guestTokenRef=useRef(null);
+ const [busy,setBusy]=useState(false);const [termsAccepted,setTermsAccepted]=useState(false);const [error,setError]=useState("");const [errorLink,setErrorLink]=useState(null);const [profileReady,setProfileReady]=useState(false);const checkoutSessionRef=useRef(null);const guestTokenRef=useRef(null);
  
  
  const total=useMemo(()=>products.reduce((sum,p)=>sum+Number(p.price||0),0),[products]);
  useEffect(()=>{let live=true;Promise.all([getBuyerProfile(),supabase.auth.getSession()]).then(([p,{data}])=>{if(!live)return;const current=data?.session?.user&&!data.session.user.is_anonymous?data.session.user:null;setUser(current);setName(current?(current.user_metadata?.full_name||current.user_metadata?.name||current.user_metadata?.display_name||p.name||""):p.name||"");setEmail(current?.email?.trim().toLowerCase()||p.email||"");setProfileReady(true);}).catch(()=>setProfileReady(true));const {data:listener}=supabase.auth.onAuthStateChange((_event,session)=>{if(live){const current=session?.user&&!session.user.is_anonymous?session.user:null;setUser(current);setName(current?(current.user_metadata?.full_name||current.user_metadata?.name||current.user_metadata?.display_name||""):"");setEmail(current?.email?.trim().toLowerCase()||"");}});return()=>{live=false;listener.subscription.unsubscribe();};},[]);
  async function submit(e){
-  e.preventDefault();if(busy||!products.length)return;setBusy(true);setError("");setErrorLink(null);
+  e.preventDefault();if(busy||!products.length)return;if(!termsAccepted){notifyStore("Centang persetujuan ketentuan & layanan terlebih dahulu.","warning");return;}setBusy(true);setError("");setErrorLink(null);
   const cleanName=name.trim(),cleanEmail=email.trim().toLowerCase();
   try{
    if(cleanName.length<2)throw new Error("Periksa nama lengkap.");
@@ -60,7 +60,8 @@ export default function CheckoutClient({products=[],mode="cart",embedded=false,c
       {errorLink.products?.length?<div className={styles.checkoutFeedbackProducts}><span>Produk terkait</span><strong>{errorLink.products.join(", ")}</strong></div>:null}
      </>:null}
     </div>:null}
-    <button className={styles.payButton} disabled={busy||!profileReady}>{busy?"Menyiapkan pembayaran...":compact?"Lanjut Bayar":"Lanjut ke metode pembayaran"}</button>
+    <label className={styles.checkoutConsent}><input type="checkbox" checked={termsAccepted} onChange={e=>setTermsAccepted(e.target.checked)}/> <span>Setuju dengan <Link href="/syarat-ketentuan" target="_blank" rel="noopener noreferrer">ketentuan & layanan</Link> dan lanjutkan membuka metode pembayaran.</span></label>
+    <button className={styles.payButton} disabled={busy||!profileReady||!termsAccepted}>{busy?"Menyiapkan pembayaran...":compact?"Lanjut Bayar":"Lanjut ke metode pembayaran"}</button>
     {!compact?<small className={styles.paymentNote}>Pembayaran diproses aman oleh Midtrans. Produk digital tersedia setelah pembayaran terverifikasi.</small>:null}
     </fieldset>
    </form>:null}
