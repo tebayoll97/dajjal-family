@@ -830,3 +830,5 @@
 @media(prefers-reduced-motion:reduce){
   .catalogAtmosphere::before,.catalogAtmosphere::after{filter:none}
 }
+
+.checkoutForm .checkoutConsent{display:flex;align-items:flex-start;gap:10px;padding:12px 13px;border:1px solid var(--df-border-strong);border-radius:12px;background:var(--df-surface-raised);color:var(--df-text-secondary);font-size:12px;line-height:1.6;font-weight:600;cursor:pointer}.checkoutForm .checkoutConsent input[type="checkbox"]{appearance:auto;flex:0 0 18px;width:18px;min-height:18px;height:18px;margin:2px 0 0;padding:0;accent-color:var(--df-primary);cursor:pointer}.checkoutForm .checkoutConsent a{color:var(--df-primary);text-decoration:underline;text-underline-offset:3px}.checkoutForm .payButton:disabled{opacity:.48;cursor:not-allowed}
