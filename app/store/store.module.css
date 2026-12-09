@@ -841,3 +841,7 @@
 .orderDownloadLabel{display:grid;gap:4px;min-width:0;font-size:12px;font-weight:850;line-height:1.35;overflow-wrap:anywhere}
 .orderDownloadLabel small{color:var(--df-text-secondary);font-size:10px;font-weight:600;line-height:1.45;overflow-wrap:anywhere}
 @media(max-width:560px){.orderDownloadGrid{grid-template-columns:1fr}}
+
+.orderProductDownloads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.orderProductDownloads .orderDownloadButton{width:100%;min-width:0}
+@media(max-width:560px){.orderProductDownloads{grid-template-columns:1fr}}
