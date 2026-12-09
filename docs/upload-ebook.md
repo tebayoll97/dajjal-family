@@ -12,10 +12,11 @@ Dokumen ini menjadi panduan tetap saat menyiapkan produk e-book untuk Admin Stor
 6. Jangan tampilkan atau meminta pengguna mengisi metadata SEO, slug, Open Graph, maupun alt cover. Semua itu dibuat otomatis saat produk diterbitkan.
 7. Buat cover e-book berdasarkan isi buku dan spesifikasi pada bagian 3.
 8. Jika pengguna meminta AI_WORKSPACE menganalisis atau memproses sebuah e-book, buat cover secara otomatis dalam proses yang sama. Jangan menunggu permintaan cover terpisah dan jangan meminta konfirmasi tambahan untuk membuatnya. Cover wajib mengikuti spesifikasi 3:4 pada bagian 3 dan menjadi bagian dari hasil analisis.
-9. Pengguna mengunggah file PDF ke Google Drive dan mengisi URL Google Drive sendiri pada formulir.
-10. ChatGPT mengisi kolom **Nama file / folder** menggunakan nama berkas e-book yang benar-benar diunggah ke percakapan. Jangan meminta pengguna mengirim nama file/folder lagi jika nama berkas unggahan sudah tersedia.
-11. Harga jual, harga coret, dan label katalog merupakan keputusan pengguna. ChatGPT tidak perlu menanyakan, meminta konfirmasi, atau menampilkan kolom-kolom tersebut dalam hasil pengisian form.
-12. Sebelum diterbitkan, ingatkan pengguna untuk memastikan hak distribusi/penjualan digital atas buku dan terjemahannya.
+9. Simpan file cover final ke Dropbox pada ` /AI_WORKSPACE/01_PROJECTS/DV_FAMILY_STORE/EBOOK_UPLOAD/03_OUTPUT/[JUDUL-EBOOK]/01_COVER/cover-utama.png` (tanpa spasi setelah backtick pembuka; path sebenarnya diawali `/AI_WORKSPACE`). Buat folder judul dan `01_COVER/` bila belum ada. Gunakan nama folder yang singkat, konsisten, dan aman untuk path; jangan menimpa file yang sudah ada. Pastikan file yang disimpan adalah hasil akhir PNG dengan rasio tepat 3:4, idealnya 1200 × 1600 px.
+10. Pengguna mengunggah file PDF ke Google Drive dan mengisi URL Google Drive sendiri pada formulir.
+11. ChatGPT mengisi kolom **Nama file / folder** menggunakan nama berkas e-book yang benar-benar diunggah ke percakapan. Jangan meminta pengguna mengirim nama file/folder lagi jika nama berkas unggahan sudah tersedia.
+12. Harga jual, harga coret, dan label katalog merupakan keputusan pengguna. ChatGPT tidak perlu menanyakan, meminta konfirmasi, atau menampilkan kolom-kolom tersebut dalam hasil pengisian form.
+13. Sebelum diterbitkan, ingatkan pengguna untuk memastikan hak distribusi/penjualan digital atas buku dan terjemahannya.
 
 ## 2. Audit formulir Tambah Produk E-book
 
@@ -71,6 +72,13 @@ Hanya tampilkan unsur berikut:
 6. **Jumlah halaman** — di kanan bawah (contoh: `166 HALAMAN`).
 
 Jangan menambahkan sinopsis, kalimat promosi, nama toko, subjudul buatan, label dekoratif lain, atau teks tambahan yang tidak diminta. Jika tagline tidak tersedia, minta/siapkan tagline terlebih dahulu; jangan mengisi ruang dengan teks tambahan.
+
+### Penyimpanan file cover
+
+- Simpan cover final di Dropbox: `/AI_WORKSPACE/01_PROJECTS/DV_FAMILY_STORE/EBOOK_UPLOAD/03_OUTPUT/[JUDUL-EBOOK]/01_COVER/cover-utama.png`.
+- Satu e-book memiliki folder output sendiri. Buat folder judul dan subfolder `01_COVER/` jika belum tersedia; jangan mencampur aset antarjudul.
+- Jangan menimpa file cover yang sudah ada. Jika nama tujuan sudah digunakan, buat nama versi baru atau minta arahan.
+- Simpan hanya hasil final yang sudah diperiksa; file sementara/draft tetap berada di `02_WORKING/`.
 
 ### Arahan visual
 - Rasio wajib 3:4 (lebar:tinggi). Semua cover e-book harus menggunakan kanvas potret dengan perbandingan tepat 3:4, bukan 2:3, 4:5, atau rasio potret lainnya.
