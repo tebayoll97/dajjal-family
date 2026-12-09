@@ -832,3 +832,12 @@
 }
 
 .checkoutForm .checkoutConsent{display:flex;align-items:flex-start;gap:10px;padding:12px 13px;border:1px solid var(--df-border-strong);border-radius:12px;background:var(--df-surface-raised);color:var(--df-text-secondary);font-size:12px;line-height:1.6;font-weight:600;cursor:pointer}.checkoutForm .checkoutConsent input[type="checkbox"]{appearance:auto;flex:0 0 18px;width:18px;min-height:18px;height:18px;margin:2px 0 0;padding:0;accent-color:var(--df-primary);cursor:pointer}.checkoutForm .checkoutConsent a{color:var(--df-primary);text-decoration:underline;text-underline-offset:3px}.checkoutForm .payButton:disabled{opacity:.48;cursor:not-allowed}
+
+
+/* Per-file download source labels: one column on mobile, two on desktop. */
+.orderDownloadGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.orderDownloadButton{display:flex;align-items:center;gap:9px;min-width:0;min-height:54px;padding:10px 12px;border:1px solid var(--df-border);border-radius:10px;background:var(--df-surface-raised);color:var(--df-text);text-decoration:none;transition:border-color .18s,background .18s}
+.orderDownloadButton:hover{border-color:var(--df-primary);background:var(--df-surface)}
+.orderDownloadLabel{display:grid;gap:4px;min-width:0;font-size:12px;font-weight:850;line-height:1.35;overflow-wrap:anywhere}
+.orderDownloadLabel small{color:var(--df-text-secondary);font-size:10px;font-weight:600;line-height:1.45;overflow-wrap:anywhere}
+@media(max-width:560px){.orderDownloadGrid{grid-template-columns:1fr}}
