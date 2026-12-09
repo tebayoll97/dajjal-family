@@ -12,6 +12,7 @@ import StoreSupportPanel from "../StoreSupportPanel";
 const tabs=[{id:"all",label:"Semua"},{id:"pending",label:"Menunggu"},{id:"paid",label:"Berhasil"},{id:"other",label:"Lainnya"}];
 const labels={pending:"Menunggu pembayaran",paid:"Pembayaran sukses",failed:"Pembayaran gagal",expired:"Kedaluwarsa",cancelled:"Dibatalkan"};
 const statusStyles={pending:"pending",paid:"paid",failed:"failed",expired:"expired",cancelled:"cancelled"};
+function sourceLabel(provider){return provider==="dropbox"?"Download File (Dropbox)":provider==="google_drive"?"Download File (Google Drive)":"Download File";}
 const money=v=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(v||0));
 
 export default function StoreOrders(){
