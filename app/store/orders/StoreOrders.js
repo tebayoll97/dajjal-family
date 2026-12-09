@@ -335,7 +335,7 @@ export default function StoreOrders(){
            </div>
           </div>
           {isPaid?<div className={styles.orderProductDownloads}>
-           {(downloads[order.order_code]||[]).filter(file=>file.product_title===(item.product_title||"Produk digital")).map((file,fileIndex)=><a key={fileIndex} className={styles.orderDownloadButton} href={file.url} target="_blank" rel="noopener noreferrer"><SvgIcon name="download" size="16px"/><span className={styles.orderDownloadLabel}>{sourceLabel(file.provider)}<small>{file.title || file.file_name || "File"}</small></span></a>)}
+           {(downloads[order.order_code]||[]).filter(file=>file.product_title===(item.product_title||"Produk digital")).map((file,fileIndex)=><a key={fileIndex} className={styles.orderDownloadButton} data-provider={file.provider} href={file.url} target="_blank" rel="noopener noreferrer"><SvgIcon name="download" size="16px"/><span className={styles.orderDownloadLabel}>{sourceLabel(file.provider)}<small>{file.title || file.file_name || "File"}</small></span></a>)}
           </div>:null}
          </div>)}
          <p className={styles.orderMeta}>{money(order.amount)} · {order.created_at?new Date(order.created_at).toLocaleString("id-ID"):"Tanggal tidak tersedia"}</p>
