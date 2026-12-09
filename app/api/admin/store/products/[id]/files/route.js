@@ -5,8 +5,12 @@ export const runtime="nodejs";
 export const dynamic="force-dynamic";
 const headers={"Cache-Control":"private, no-store, max-age=0"};
 function reply(data,status=200){return NextResponse.json(data,{status,headers});}
-function validExternalUrl(value,provider){
- try{const u=new URL(value);if(u.protocol!=="https:")return false;return provider!=="google_drive"||["drive.google.com","docs.google.com"].includes(u.hostname);}catch{return false;}
+function validDeliveryUrl(value,provider){
+ try{
+  const u=new URL(value);if(u.protocol!=="https:")return false;
+  const hosts=provider==="google_drive"?["drive.google.com","docs.google.com"]:provider==="dropbox"?["dropbox.com","www.dropbox.com","dl.dropboxusercontent.com"]:[];
+  return hosts.includes(u.hostname.toLowerCase());
+ }catch{return false;}
 }
 function safeName(value){return String(value||"file").split(/[\\/]/).pop().replace(/[^a-zA-Z0-9._-]/g,"_").slice(-100);}
 export async function GET(request,{params}){
@@ -23,13 +27,13 @@ export async function POST(request,{params}){
   if(contentType.includes("multipart/form-data")){const form=await request.formData();body={title:form.get("title"),provider:form.get("provider"),external_url:form.get("external_url")};}
   else body=await request.json();
   const title=typeof body.title==="string"?body.title.trim().slice(0,180):"";
-  const provider=["google_drive"].includes(body.provider)?body.provider:"";
+  const provider=["google_drive","dropbox"].includes(body.provider)?body.provider:"";
   if(title.length<1||!provider)return reply({error:"Nama file dan sumber file wajib diisi."},400);
   const {data:product,error:productError}=await supabaseAdmin.from("df_store_products").select("id").eq("id",id).maybeSingle();
   if(productError||!product)return reply({error:"Produk tidak ditemukan."},404);
   let storagePath=null,externalUrl=null,fileName=null,mimeType=null;
   externalUrl=typeof body.external_url==="string"?body.external_url.trim().slice(0,2000):"";
-  if(!validExternalUrl(externalUrl,"google_drive"))return reply({error:"Gunakan link Google Drive HTTPS yang valid."},400);
+  if(!validDeliveryUrl(externalUrl,provider))return reply({error:provider==="dropbox"?"Gunakan link Dropbox HTTPS yang valid.":"Gunakan link Google Drive HTTPS yang valid."},400);
 
   const {data,error}=await supabaseAdmin.from("df_store_product_files").insert({product_id:id,title,provider,storage_path:storagePath,external_url:externalUrl,file_name:fileName,mime_type:mimeType,sort_order:Number.isInteger(body.sort_order)?body.sort_order:0,is_active:true}).select("id,title,provider,external_url,file_name,sort_order,is_active").single();
   if(error)throw new Error("Data file gagal disimpan. Pastikan migrasi File Delivery sudah diterapkan.");
