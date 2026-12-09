@@ -73,7 +73,7 @@ Hanya tampilkan unsur berikut:
 Jangan menambahkan sinopsis, kalimat promosi, nama toko, subjudul buatan, label dekoratif lain, atau teks tambahan yang tidak diminta. Jika tagline tidak tersedia, minta/siapkan tagline terlebih dahulu; jangan mengisi ruang dengan teks tambahan.
 
 ### Arahan visual
-- **Rasio wajib: 3:4 (lebar:tinggi).** Semua cover e-book harus menggunakan kanvas potret dengan perbandingan tepat 3:4, bukan 2:3, 4:5, atau rasio potret lainnya.
+- Rasio wajib 3:4 (lebar:tinggi). Semua cover e-book harus menggunakan kanvas potret dengan perbandingan tepat 3:4, bukan 2:3, 4:5, atau rasio potret lainnya.
 - Target ukuran kanvas: **1200 × 1600 px** atau ukuran lain yang mempertahankan rasio tepat 3:4.
 - Pastikan hasil akhir tetap 3:4 setelah proses ekspor/pemotongan. Jangan meregangkan gambar untuk memaksakan rasio.
 - Sisakan ruang aman di tepi cover untuk seluruh teks penting agar judul, tagline, nama penulis, dan jumlah halaman tidak terpotong saat ditampilkan sebagai thumbnail.
