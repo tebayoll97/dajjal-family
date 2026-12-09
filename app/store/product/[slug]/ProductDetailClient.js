@@ -87,7 +87,7 @@ export default function ProductDetailClient({product,testimonials=[]}){
    <div className={styles.checkoutSheetBackdrop} data-open={showCheckout?"true":"false"} onClick={e=>{if(e.target===e.currentTarget)setShowCheckout(false);}} aria-hidden={!showCheckout}>
     <section className={styles.checkoutSheet} role="dialog" aria-modal="true" aria-label="Ringkasan Pembelian">
      <div className={styles.checkoutSheetHeader}><h2>Ringkasan Pembelian</h2><button type="button" aria-label="Tutup checkout" onClick={()=>setShowCheckout(false)}><SvgIcon name="x" size="22px"/></button></div>
-     <div className={styles.checkoutSheetBody}><CheckoutClient products={[product]} mode="direct" embedded compact/></div>
+     <div className={styles.checkoutSheetBody}><CheckoutClient key={showCheckout?"checkout-open":"checkout-closed"} products={[product]} mode="direct" embedded compact/></div>
     </section>
    </div>
   ):<Dialog open={showCheckout} onClose={()=>setShowCheckout(false)} title="Ringkasan Pembelian" closeOnEscape closeOnBackdrop className={styles.productCheckoutDialog}>
