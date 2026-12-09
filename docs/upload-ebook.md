@@ -11,10 +11,11 @@ Dokumen ini menjadi panduan tetap saat menyiapkan produk e-book untuk Admin Stor
 5. Tampilkan hasil dalam bahasa Indonesia. Setiap nilai kolom harus disajikan terpisah dan memiliki tombol **Copy** agar pengguna dapat menyalin satu kolom pada satu waktu. Jangan hanya memberikan satu blok gabungan.
 6. Jangan tampilkan atau meminta pengguna mengisi metadata SEO, slug, Open Graph, maupun alt cover. Semua itu dibuat otomatis saat produk diterbitkan.
 7. Buat cover e-book berdasarkan isi buku dan spesifikasi pada bagian 3.
-8. Pengguna mengunggah file PDF ke Google Drive dan mengisi URL Google Drive sendiri pada formulir.
-9. ChatGPT mengisi kolom **Nama file / folder** menggunakan nama berkas e-book yang benar-benar diunggah ke percakapan. Jangan meminta pengguna mengirim nama file/folder lagi jika nama berkas unggahan sudah tersedia.
-10. Harga jual, harga coret, dan label katalog merupakan keputusan pengguna. ChatGPT tidak perlu menanyakan, meminta konfirmasi, atau menampilkan kolom-kolom tersebut dalam hasil pengisian form.
-11. Sebelum diterbitkan, ingatkan pengguna untuk memastikan hak distribusi/penjualan digital atas buku dan terjemahannya.
+8. Jika pengguna meminta AI_WORKSPACE menganalisis atau memproses sebuah e-book, buat cover secara otomatis dalam proses yang sama. Jangan menunggu permintaan cover terpisah dan jangan meminta konfirmasi tambahan untuk membuatnya. Cover wajib mengikuti spesifikasi 3:4 pada bagian 3 dan menjadi bagian dari hasil analisis.
+9. Pengguna mengunggah file PDF ke Google Drive dan mengisi URL Google Drive sendiri pada formulir.
+10. ChatGPT mengisi kolom **Nama file / folder** menggunakan nama berkas e-book yang benar-benar diunggah ke percakapan. Jangan meminta pengguna mengirim nama file/folder lagi jika nama berkas unggahan sudah tersedia.
+11. Harga jual, harga coret, dan label katalog merupakan keputusan pengguna. ChatGPT tidak perlu menanyakan, meminta konfirmasi, atau menampilkan kolom-kolom tersebut dalam hasil pengisian form.
+12. Sebelum diterbitkan, ingatkan pengguna untuk memastikan hak distribusi/penjualan digital atas buku dan terjemahannya.
 
 ## 2. Audit formulir Tambah Produk E-book
 
