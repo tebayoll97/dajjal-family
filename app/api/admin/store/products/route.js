@@ -63,11 +63,13 @@ export async function POST(request) {
     if (productType === "ebook" && !["id", "en", "id_en", "other"].includes(language)) return reply({ error: "Bahasa e-book tidak valid." }, 400);
     if (!["none", "featured", "promo", "limited", "bundle"].includes(catalogLabel)) return reply({ error: "Label katalog tidak valid." }, 400);
     if (!["draft", "active"].includes(status)) return reply({ error: "Status publikasi tidak valid." }, 400);
-    if (!["google_drive"].includes(deliveryProvider) || deliveryTitle.length < 1) return reply({ error: "Nama dan sumber file utama wajib diisi." }, 400);
-    
+    if (!["google_drive", "dropbox"].includes(deliveryProvider) || deliveryTitle.length < 1) return reply({ error: "Nama dan sumber file utama wajib diisi." }, 400);
     {
-      try { const url = new URL(deliveryUrl); if (url.protocol !== "https:" || !["drive.google.com", "docs.google.com"].includes(url.hostname)) throw new Error(); }
-      catch { return reply({ error: "URL Google Drive tidak valid." }, 400); }
+      try {
+        const url = new URL(deliveryUrl);
+        const allowedHosts = deliveryProvider === "dropbox" ? ["dropbox.com", "www.dropbox.com", "dl.dropboxusercontent.com"] : ["drive.google.com", "docs.google.com"];
+        if (url.protocol !== "https:" || !allowedHosts.includes(url.hostname.toLowerCase())) throw new Error();
+      } catch { return reply({ error: deliveryProvider === "dropbox" ? "URL Dropbox tidak valid." : "URL Google Drive tidak valid." }, 400); }
     }
     const { data: existing } = await supabaseAdmin.from("df_store_products").select("id").eq("slug", slug).maybeSingle();
     if (existing) return reply({ error: "Slug produk sudah digunakan." }, 409);
