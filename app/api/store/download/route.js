@@ -25,11 +25,16 @@ export async function POST(request){try{
   if(item.product_id){const result=await supabaseAdmin.from("df_store_product_files").select("id,title,provider,storage_path,external_url,file_name,mime_type,sort_order").eq("product_id",item.product_id).eq("is_active",true).order("sort_order",{ascending:true}).order("created_at",{ascending:true});productFiles=result.data||[];filesError=result.error;}
   if(filesError)productFiles=[{title:item.product_title,provider:"supabase",storage_path:item.file_path,file_name:null}];
   for(const file of productFiles){
-   if(file.provider==="google_drive"){if(/^https:\/\//i.test(file.external_url||""))downloads.push({product_title:item.product_title,title:file.title,url:file.external_url,action:"open",provider:file.provider});}
-   else{return reply({error:"File produk harus menggunakan Google Drive. Hubungi admin untuk memperbarui tautan file."},503);}
-
+   const rawUrl=typeof file.external_url==="string"?file.external_url.trim():"";
+   if(!["google_drive","dropbox"].includes(file.provider))continue;
+   try{
+    const url=new URL(rawUrl);
+    const allowedHosts=file.provider==="dropbox"?["dropbox.com","www.dropbox.com","dl.dropboxusercontent.com"]:["drive.google.com","docs.google.com"];
+    if(url.protocol!=="https:"||!allowedHosts.includes(url.hostname.toLowerCase()))continue;
+    downloads.push({product_title:item.product_title,title:file.title,url:rawUrl,action:"open",provider:file.provider});
+   }catch{}
   }
  }
- if(!downloads.length)return reply({error:"File produk belum tersedia. Hubungi admin."},404);
+ if(!downloads.length)return reply({error:"Link Google Drive atau Dropbox untuk produk ini belum tersedia. Hubungi admin."},404);
  return reply({downloads});
 }catch(error){console.error("Store download request failed:",error);return reply({error:"Permintaan unduhan gagal diproses."},500);}}
