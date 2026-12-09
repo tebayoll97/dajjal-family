@@ -303,11 +303,11 @@ export default function AdminStorePage() {
           </fieldset>
           <div className={styles.twoCol}>
             <label>Sumber file utama<select value={initialFileProvider} onChange={e => setInitialFileProvider(e.target.value)}>
-              <option value="google_drive">Google Drive (file / folder)</option>
+              <option value="google_drive">Google Drive (file / folder)</option><option value="dropbox">Dropbox (file / folder)</option>
             </select></label>
             <label>Nama file / folder<input required maxLength={180} value={initialFileTitle} onChange={e => setInitialFileTitle(e.target.value)} placeholder="Contoh: Folder materi ebook" /></label>
           </div>
-          <label>URL file / folder Google Drive<input required type="url" value={initialFileUrl} onChange={e => setInitialFileUrl(e.target.value)} placeholder="https://drive.google.com/drive/folders/..." /></label>
+          <label>URL file / folder {initialFileProvider === "dropbox" ? "Dropbox" : "Google Drive"}<input required type="url" value={initialFileUrl} onChange={e => setInitialFileUrl(e.target.value)} placeholder={initialFileProvider === "dropbox" ? "https://www.dropbox.com/scl/fi/..." : "https://drive.google.com/drive/folders/..."} /></label>
           <div className={styles.coverUpload}><ImageDropzone label="Cover produk" description="JPG, PNG atau WebP · maksimal 8 MB · disimpan di Google Drive pusat" actionLabel="Pilih cover" onFiles={files=>setCoverFile(files[0])}/>{coverPreview ? <img className={styles.coverPreview} src={coverPreview} alt="Preview cover produk"/> : null}{coverFile ? <small>{coverFile.name}</small> : null}</div>
           </fieldset>
           <p className={styles.hint}>Slug, SEO, Open Graph, dan alt cover dibuat otomatis.</p>
@@ -404,8 +404,8 @@ export default function AdminStorePage() {
         <form className={styles.form} onSubmit={addDeliveryFile}>
           <label>Nama file<input required maxLength={180} value={deliveryTitle} onChange={e => setDeliveryTitle(e.target.value)} placeholder="Contoh: Workbook bonus.pdf" /></label>
           <div className={styles.twoCol}>
-            <label>Sumber file<select value={deliveryProvider} onChange={e => setDeliveryProvider(e.target.value)}><option value="google_drive">Google Drive</option></select></label>
-            <label>URL file / folder Google Drive<input required type="url" value={deliveryUrl} onChange={e => setDeliveryUrl(e.target.value)} placeholder="https://drive.google.com/..." /></label>
+            <label>Sumber file<select value={deliveryProvider} onChange={e => setDeliveryProvider(e.target.value)}><option value="google_drive">Google Drive</option><option value="dropbox">Dropbox</option></select></label>
+            <label>URL file / folder {deliveryProvider === "dropbox" ? "Dropbox" : "Google Drive"}<input required type="url" value={deliveryUrl} onChange={e => setDeliveryUrl(e.target.value)} placeholder={deliveryProvider === "dropbox" ? "https://www.dropbox.com/scl/fi/..." : "https://drive.google.com/..."} /></label>
           </div>
           <p className={styles.hint}>Gunakan link file atau folder Google Drive. Pastikan izin berbagi sudah diatur agar pembeli dapat mengakses file.</p>
           <button disabled={saving || !token}>{saving ? "Menyimpan..." : "Tambah file ke produk"}</button>
