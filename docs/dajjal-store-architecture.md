@@ -166,6 +166,14 @@ All tables have RLS enabled and no direct anon/authenticated table grants. Publi
 - Admin product creation and metadata editing expose both fields. Server routes validate page counts as whole numbers from 1 to 100,000 or `NULL`; format labels are trimmed and capped at 120 characters.
 - Google Drive directory URLs remain managed through the existing multi-file delivery manager. Use the folder URL as one delivery entry, give it a clear title such as `Folder materi ebook`, and ensure Drive sharing permissions allow intended buyers to open it.
 
+## DV FAMILY STORE — Dropbox delivery provider — 2026-12-09
+
+- Admin Store now offers Google Drive and Dropbox as the only selectable delivery providers for new product files and additional file entries.
+- Dropbox accepts HTTPS share/file links from `dropbox.com`, `www.dropbox.com`, and `dl.dropboxusercontent.com`; Google Drive accepts HTTPS links from `drive.google.com` and `docs.google.com`.
+- `/api/store/download` continues to authorize the buyer and verify `payment_status = paid` from Supabase before returning active Google Drive or Dropbox links. The public order UI consumes the same `downloads` response shape, so multiple providers render through the existing per-file download actions.
+- Migration source: `supabase/migrations/20261209190000_add_dropbox_store_delivery_provider.sql`. It preserves legacy provider values and existing file rows while adding `dropbox` to the allowed provider constraint. Production application remains approval-gated.
+- This change does not alter checkout, Midtrans, order ownership, or payment reconciliation.
+
 
 ## Email-first checkout update — 2026-12-05
 
