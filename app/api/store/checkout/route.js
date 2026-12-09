@@ -18,6 +18,7 @@ export async function POST(request){
   const rateLimit = await checkStoreApiRateLimit(request, "checkout");
   if (!rateLimit.allowed) return storeRateLimitResponse(rateLimit);
   const body=await request.json();
+  if(body.termsAccepted!==true)return json({error:"Setujui ketentuan & layanan sebelum melanjutkan ke metode pembayaran."},400);
   const {user,error:authError}=await getStoreUser(request);
   if(authError)return json({error:authError},401);
   const checkoutSessionId=String(body.checkoutSessionId||"").trim();
