@@ -5,6 +5,7 @@ import {supabase} from "@/lib/supabase";
 import {getLocalOrders,removeCartProducts} from "../../store-orders-db";
 import styles from "../../store.module.css";
 const labels={pending:"Menunggu pembayaran",paid:"Pembayaran terverifikasi",failed:"Pembayaran gagal",expired:"Waktu pembayaran berakhir",cancelled:"Pesanan dibatalkan"};
+function sourceLabel(provider){return provider==="dropbox"?"Download File (Dropbox)":provider==="google_drive"?"Download File (Google Drive)":"Download File";}
 const money=v=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(v||0));
 export default function OrderAccess({orderCode}){
  const [order,setOrder]=useState(null);const [downloads,setDownloads]=useState([]);const [error,setError]=useState("");const [loading,setLoading]=useState(false);const [loaded,setLoaded]=useState(false);const [paymentBusy,setPaymentBusy]=useState(false);const [actionError,setActionError]=useState("");
