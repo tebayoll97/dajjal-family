@@ -407,12 +407,12 @@ export default function AdminStorePage() {
             <label>Sumber file<select value={deliveryProvider} onChange={e => setDeliveryProvider(e.target.value)}><option value="google_drive">Google Drive</option><option value="dropbox">Dropbox</option></select></label>
             <label>URL file / folder {deliveryProvider === "dropbox" ? "Dropbox" : "Google Drive"}<input required type="url" value={deliveryUrl} onChange={e => setDeliveryUrl(e.target.value)} placeholder={deliveryProvider === "dropbox" ? "https://www.dropbox.com/scl/fi/..." : "https://drive.google.com/..."} /></label>
           </div>
-          <p className={styles.hint}>Gunakan link file atau folder Google Drive. Pastikan izin berbagi sudah diatur agar pembeli dapat mengakses file.</p>
+          <p className={styles.hint}>Gunakan link file atau folder Google Drive atau Dropbox. Pastikan izin berbagi sudah diatur agar pembeli dapat mengakses file.</p>
           <button disabled={saving || !token}>{saving ? "Menyimpan..." : "Tambah file ke produk"}</button>
         </form>
         <div className={styles.list}>
           {deliveryLoading ? <p className={styles.hint}>Memuat file...</p> : deliveryFiles.length ? deliveryFiles.map(file => <article className={styles.product} key={file.id}>
-            <div className={styles.productInfo}><b>{file.title}</b><span>{file.provider} · {file.is_active ? "Aktif" : "Nonaktif"}</span></div>
+            <div className={styles.productInfo}><b>{file.title}</b><span>{file.provider === "dropbox" ? "Dropbox" : file.provider === "google_drive" ? "Google Drive" : file.provider} · {file.is_active ? "Aktif" : "Nonaktif"}</span></div>
             <button type="button" className={styles.smallButton} disabled={saving || deliveryLoading} onClick={() => toggleDeliveryFile(file)}>{file.is_active ? "Nonaktifkan" : "Aktifkan"}</button>
           </article>) : <p className={styles.hint}>Belum ada file tambahan. File utama lama tetap tersedia.</p>}
         </div>
