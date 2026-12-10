@@ -78,7 +78,7 @@ export default function BundleLanding({ bundles = [], featured = [] }) {
         <div className={styles.heroIndex} aria-hidden="true">OSHO / COLLECTION 01</div>
       </section>
 
-      <section className={styles.collection} id="koleksi-bundle}>
+      <section className={styles.collection} id="koleksi-bundle">
         <div className={styles.sectionHeading}>
           <div><span className={styles.eyebrow}>THE COLLECTION</span><h2>Paket <em>Osho.</em></h2></div>
           <p>Pilihan koleksi ebook dalam satu paket pembelian.</p>
