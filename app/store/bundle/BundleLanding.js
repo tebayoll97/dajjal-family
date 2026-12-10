@@ -27,9 +27,11 @@ function ProductCard({ product, onOpen, featured = false }) {
         <span className={featured ? styles.featuredLabel : styles.bundleLabel}>{featured ? "PILIHAN UNGGULAN" : "OSHO BUNDLE"}</span>
         {!featured ? <span className={styles.digitalLabel}>EBOOK DIGITAL</span> : null}
       </div>
-      <div className={styles.cardArtwork}>
-        <ProductCover product={product} compact />
-      </div>
+      {!featured ? (
+        <div className={styles.cardArtwork}>
+          <ProductCover product={product} compact />
+        </div>
+      ) : null}
       <div className={styles.cardContent}>
         <div className={styles.cardCopy}>
           <h3>{product.title}</h3>
