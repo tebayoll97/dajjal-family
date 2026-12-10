@@ -46,6 +46,46 @@ function ProductCard({ product, onOpen, featured = false }) {
   );
 }
 
+function CollectionShowcase({ product, onOpen }) {
+  if (!product) return null;
+  return (
+    <section className={styles.showcase} aria-labelledby="osho-showcase-title">
+      <div className={styles.showcaseCopy}>
+        <span className={styles.eyebrow}>THE COMPLETE READING COLLECTION</span>
+        <span className={styles.showcaseKicker}>SATU PERPUSTAKAAN DIGITAL</span>
+        <h2 id="osho-showcase-title">300+ gagasan.<br /><em>Satu perjalanan membaca.</em></h2>
+        <p>Jelajahi ratusan ebook Osho berbahasa Indonesia dalam satu koleksi digital. Temukan tema yang menarik perhatianmu, ikuti rasa ingin tahumu, dan pilih bacaan yang ingin kamu dalami.</p>
+        <div className={styles.showcaseFacts}>
+          <span><strong>300+</strong> E-BOOK</span>
+          <i />
+          <span><strong>1</strong> KOLEKSI DIGITAL</span>
+        </div>
+        <div className={styles.showcasePrice}>
+          <div><span>HARGA KOLEKSI</span><strong>{money(product.price)}</strong></div>
+          {Number(product.compare_at_price) > Number(product.price) ? <del>{money(product.compare_at_price)}</del> : null}
+        </div>
+        <button type="button" className={styles.showcaseCta} onClick={() => onOpen(product)}>
+          <span>LIHAT 300+ KOLEKSI</span><b aria-hidden="true">↗</b>
+        </button>
+        <small className={styles.showcaseNote}>Akses digital setelah pembayaran terverifikasi.</small>
+      </div>
+      <button type="button" className={styles.bookStage} onClick={() => onOpen(product)} aria-label="Lihat detail The Osho Collection 300+ ebook">
+        <span className={styles.stageHalo} aria-hidden="true" />
+        <span className={styles.bookShadow} aria-hidden="true" />
+        <span className={styles.bookBack bookBackOne} aria-hidden="true" />
+        <span className={styles.bookBack bookBackTwo} aria-hidden="true" />
+        <span className={styles.bookSpine} aria-hidden="true" />
+        <span className={styles.bookFace}>
+          {product.cover_image_url
+            ? <img src={product.cover_image_url} alt="Cover asli The Osho Collection — 300+ E-book Bahasa Indonesia" />
+            : <span className={styles.coverFallback}><span>DV FAMILY STORE</span><strong>THE OSHO COLLECTION</strong></span>}
+        </span>
+        <span className={styles.bookStageCaption}>300+ E-BOOK · BAHASA INDONESIA</span>
+      </button>
+    </section>
+  );
+}
+
 export default function BundleLanding({ bundles = [], featured = [] }) {
   const [selected, setSelected] = useState(null);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
@@ -70,6 +110,7 @@ export default function BundleLanding({ bundles = [], featured = [] }) {
   }, [selected]);
 
   const description = selected?.tagline || selected?.content_summary || selected?.description || "";
+  const flagship = bundles.find((product) => /300\+/.test(product.title || ""));
 
   return (
     <main className={styles.page}>
@@ -84,6 +125,8 @@ export default function BundleLanding({ bundles = [], featured = [] }) {
         </div>
         <div className={styles.heroIndex} aria-hidden="true">OSHO / COLLECTION 01</div>
       </section>
+
+      <CollectionShowcase product={flagship} onOpen={openProduct} />
 
       <section className={styles.collection} id="koleksi-bundle">
         <div className={styles.sectionHeading}>
