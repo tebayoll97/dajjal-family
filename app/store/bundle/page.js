@@ -29,10 +29,13 @@ function normalizeProduct(item) {
     ...item,
     cover_image_url: driveImage || item.cover_image_url || null,
     author: item.ebook_details?.author || "",
-    delivery_files: (item.delivery_files || [])
-      .filter((file) => file.is_active !== false)
+    delivery_files: [...new Map((item.delivery_files || [])
+      .filter((file) => file.is_active !== false && String(file.title || "").trim())
       .sort((a, b) => Number(a.sort_order || 0) - Number(b.sort_order || 0))
-      .map((file) => ({ title: file.title })),
+      .map((file) => {
+        const title = String(file.title).trim();
+        return [title.toLocaleLowerCase("id-ID"), { title }];
+      })).values()],
   };
 }
 
