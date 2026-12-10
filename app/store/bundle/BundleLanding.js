@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import CheckoutClient from "../CheckoutClient";
 import styles from "./bundle.module.css";
 
@@ -114,7 +115,7 @@ export default function BundleLanding({ bundles = [], featured = [] }) {
       <section className={styles.assurance}>
         <span className={styles.eyebrow}>SIMPLE & SECURE</span>
         <p>Pilih paket. Selesaikan pembayaran. Akses file produk melalui Pesanan Saya setelah pembayaran dinyatakan lunas.</p>
-        <a href="/orders">Lihat Pesanan Saya <span aria-hidden="true">↗</span></a>
+        <Link href="/orders">Lihat Pesanan Saya <span aria-hidden="true">↗</span></Link>
       </section>
 
       {selected ? (
