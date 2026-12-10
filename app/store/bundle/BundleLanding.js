@@ -77,8 +77,8 @@ function CollectionShowcase({ product, onOpen }) {
       <button type="button" className={styles.bookStage} onClick={() => onOpen(product)} aria-label="Lihat detail The Osho Collection 300+ ebook">
         <span className={styles.stageHalo} aria-hidden="true" />
         <span className={styles.bookShadow} aria-hidden="true" />
-        <span className={styles.bookBack bookBackOne} aria-hidden="true" />
-        <span className={styles.bookBack bookBackTwo} aria-hidden="true" />
+        <span className={`${styles.bookBack} ${styles.bookBackOne}`} aria-hidden="true" />
+        <span className={`${styles.bookBack} ${styles.bookBackTwo}`} aria-hidden="true" />
         <span className={styles.bookSpine} aria-hidden="true" />
         <span className={styles.bookFace}>
           {product.cover_image_url
