@@ -155,7 +155,7 @@ export default function BundleLanding({ bundles = [], featured = [] }) {
         <section className={styles.featuredSection}>
           <div className={styles.featuredHeading}><span className={styles.eyebrow}>A SPECIAL SELECTION</span><h2>Featured <em>edition.</em></h2><p>Satu pilihan unggulan di luar koleksi bundle.</p></div>
           <div className={styles.featuredList}>
-            {featured.map((product) => <ProductCard key={product.id} product={product} onOpen={setSelected} featured />)}
+            {featured.map((product) => <ProductCard key={product.id} product={product} onOpen={openProduct} featured />)}
           </div>
         </section>
       ) : null}
