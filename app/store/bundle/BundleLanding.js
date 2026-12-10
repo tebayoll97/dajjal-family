@@ -32,6 +32,7 @@ function ProductCard({ product, onOpen, featured = false }) {
       </div>
       {!featured ? (
         <>
+          <div className={styles.cardArtwork}><ProductCover product={product} compact /></div>
           <div className={styles.bundleCardInfo}>
             <h3>{product.title}</h3>
             <div className={styles.bundlePriceLine}>
@@ -41,7 +42,6 @@ function ProductCard({ product, onOpen, featured = false }) {
             </div>
             {description ? <p>{description}</p> : null}
           </div>
-          <div className={styles.cardArtwork}><ProductCover product={product} compact /></div>
           <button type="button" className={styles.cardButton} onClick={() => onOpen(product)}>Lihat Paket <span aria-hidden="true">↗</span></button>
         </>
       ) : (
