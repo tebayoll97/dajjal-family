@@ -150,6 +150,7 @@ export default function BundleLanding({ bundles = [], featured = [] }) {
           <p>Pilihan koleksi ebook dalam satu paket pembelian.</p>
         </div>
         {bundles.length ? (
+          <>
           <div className={styles.sliderHeader}>
             <span className={styles.sliderHint}>GESER UNTUK MENJELAJAHI PAKET <i aria-hidden="true">→</i></span>
             <div className={styles.sliderControls}>
@@ -164,6 +165,7 @@ export default function BundleLanding({ bundles = [], featured = [] }) {
               </div>
             ))}
           </div>
+          </>
         ) : (
           <div className={styles.emptyState}><span>COLLECTION IN PROGRESS</span><p>Bundle ebook Osho akan ditampilkan di sini saat tersedia.</p></div>
         )}
