@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import CheckoutClient from "../CheckoutClient";
 import styles from "./bundle.module.css";
@@ -19,8 +19,11 @@ function ProductCover({ product, compact = false }) {
   );
 }
 
+function discountPercent(product) { const price=Number(product.price); const compareAt=Number(product.compare_at_price); if (!Number.isFinite(price)||!Number.isFinite(compareAt)||compareAt<=price||compareAt<=0) return 0; return Math.round(((compareAt-price)/compareAt)*100); }
+
 function ProductCard({ product, onOpen, featured = false }) {
   const description = product.tagline || product.content_summary || product.description || "";
+  const discount = discountPercent(product);
   return (
     <article className={featured ? styles.featuredCard : styles.card}>
       <div className={styles.cardTopline}>
@@ -28,29 +31,28 @@ function ProductCard({ product, onOpen, featured = false }) {
         {!featured ? <span className={styles.digitalLabel}>EBOOK DIGITAL</span> : null}
       </div>
       {!featured ? (
-        <div className={styles.cardArtwork}>
-          <ProductCover product={product} compact />
-        </div>
-      ) : null}
-      <div className={styles.cardContent}>
-        <div className={styles.cardCopy}>
-          <h3>{product.title}</h3>
-          {description ? <p>{description}</p> : null}
-          {product.delivery_files?.length ? <span className={styles.fileCount}>{product.delivery_files.length} file akses tersedia</span> : null}
-        </div>
-        <div className={styles.priceBlock}>
-          <strong>{money(product.price)}</strong>
-          {Number(product.compare_at_price) > Number(product.price)
-            ? <del>{money(product.compare_at_price)}</del> : null}
-        </div>
-      </div>
-      <button type="button" className={featured ? styles.featuredButton : styles.cardButton} onClick={() => onOpen(product)}>
-        {featured ? "Lihat Produk" : "Lihat Paket"} <span aria-hidden="true">↗</span>
-      </button>
+        <>
+          <div className={styles.bundleCardInfo}>
+            <h3>{product.title}</h3>
+            <div className={styles.bundlePriceLine}>
+              <strong>{money(product.price)}</strong>
+              {Number(product.compare_at_price) > Number(product.price) ? <del>{money(product.compare_at_price)}</del> : null}
+              {discount > 0 ? <span className={styles.discountBadge}>{discount}% OFF</span> : null}
+            </div>
+            {description ? <p>{description}</p> : null}
+          </div>
+          <div className={styles.cardArtwork}><ProductCover product={product} compact /></div>
+          <button type="button" className={styles.cardButton} onClick={() => onOpen(product)}>Lihat Paket <span aria-hidden="true">↗</span></button>
+        </>
+      ) : (
+        <>
+          <div className={styles.cardContent}><div className={styles.cardCopy}><h3>{product.title}</h3>{description ? <p>{description}</p> : null}{product.delivery_files?.length ? <span className={styles.fileCount}>{product.delivery_files.length} file akses tersedia</span> : null}</div><div className={styles.priceBlock}><strong>{money(product.price)}</strong>{Number(product.compare_at_price) > Number(product.price) ? <del>{money(product.compare_at_price)}</del> : null}</div></div>
+          <button type="button" className={styles.featuredButton} onClick={() => onOpen(product)}>Lihat Produk <span aria-hidden="true">↗</span></button>
+        </>
+      )}
     </article>
   );
 }
-
 function CollectionShowcase({ product, onOpen }) {
   if (!product) return null;
   return (
@@ -94,6 +96,15 @@ function CollectionShowcase({ product, onOpen }) {
 export default function BundleLanding({ bundles = [], featured = [] }) {
   const [selected, setSelected] = useState(null);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const sliderRef = useRef(null);
+
+  function moveSlider(direction) {
+    const slider = sliderRef.current;
+    if (!slider) return;
+    const firstSlide = slider.querySelector("[data-bundle-slide]");
+    const step = firstSlide ? firstSlide.getBoundingClientRect().width + 18 : slider.clientWidth * 0.82;
+    slider.scrollBy({ left: direction * step, behavior: "smooth" });
+  }
 
   function openProduct(product) {
     setSelected(product);
@@ -139,9 +150,16 @@ export default function BundleLanding({ bundles = [], featured = [] }) {
           <p>Pilihan koleksi ebook dalam satu paket pembelian.</p>
         </div>
         {bundles.length ? (
-          <div className={styles.cardGrid}>
+          <div className={styles.sliderHeader}>
+            <span className={styles.sliderHint}>GESER UNTUK MENJELAJAHI PAKET <i aria-hidden="true">→</i></span>
+            <div className={styles.sliderControls}>
+              <button type="button" onClick={() => moveSlider(-1)} aria-label="Paket sebelumnya">←</button>
+              <button type="button" onClick={() => moveSlider(1)} aria-label="Paket berikutnya">→</button>
+            </div>
+          </div>
+          <div className={styles.bundleSlider} ref={sliderRef} aria-label="Daftar paket ebook Osho">
             {bundles.map((product, index) => (
-              <div className={styles.cardReveal} style={{ "--card-index": index }} key={product.id}>
+              <div className={styles.bundleSlide} data-bundle-slide key={product.id} style={{ "--card-index": index }}>
                 <ProductCard product={product} onOpen={openProduct} />
               </div>
             ))}
