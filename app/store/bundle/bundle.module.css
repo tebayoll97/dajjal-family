@@ -64,3 +64,47 @@
 .backToDetail:hover{color:#e2dcff}
 .modalBuyButton{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;margin-top:17px;padding:12px 15px;border:1px solid rgba(157,139,255,.48);border-radius:9px;background:linear-gradient(110deg,rgba(126,103,238,.3),rgba(73,119,206,.18));color:#fff;font:inherit;font-size:12px;font-weight:900;cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s}
 .modalBuyButton:hover{transform:translateY(-1px);border-color:#b7aaff;box-shadow:0 9px 26px rgba(104,81,220,.18)}
+
+
+/* Premium Osho flagship showcase */
+.showcase{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(280px,.95fr);align-items:center;gap:clamp(24px,5vw,68px);margin:clamp(30px,5vw,58px) 0 12px;padding:clamp(25px,5vw,58px);overflow:hidden;border:1px solid rgba(190,169,224,.2);border-radius:24px;background:radial-gradient(ellipse at 78% 42%,rgba(112,77,173,.25),transparent 44%),radial-gradient(ellipse at 12% 0%,rgba(82,111,177,.12),transparent 45%),linear-gradient(135deg,#171321 0%,#100f19 54%,#191326 100%);box-shadow:0 24px 80px rgba(0,0,0,.22)}
+.showcase:before{position:absolute;inset:0;content:"";pointer-events:none;background:linear-gradient(115deg,transparent 20%,rgba(255,255,255,.025) 48%,transparent 72%);transform:translateX(-100%);animation:showcaseSheen 13s ease-in-out infinite}
+.showcaseCopy{position:relative;z-index:2;max-width:570px}
+.showcaseKicker{display:block;margin-top:22px;color:#d7b982;font-size:9px;font-weight:900;letter-spacing:.2em}
+.showcaseCopy h2{margin:13px 0 17px;color:#faf8fc;font-size:clamp(34px,5vw,57px);font-weight:650;line-height:1.02;letter-spacing:-.065em}
+.showcaseCopy h2 em{font-family:Georgia,serif;font-weight:400;color:#c5a8e9}
+.showcaseCopy>p{max-width:480px;margin:0;color:#b8b1c3;font-size:clamp(12px,1.25vw,14px);line-height:1.9}
+.showcaseFacts{display:flex;align-items:center;gap:17px;margin-top:24px;color:#a69bad;font-size:8px;font-weight:850;letter-spacing:.15em}
+.showcaseFacts span{display:grid;gap:4px}.showcaseFacts strong{color:#f0d7ad;font-size:20px;letter-spacing:-.04em}.showcaseFacts i{width:1px;height:28px;background:rgba(215,185,130,.35)}
+.showcasePrice{display:flex;align-items:end;gap:13px;margin-top:24px}.showcasePrice>div{display:grid;gap:5px}.showcasePrice>div span{color:#9990a7;font-size:8px;font-weight:850;letter-spacing:.16em}.showcasePrice>div strong{color:#fff;font-size:25px;letter-spacing:-.045em}.showcasePrice del{padding-bottom:4px;color:#82788e;font-size:11px}
+.showcaseCta{display:flex;align-items:center;justify-content:space-between;gap:28px;width:min(100%,300px);min-height:49px;margin-top:20px;padding:0 17px;border:1px solid rgba(220,193,150,.48);border-radius:9px;background:linear-gradient(105deg,#7755a8,#57417f 70%,#493d70);color:#fff;font:inherit;font-size:10px;font-weight:900;letter-spacing:.1em;cursor:pointer;box-shadow:0 10px 32px rgba(91,61,133,.24);transition:transform .25s,box-shadow .25s}
+.showcaseCta b{font-size:17px;animation:ctaNudge 1.8s ease-in-out infinite}.showcaseCta:hover{transform:translateY(-3px);box-shadow:0 15px 38px rgba(126,87,174,.34)}
+.showcaseNote{display:block;margin-top:12px;color:#82798d;font-size:9px}
+.bookStage{position:relative;display:grid;place-items:center;min-height:390px;width:100%;border:0;background:transparent;cursor:pointer;isolation:isolate}
+.stageHalo{position:absolute;width:min(82%,350px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(157,111,218,.27),rgba(102,80,153,.12) 43%,transparent 72%);filter:blur(8px);animation:haloPulse 7s ease-in-out infinite}
+.bookShadow{position:absolute;bottom:48px;left:50%;width:62%;height:30px;border-radius:50%;background:rgba(0,0,0,.65);filter:blur(17px);transform:translateX(-50%)}
+.bookFace{position:relative;z-index:3;display:block;width:clamp(178px,23vw,260px);aspect-ratio:3/4;overflow:hidden;border:1px solid rgba(238,218,183,.45);border-radius:3px 8px 8px 3px;background:linear-gradient(110deg,#292238,#14111d);box-shadow:inset 5px 0 9px rgba(255,255,255,.09),inset -4px 0 8px rgba(0,0,0,.28),18px 22px 45px rgba(0,0,0,.5);transform:perspective(1000px) rotateY(-13deg) rotateZ(-2deg);transform-origin:left center;animation:bookFloat 6s ease-in-out infinite;transition:transform .35s,box-shadow .35s}
+.bookFace:after{position:absolute;inset:0;content:"";pointer-events:none;background:linear-gradient(110deg,rgba(255,255,255,.19),transparent 14%,transparent 74%,rgba(0,0,0,.17))}
+.bookFace img{width:100%;height:100%;object-fit:cover}
+.bookSpine{position:absolute;z-index:2;width:18px;height:clamp(178px,23vw,260px);margin-left:clamp(-242px,-21vw,-165px);border-left:1px solid rgba(238,218,183,.32);background:linear-gradient(90deg,#17121f,#40304f 45%,#191421);transform:translateX(9px) skewY(-2deg);box-shadow:inset 2px 0 4px rgba(255,255,255,.08)}
+.bookBack{position:absolute;z-index:1;display:block;width:clamp(178px,23vw,260px);aspect-ratio:3/4;border:1px solid rgba(215,185,130,.22);border-radius:3px 7px 7px 3px;background:linear-gradient(145deg,#43334e,#191521 65%,#6b4d6f);box-shadow:12px 18px 28px rgba(0,0,0,.3)}
+.bookBackOne{transform:translate(24px,10px) rotate(7deg)}.bookBackTwo{transform:translate(13px,4px) rotate(3deg);background:linear-gradient(145deg,#6b4d6f,#211a2b 70%,#9a7b55)}
+.bookStage:hover .bookFace{transform:perspective(1000px) rotateY(-5deg) rotateZ(0deg) translateY(-8px);box-shadow:inset 5px 0 9px rgba(255,255,255,.09),inset -4px 0 8px rgba(0,0,0,.28),22px 30px 55px rgba(0,0,0,.55)}
+.bookStageCaption{position:absolute;bottom:9px;color:#9d91aa;font-size:8px;font-weight:850;letter-spacing:.2em}
+.card{position:relative;display:grid;grid-template-columns:104px minmax(0,1fr);grid-template-rows:auto 1fr auto;column-gap:19px;min-height:260px;padding:18px;overflow:hidden}
+.cardTopline{grid-column:1/-1}
+.cardArtwork{grid-column:1;grid-row:2/4;display:flex;align-items:center;justify-content:center;min-width:0;padding:10px 0}
+.coverCompact{position:relative;width:100%;aspect-ratio:3/4;overflow:visible;border-radius:3px 6px 6px 3px;background:#211a2b;box-shadow:8px 12px 20px rgba(0,0,0,.36);transform:perspective(700px) rotateY(-10deg);transition:transform .3s,box-shadow .3s}
+.coverCompact:before{position:absolute;z-index:-1;top:2px;right:-8px;bottom:-2px;width:9px;content:"";border-radius:0 3px 3px 0;background:linear-gradient(90deg,#211a2b,#75617c 45%,#28202f);transform:skewY(1deg)}
+.coverCompact img{display:block;width:100%;height:100%;border-radius:3px 6px 6px 3px;object-fit:cover}
+.card:hover .coverCompact{transform:perspective(700px) rotateY(-3deg) translateY(-4px);box-shadow:12px 17px 25px rgba(0,0,0,.42)}
+.cardContent{grid-column:2;grid-row:2;min-width:0;padding:8px 0 12px;gap:14px}
+.cardButton{grid-column:2;grid-row:3;min-height:43px;animation:ctaGlow 4.5s ease-in-out infinite}
+.featuredCard .cardContent{padding:15px 0 13px}
+@keyframes bookFloat{0%,100%{transform:perspective(1000px) rotateY(-13deg) rotateZ(-2deg) translateY(0)}50%{transform:perspective(1000px) rotateY(-10deg) rotateZ(-1deg) translateY(-10px)}}
+@keyframes haloPulse{0%,100%{opacity:.65;transform:scale(.92)}50%{opacity:1;transform:scale(1.08)}}
+@keyframes ctaNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
+@keyframes ctaGlow{0%,100%{box-shadow:0 0 0 rgba(117,94,220,0)}50%{box-shadow:0 0 22px rgba(117,94,220,.12)}}
+@keyframes showcaseSheen{0%,70%,100%{transform:translateX(-100%)}82%{transform:translateX(100%)}}
+@media(max-width:760px){.showcase{grid-template-columns:1fr;gap:12px;margin-top:25px;padding:27px 20px 20px;border-radius:18px}.showcaseCopy h2{font-size:clamp(34px,9vw,45px)}.showcaseCopy>p{font-size:12px}.bookStage{min-height:320px;margin-top:-5px}.bookFace,.bookBack{width:190px}.bookSpine{height:190px;margin-left:-174px}.bookShadow{bottom:42px}.bookStageCaption{bottom:4px}.card{grid-template-columns:86px minmax(0,1fr);column-gap:14px;min-height:235px;padding:15px}.cardContent{padding:7px 0 10px}.cardCopy h3{font-size:18px}.cardCopy p{font-size:10px}.cardButton{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.showcase:before,.stageHalo,.bookFace,.showcaseCta b,.cardButton{animation:none!important}.bookFace{transform:perspective(1000px) rotateY(-10deg)!important}}
