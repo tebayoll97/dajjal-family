@@ -47,6 +47,12 @@ function ProductCard({ product, onOpen, featured = false }) {
 
 export default function BundleLanding({ bundles = [], featured = [] }) {
   const [selected, setSelected] = useState(null);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+
+  function openProduct(product) {
+    setSelected(product);
+    setCheckoutOpen(false);
+  }
 
   useEffect(() => {
     if (!selected) return;
@@ -87,7 +93,7 @@ export default function BundleLanding({ bundles = [], featured = [] }) {
           <div className={styles.cardGrid}>
             {bundles.map((product, index) => (
               <div className={styles.cardReveal} style={{ "--card-index": index }} key={product.id}>
-                <ProductCard product={product} onOpen={setSelected} />
+                <ProductCard product={product} onOpen={openProduct} />
               </div>
             ))}
           </div>
@@ -116,23 +122,32 @@ export default function BundleLanding({ bundles = [], featured = [] }) {
           <section className={styles.modal} role="dialog" aria-modal="true" aria-labelledby="bundle-modal-title">
             <div className={styles.modalHeader}><span className={styles.eyebrow}>PRODUCT OVERVIEW</span><button type="button" onClick={() => setSelected(null)} aria-label="Tutup detail">×</button></div>
             <div className={styles.modalBody}>
-              <div className={styles.modalProduct}>
-                <ProductCover product={selected} />
-                <div className={styles.modalCopy}>
-                  <span className={styles.modalLabel}>{selected.catalog_label === "featured" ? "FEATURED EDITION" : "OSHO BUNDLE"}</span>
-                  <h2 id="bundle-modal-title">{selected.title}</h2>
-                  {description ? <p>{description}</p> : null}
-                  {selected.author ? <span className={styles.author}>Penulis: {selected.author}</span> : null}
-                </div>
-              </div>
-              {selected.delivery_files?.length ? (
-                <div className={styles.includedFiles}>
-                  <h3>File dalam paket</h3>
-                  <ul>{selected.delivery_files.map((file, index) => <li key={file.title + index}><span aria-hidden="true">▤</span>{file.title}</li>)}</ul>
-                </div>
-              ) : null}
-              <div className={styles.modalPrice}><div><span>Total pembelian</span><strong>{money(selected.price)}</strong></div>{Number(selected.compare_at_price) > Number(selected.price) ? <del>{money(selected.compare_at_price)}</del> : null}</div>
-              <div className={styles.checkoutArea}><CheckoutClient key={selected.id} products={[selected]} mode="direct" embedded compact /></div>
+              {checkoutOpen ? (
+                <>
+                  <button type="button" className={styles.backToDetail} onClick={() => setCheckoutOpen(false)}>← Kembali ke detail produk</button>
+                  <div className={styles.checkoutArea}><CheckoutClient key={selected.id} products={[selected]} mode="direct" embedded compact /></div>
+                </>
+              ) : (
+                <>
+                  <div className={styles.modalProduct}>
+                    <ProductCover product={selected} />
+                    <div className={styles.modalCopy}>
+                      <span className={styles.modalLabel}>{selected.catalog_label === "featured" ? "FEATURED EDITION" : "OSHO BUNDLE"}</span>
+                      <h2 id="bundle-modal-title">{selected.title}</h2>
+                      {description ? <p>{description}</p> : null}
+                      {selected.author ? <span className={styles.author}>Penulis: {selected.author}</span> : null}
+                    </div>
+                  </div>
+                  {selected.delivery_files?.length ? (
+                    <div className={styles.includedFiles}>
+                      <h3>File dalam paket</h3>
+                      <ul>{selected.delivery_files.map((file, index) => <li key={file.title + index}><span aria-hidden="true">▤</span>{file.title}</li>)}</ul>
+                    </div>
+                  ) : null}
+                  <div className={styles.modalPrice}><div><span>Total pembelian</span><strong>{money(selected.price)}</strong></div>{Number(selected.compare_at_price) > Number(selected.price) ? <del>{money(selected.compare_at_price)}</del> : null}</div>
+                  <button type="button" className={styles.modalBuyButton} onClick={() => setCheckoutOpen(true)}>Beli {selected.catalog_label === "featured" ? "Produk" : "Bundle"} Sekarang <span aria-hidden="true">↗</span></button>
+                </>
+              )}
             </div>
           </section>
         </div>
