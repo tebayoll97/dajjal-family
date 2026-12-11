@@ -901,3 +901,7 @@
 @media(prefers-reduced-motion:reduce){
   .embeddedCheckout .checkoutFormCompact .checkoutConsent input[type="checkbox"]{transition:none}
 }
+
+/* Embedded checkout account email: explicit contrast on the isolated Black Crimson surface. */
+.embeddedCheckout .checkoutAccountEmail{color:#aaa4b7}
+.embeddedCheckout .checkoutAccountEmail strong{color:#f7f5fb;font-weight:800}
