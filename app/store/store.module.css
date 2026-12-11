@@ -856,3 +856,48 @@
 .orderDownloadButton[data-provider="dropbox"]:hover{color:#7DD3FC;border-color:rgba(56,189,248,.68);background:rgba(56,189,248,.07)}
 .orderDownloadButton[data-provider="google_drive"]:focus-visible,.orderDownloadButton[data-provider="dropbox"]:focus-visible{outline:3px solid var(--df-focus);outline-offset:3px}
 .orderDownloadButton[data-provider="google_drive"] .orderDownloadLabel small,.orderDownloadButton[data-provider="dropbox"] .orderDownloadLabel small{color:var(--df-text-secondary)}
+
+/* Embedded checkout consent — keep the control aligned with the Store Black Crimson surface. */
+.embeddedCheckout .checkoutFormCompact .checkoutConsent{
+  background:linear-gradient(135deg,rgba(38,25,35,.96),rgba(25,22,31,.98));
+  border-color:rgba(190,65,83,.38);
+  color:#d8d2dc;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.025);
+}
+.embeddedCheckout .checkoutFormCompact .checkoutConsent input[type="checkbox"]{
+  appearance:none;
+  -webkit-appearance:none;
+  display:grid;
+  place-content:center;
+  flex:0 0 20px;
+  width:20px;
+  min-width:20px;
+  height:20px;
+  min-height:20px;
+  margin:1px 0 0;
+  padding:0;
+  border:1px solid rgba(205,151,161,.68);
+  border-radius:5px;
+  background:#100f16;
+  accent-color:transparent;
+  cursor:pointer;
+  transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease;
+}
+.embeddedCheckout .checkoutFormCompact .checkoutConsent input[type="checkbox"]:checked{
+  border-color:#d34a60;
+  background-color:#a91f36;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m4 10 4 4 8-8' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-position:center;
+  background-repeat:no-repeat;
+  background-size:15px 15px;
+}
+.embeddedCheckout .checkoutFormCompact .checkoutConsent input[type="checkbox"]:focus-visible{
+  outline:2px solid #82c9f0;
+  outline-offset:3px;
+}
+.embeddedCheckout .checkoutFormCompact .checkoutConsent a{
+  color:#83c9ed;
+}
+@media(prefers-reduced-motion:reduce){
+  .embeddedCheckout .checkoutFormCompact .checkoutConsent input[type="checkbox"]{transition:none}
+}
