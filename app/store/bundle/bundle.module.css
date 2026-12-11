@@ -145,3 +145,9 @@
 @keyframes bundleSlideEnter{from{opacity:.55;transform:translateX(18px) scale(.985)}to{opacity:1;transform:translateX(0) scale(1)}}
 @media(max-width:760px){.page{padding-left:16px;padding-right:16px}.sliderHeader{margin-bottom:8px}.sliderHint{font-size:7px}.sliderControls button{width:31px;height:31px}.bundleSlider{gap:13px;margin-right:-16px;padding:6px 16px 18px 3px;scroll-padding-left:3px}.bundleSlide{flex-basis:min(84%,330px)}.bundleSlide .card{padding:13px 14px 13px}.bundleCardInfo{gap:6px;padding:8px 0 10px}.bundleCardInfo h3{font-size:13px}.bundleCardInfo>p{font-size:7px}.bundlePriceLine{gap:6px}.bundlePriceLine strong{font-size:14px}.bundlePriceLine del{font-size:7px}.bundleSlide .cardArtwork{min-height:178px;margin-top:2px;padding:7px 0 9px}.bundleSlide .coverCompact{width:134px;max-width:65%}.bundleSlide .cardButton{min-height:36px;padding:8px 10px;font-size:8px}}
 @media(prefers-reduced-motion:reduce){.sliderHint i,.discountBadge,.discountBadge:after,.bundleSlide,.bundleSlide .coverCompact{animation:none!important}.bundleSlider{scroll-behavior:auto}.bundleSlide .coverCompact{transform:none}}
+
+/* Keep bundle slide actions aligned regardless of title and tagline length. */
+.bundleSlider{align-items:stretch}
+.bundleSlide{display:flex;align-self:stretch}
+.bundleSlide .card{width:100%;height:100%}
+.bundleSlide .cardButton{margin-top:auto}
