@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import CheckoutClient from "../CheckoutClient";
 import styles from "./bundle.module.css";
@@ -186,7 +187,7 @@ export default function BundleLanding({ bundles = [], featured = [] }) {
         <Link href="/orders">Lihat Pesanan Saya <span aria-hidden="true">↗</span></Link>
       </section>
 
-      {selected ? (
+      {selected ? createPortal((
         <div className={styles.modalBackdrop} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelected(null); }}>
           <section className={styles.modal} role="dialog" aria-modal="true" aria-labelledby="bundle-modal-title">
             <div className={styles.modalHeader}><span className={styles.eyebrow}>PRODUCT OVERVIEW</span><button type="button" onClick={() => setSelected(null)} aria-label="Tutup detail">×</button></div>
@@ -220,7 +221,7 @@ export default function BundleLanding({ bundles = [], featured = [] }) {
             </div>
           </section>
         </div>
-      ) : null}
+      ), document.body) : null}
     </main>
   );
 }
